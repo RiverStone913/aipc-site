@@ -267,10 +267,10 @@ figcaption { font-size: 0.86rem; color: var(--text-soft); margin-top: 8px; line-
 .pager .next { text-align: right; grid-column: 2; }
 
 /* ---------- 홈 ---------- */
-.hero { background: var(--teal); color: #e8eef9; border-radius: 18px; padding: 34px 32px; margin-bottom: 28px; }
+.hero { background: #2f6bc4; color: #f1f6fd; border-radius: 18px; padding: 34px 32px; margin-bottom: 28px; }
 .hero h1 { color: #fff; font-size: 2.1rem; margin-bottom: 8px; }
 .hero p { margin: 0; max-width: 40em; }
-.hero .eyebrow { color: var(--orange); }
+.hero .eyebrow { color: #ffdcae; }
 .hero .btn { display: inline-block; margin-top: 20px; background: var(--orange); color: #111; text-decoration: none; padding: 10px 20px; }
 .day-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 10px; }
 .day-item { margin: 0; }
