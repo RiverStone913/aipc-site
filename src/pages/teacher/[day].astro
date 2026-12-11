@@ -1,0 +1,67 @@
+---
+// 소단원별 교사 안내. 내용은 src/data/teacherNotes.js 에 있다.
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import { days } from '../../data/course.js';
+import { teacherNotes, noteDays } from '../../data/teacherNotes.js';
+import { u, pad, periodUrl } from '../../lib/url.js';
+
+export function getStaticPaths() {
+  return noteDays.map((n) => ({ params: { day: pad(n) } }));
+}
+
+const n = Number(Astro.params.day);
+const d = days.find((x) => x.n === n);
+const note = teacherNotes[n];
+const titleOf = (p) => (d.periods || []).find((x) => x.n === p)?.title || '';
+const idx = noteDays.indexOf(n);
+const prev = idx > 0 ? days.find((x) => x.n === noteDays[idx - 1]) : null;
+const next = idx < noteDays.length - 1 ? days.find((x) => x.n === noteDays[idx + 1]) : null;
+---
+<Base title={`교사용 · ${d.code} 교사 안내`} noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: d.code }]}>
+  <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
+  <h1>{d.code} · {d.title}</h1>
+  <p>{d.hours}차시 · 교과서 {d.textbook || '-'} · 준비물: {(d.kit || []).join(', ')}</p>
+  <Callout type="teacher" title="이 쪽에 대하여">
+    <p>수업 목록에는 나오지 않고 검색 엔진 수집도 막아 두었지만, 주소를 아는 사람은 누구나 볼 수 있어요. 수행평가 문항, 채점 기준, 학생 정보는 이 쪽에 넣지 않습니다.</p>
+  </Callout>
+
+  <h2 id="before">수업 전에 선생님이 할 일</h2>
+  <ul>
+    {note.before.map((t) => <li>{t}</li>)}
+  </ul>
+
+  {note.periods.map((p) => (
+    <>
+      <h2 id={`p${p.n}`}>{p.n}차시 · {titleOf(p.n)}</h2>
+      <p><a href={periodUrl(n, p.n)}>학생용 쪽 열기</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>시간</th><th>내용</th><th>운영 메모</th></tr></thead>
+          <tbody>
+            {p.flow.map(([time, what, memo]) => <tr><th>{time}</th><td>{what}</td><td>{memo}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      {p.stuck && p.stuck.length > 0 && (
+        <>
+          <h3>자주 막히는 곳</h3>
+          <ul>{p.stuck.map((t) => <li>{t}</li>)}</ul>
+        </>
+      )}
+    </>
+  ))}
+
+  {note.after && (
+    <>
+      <h2 id="after">수업 뒤에</h2>
+      <ul>{note.after.map((t) => <li>{t}</li>)}</ul>
+    </>
+  )}
+
+  <p style="margin-top:32px">
+    {prev && <a href={u(`teacher/${pad(prev.n)}/`)}>← {prev.code}</a>}
+    {prev && next && ' · '}
+    {next && <a href={u(`teacher/${pad(next.n)}/`)}>{next.code} →</a>}
+  </p>
+</Base>

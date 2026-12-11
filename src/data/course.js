@@ -61,8 +61,8 @@ export const standards = {
   '12인피04-04': '지능화된 사물의 사회적 영향을 고려하여 지능화 사물을 개발하고, 평가 결과를 반영하여 성능을 개선한다.',
 };
 
-const PC = ['PC(파이썬, Thonny)', '웹캠'];
-const BOARD = ['ESP32 보드', 'USB 케이블', 'PC(Thonny)'];
+const PC = ['노트북(파이썬, Thonny, 내장 웹캠)'];
+const BOARD = ['ESP32 보드', 'USB 케이블', '노트북(Thonny)'];
 
 // hours: 계획한 차시 수. periods 는 만든 소단원에만 있다.
 // std: 성취기준 코드. 문장은 아래 standards 에 있다(교육과정 원문).
@@ -174,7 +174,7 @@ const list = [
   {
     month: 'Ⅰ-4', code: 'Ⅰ-4-②', std: ['12인피01-04'], title: '균형 잡힌 자세를 도와주는 인공지능', hours: 2, textbook: '93~102쪽',
     topics: ['양쪽 어깨 높이 견주기', '기준을 정해 자세 판단하기', '판단 결과를 글과 소리로 알리기'],
-    kit: [...PC, '스피커나 이어폰'],
+    kit: [...PC, '이어폰(있으면)'],
     ready: true,
     periods: [
       { n: 1, title: '어깨의 기울기 재기', desc: '두 어깨의 높이 차이를 비율로 나타내기, 바른 자세의 기준 정하기' },
@@ -184,7 +184,7 @@ const list = [
   {
     month: 'Ⅰ-4', code: 'Ⅰ-4-③', std: ['12인피01-04'], title: '말을 글로 바꾸는 기술', hours: 1, textbook: '103~114쪽',
     topics: ['음성을 글로 바꾸기', '키워드로 프로그램 제어하기'],
-    kit: ['PC(파이썬, Thonny)', '마이크'],
+    kit: ['노트북(파이썬, Thonny, 내장 마이크)'],
     ready: true,
     periods: [
       { n: 1, title: '말을 글로, 말로 조작하기', desc: '음성 인식의 과정, 말을 글로 바꾸기, 키워드로 상태 바꾸기, Ⅰ단원 정리' },

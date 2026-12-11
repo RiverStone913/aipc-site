@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
 import { days } from '../../data/course.js';
+import { noteDays } from '../../data/teacherNotes.js';
 import { u, pad } from '../../lib/url.js';
 
-// 운영 메모가 있는 소단원만 (teacher/NN.astro 를 만든 것)
-const notes = Object.keys(import.meta.glob('./[0-9][0-9].astro')).map((p) => Number(p.match(/(\d\d)\.astro$/)[1]));
-const withNotes = days.filter((d) => notes.includes(d.n));
+// 교사 안내가 있는 소단원만 (src/data/teacherNotes.js 에 적은 것)
+const withNotes = days.filter((d) => noteDays.includes(d.n));
 ---
 <Base title="교사용" noindex={true} teacher={true} crumbs={[{ label: '교사용' }]}>
   <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
@@ -24,14 +24,15 @@ const withNotes = days.filter((d) => notes.includes(d.n));
     <li><a href={u('guide/schedule/')}>진도 계획</a> — 주당 시수와 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
   </ul>
 
-  <h2 id="notes">소단원별 운영 메모</h2>
+  <h2 id="notes">소단원별·차시별 교사 안내</h2>
+  <p>수업 전에 선생님이 할 일, 차시별 시간 배분과 운영 메모, 학생이 자주 막히는 곳을 적어 두었어요. 수업 쪽의 오른쪽 위 "교사용 기기" 단추를 누르면 그 차시의 안내로 바로 와요.</p>
   {withNotes.length > 0 ? (
     <ul>
       {withNotes.map((d) => <li><a href={u(`teacher/${pad(d.n)}/`)}>{d.code} · {d.title}</a></li>)}
     </ul>
   ) : (
-    <p>아직 만든 운영 메모가 없어요.</p>
+    <p>아직 만든 교사 안내가 없어요.</p>
   )}
 
-  <p><strong>학교 PC 초기화 대비</strong>: 메모 칸과 활동지는 학생 기기에만 저장된다. 차시 쪽 끝에 <strong>기록을 모아 PDF로 저장</strong>하는 단추가 있고(<code>/print/memo/?day=N</code>), 학생은 그 PDF를 구글 클래스룸에 올린다. 수업을 마치기 5분 전에 저장할 시간을 준다.</p>
+  <p><strong>노트북 초기화 대비</strong>: 메모 칸과 활동지는 학생 기기에만 저장된다. 차시 쪽 끝에 <strong>기록을 모아 PDF로 저장</strong>하는 단추가 있고(<code>/print/memo/?day=N</code>), 학생은 그 PDF를 구글 클래스룸에 올린다. 수업을 마치기 5분 전에 저장할 시간을 준다.</p>
 </Base>
