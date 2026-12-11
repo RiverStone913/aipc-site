@@ -10,6 +10,7 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Reveal from '../../../components/Reveal.astro';
 import PixelSim from '../../../components/PixelSim.astro';
+import LandmarkSim from '../../../components/LandmarkSim.astro';
 
 const goals = [
   '컴퓨터가 이미지를 픽셀의 숫자로 받아들이고, 그 숫자에서 특징을 뽑아낸다는 것을 설명할 수 있다.',
@@ -161,6 +162,19 @@ const taskItems = [
       </tbody>
     </table>
   </div>
+
+  <h3 id="lmsim">시뮬레이션: 랜드마크의 번호 찾아보기</h3>
+  <p>세 모델의 랜드마크가 몸의 어디에 있고 몇 번인지 살펴봐요. 점 위에 마우스를 올리면 번호와 이름이 나와요. 주황 점은 이 수업에서 실제로 쓰는 점이에요.</p>
+  <LandmarkSim id="d03p1-lm" />
+  <ol>
+    <li><strong>손</strong>: 검지 끝은 몇 번인가요? 손가락 끝 다섯 개의 번호에는 어떤 규칙이 있나요?</li>
+    <li><strong>얼굴</strong>: 두 눈 사이의 콧등, 윗입술과 아랫입술의 안쪽 가운데는 각각 몇 번인가요?</li>
+    <li><strong>자세</strong>: 두 어깨와 두 손목은 몇 번인가요? "번호를 모두 보기"를 켜고 번호가 붙은 차례를 살펴봐요.</li>
+  </ol>
+  <Memo id="d03p1-lm" label="찾은 번호를 적어요." rows={4} placeholder={`손가락 끝 다섯 개: 
+콧등: , 윗입술 안쪽: , 아랫입술 안쪽: 
+어깨: , 손목: 
+손이 올라갔는지 알아내려면 어느 점과 어느 점의 무엇을 견주면 될까요? `} />
 
   <figure>
     <svg viewBox="0 0 420 250" width="460" role="img" aria-labelledby="lm-t lm-d">

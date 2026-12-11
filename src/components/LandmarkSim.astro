@@ -1,0 +1,187 @@
+---
+// 손·얼굴·자세의 랜드마크를 그림 위에 표시하고, 점에 마우스를 올리면(누르면) 번호와 이름을 보여 주는 시뮬레이션.
+// 좌표는 설명용으로 그린 것이다(실제 사람의 측정값이 아니다). 얼굴은 478개 가운데 수업에서 쓰는 점만 표시한다.
+const { id = 'lmsim', title = '시뮬레이션: 랜드마크의 번호 찾아보기' } = Astro.props;
+
+const finger = (base, name) => [
+  [base, `${name} 뿌리`], [base + 1, `${name} 가운데 마디`], [base + 2, `${name} 끝 마디`], [base + 3, `${name} 끝`],
+];
+const handXY = [[150, 330], [112, 300], [82, 262], [62, 226], [48, 194], [112, 200], [104, 150], [100, 112], [97, 78], [145, 192], [145, 136], [145, 94], [145, 58], [176, 198], [184, 148], [188, 110], [191, 78], [204, 214], [218, 174], [226, 144], [232, 118]];
+const handNames = [[0, '손목'], [1, '엄지 뿌리'], [2, '엄지 첫째 마디'], [3, '엄지 둘째 마디'], [4, '엄지 끝'], ...finger(5, '검지'), ...finger(9, '중지'), ...finger(13, '약지'), ...finger(17, '새끼손가락')];
+const handUse = {
+  4: 'Ⅰ-2-③ 엄지와 검지 사이의 거리, Ⅲ-1-④ 집기 동작',
+  8: 'Ⅰ-2-② 검지로 그리기, Ⅰ-2-③ 거리 재기, Ⅲ-1-③ 손끝 좌표 보내기',
+  6: 'Ⅰ-2-① 손가락을 폈는지 판단(끝 8번이 이 점보다 위에 있는가)',
+  12: 'Ⅰ-2-① 손가락 세기', 16: 'Ⅰ-2-① 손가락 세기', 20: 'Ⅰ-2-① 손가락 세기',
+  10: 'Ⅰ-2-① 손가락 세기(끝과 견주는 점)', 14: 'Ⅰ-2-① 손가락 세기(끝과 견주는 점)', 18: 'Ⅰ-2-① 손가락 세기(끝과 견주는 점)',
+};
+const handLines = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
+
+const poseXY = [[150, 60], [160, 48], [168, 46], [176, 48], [140, 48], [132, 46], [124, 48], [192, 56], [108, 56], [162, 76], [138, 76], [198, 110], [102, 110], [216, 166], [84, 166], [226, 218], [74, 218], [240, 246], [60, 246], [228, 254], [72, 254], [212, 238], [88, 238], [180, 216], [120, 216], [184, 280], [116, 280], [186, 340], [114, 340], [182, 354], [118, 354], [200, 358], [100, 358]];
+const poseNames = ['코', '왼쪽 눈 안쪽', '왼쪽 눈', '왼쪽 눈 바깥쪽', '오른쪽 눈 안쪽', '오른쪽 눈', '오른쪽 눈 바깥쪽', '왼쪽 귀', '오른쪽 귀', '입 왼쪽', '입 오른쪽', '왼쪽 어깨', '오른쪽 어깨', '왼쪽 팔꿈치', '오른쪽 팔꿈치', '왼쪽 손목', '오른쪽 손목', '왼쪽 새끼손가락', '오른쪽 새끼손가락', '왼쪽 검지', '오른쪽 검지', '왼쪽 엄지', '오른쪽 엄지', '왼쪽 골반', '오른쪽 골반', '왼쪽 무릎', '오른쪽 무릎', '왼쪽 발목', '오른쪽 발목', '왼쪽 발뒤꿈치', '오른쪽 발뒤꿈치', '왼쪽 발끝', '오른쪽 발끝'];
+const poseUse = { 11: 'Ⅰ-4-① 손 들기 판단, Ⅰ-4-② 어깨의 기울기', 12: 'Ⅰ-4-① 손 들기 판단, Ⅰ-4-② 어깨의 기울기', 15: 'Ⅰ-4-① 손 들기 판단(손목이 어깨보다 위에 있는가)', 16: 'Ⅰ-4-① 손 들기 판단(손목이 어깨보다 위에 있는가)' };
+const poseLines = [[8, 6, 5, 4, 0, 1, 2, 3, 7], [9, 10], [11, 12], [11, 13, 15], [12, 14, 16], [15, 17, 19, 15], [15, 21], [16, 18, 20, 16], [16, 22], [11, 23], [12, 24], [23, 24], [23, 25, 27, 29, 31, 27], [24, 26, 28, 30, 32, 28]];
+
+// 얼굴: [번호, x, y, 이름, 쓰는 곳]
+const EAR = 'Ⅳ-1-③ 눈을 감았는지 알아내기(EAR)';
+const MAR = 'Ⅰ-3-② 입을 벌렸는지 알아내기(MAR)';
+const SIZE = 'Ⅰ-3-③ 얼굴의 크기와 위치(필터 씌우기)';
+const face = [
+  [10, 150, 44, '이마 위쪽 가운데', SIZE], [152, 150, 318, '턱 끝', SIZE], [234, 46, 180, '얼굴 윤곽의 왼쪽 끝(화면 기준)', SIZE], [454, 254, 180, '얼굴 윤곽의 오른쪽 끝(화면 기준)', SIZE],
+  [33, 88, 160, '화면 왼쪽 눈의 바깥 눈꼬리', 'Ⅰ-3-① 얼굴 방향, ' + EAR], [160, 99, 152, '화면 왼쪽 눈의 위 눈꺼풀', EAR], [158, 117, 152, '화면 왼쪽 눈의 위 눈꺼풀', EAR], [133, 128, 162, '화면 왼쪽 눈의 안쪽 눈꼬리', EAR], [153, 117, 169, '화면 왼쪽 눈의 아래 눈꺼풀', EAR], [144, 99, 168, '화면 왼쪽 눈의 아래 눈꺼풀', EAR],
+  [362, 172, 162, '화면 오른쪽 눈의 안쪽 눈꼬리', EAR], [385, 183, 152, '화면 오른쪽 눈의 위 눈꺼풀', EAR], [387, 201, 152, '화면 오른쪽 눈의 위 눈꺼풀', EAR], [263, 212, 160, '화면 오른쪽 눈의 바깥 눈꼬리', 'Ⅰ-3-① 얼굴 방향, ' + EAR], [373, 201, 168, '화면 오른쪽 눈의 아래 눈꺼풀', EAR], [380, 183, 169, '화면 오른쪽 눈의 아래 눈꺼풀', EAR],
+  [6, 150, 160, '두 눈 사이의 콧등', 'Ⅳ-1-② 얼굴로 커서 움직이기'], [1, 150, 214, '코끝', 'Ⅰ-3-① 얼굴 방향'],
+  [0, 150, 238, '윗입술 위쪽 가운데', ''], [13, 150, 252, '윗입술 안쪽 가운데', MAR], [14, 150, 266, '아랫입술 안쪽 가운데', MAR], [17, 150, 282, '아랫입술 아래쪽 가운데', ''],
+  [61, 104, 259, '입꼬리(화면 왼쪽)', ''], [78, 122, 259, '입 안쪽 끝(화면 왼쪽)', MAR], [308, 178, 259, '입 안쪽 끝(화면 오른쪽)', MAR], [291, 196, 259, '입꼬리(화면 오른쪽)', ''],
+];
+
+const path = (xy, line) => line.map((i) => xy[i].join(',')).join(' ');
+const models = [
+  { key: 'hand', label: '손 (21개)', pts: handXY.map(([x, y], i) => ({ n: i, x, y, name: handNames[i][1], use: handUse[i] || '' })), lines: handLines.map((l) => path(handXY, l)) },
+  { key: 'face', label: '얼굴 (478개 가운데 26개)', pts: face.map(([n, x, y, name, use]) => ({ n, x, y, name, use })), lines: [] },
+  { key: 'pose', label: '자세 (33개)', pts: poseXY.map(([x, y], i) => ({ n: i, x, y, name: poseNames[i], use: poseUse[i] || '' })), lines: poseLines.map((l) => path(poseXY, l)) },
+];
+---
+<div class="widget lmsim" data-lmsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="lmsim__tabs" role="tablist">
+    {models.map((m) => <button type="button" role="tab" data-tab={m.key}>{m.label}</button>)}
+  </div>
+
+  <div class="lmsim__body">
+    <div class="lmsim__stage">
+      {models.map((m) => (
+        <svg viewBox="0 0 300 360" data-model={m.key} role="group" aria-label={`${m.label} 랜드마크`}>
+          {m.key === 'hand' && <path class="shape" d="M112 338 C84 318 62 280 40 196 C36 180 56 176 62 192 L86 246 L96 196 L84 80 C82 62 108 60 110 78 L122 176 L132 60 C132 40 158 40 158 60 L160 176 L178 80 C180 62 204 64 204 82 L190 190 L220 120 C226 104 246 112 242 128 L214 232 C210 290 200 318 188 338 Z" />}
+          {m.key === 'face' && (
+            <g>
+              <ellipse class="shape" cx="150" cy="181" rx="104" ry="138" />
+              <path class="guide" d="M88 160 Q108 144 128 162 Q108 176 88 160 Z M172 162 Q192 144 212 160 Q192 176 172 162 Z" />
+              <path class="guide" d="M150 160 L150 204 M134 220 Q150 232 166 220" />
+              <path class="guide" d="M104 259 Q128 232 150 238 Q172 232 196 259 Q150 304 104 259 Z M122 259 Q150 244 178 259 Q150 274 122 259 Z" />
+            </g>
+          )}
+          {m.key === 'pose' && (
+            <g>
+              <ellipse class="shape" cx="150" cy="58" rx="46" ry="42" />
+              <path class="shape" d="M102 104 L198 104 L186 220 L114 220 Z" />
+            </g>
+          )}
+          {m.lines.map((p) => <polyline class="bone" points={p} />)}
+          {m.pts.map((p) => (
+            <g class="pt" data-n={p.n} data-name={p.name} data-use={p.use} data-x={p.x} data-y={p.y} tabindex="0" role="button" aria-label={`${p.n}번 ${p.name}`}>
+              <circle class="hit" cx={p.x} cy={p.y} r={m.key === 'face' ? 8 : 10} />
+              <circle class={p.use ? 'dot dot--use' : 'dot'} cx={p.x} cy={p.y} r={m.key === 'hand' ? 6 : 4.5} />
+              <text class="num" x={p.x + 7} y={p.y - 6}>{p.n}</text>
+            </g>
+          ))}
+          <g class="tip" data-tip aria-hidden="true">
+            <rect rx="6" height="24" />
+            <text y="17"></text>
+          </g>
+        </svg>
+      ))}
+    </div>
+
+    <div class="lmsim__side">
+      <div class="lmsim__info" aria-live="polite">
+        <p class="lmsim__n" data-o-n>점 위에 마우스를 올려 보세요</p>
+        <p data-o-name>화면을 만지는 기기에서는 점을 눌러요.</p>
+        <p class="lmsim__use" data-o-use></p>
+        <p class="lmsim__xy" data-o-xy></p>
+      </div>
+      <label class="lmsim__check"><input type="checkbox" data-all /> 번호를 모두 보기</label>
+      <p class="lmsim__legend"><span><i class="lg lg--use"></i>이 수업에서 쓰는 점</span><span><i class="lg"></i>그 밖의 점</span></p>
+      <p class="lmsim__note" data-note></p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .lmsim__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .lmsim__tabs button { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; color: var(--teal); font-weight: 700; }
+  .lmsim__tabs button[aria-selected='true'] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .lmsim__body { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: 14px; align-items: start; }
+  .lmsim__stage { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .lmsim__stage svg { display: none; width: 100%; height: auto; }
+  .lmsim__stage svg[data-on='1'] { display: block; }
+  .lmsim .shape { fill: #f1e4d6; stroke: #c9b49b; stroke-width: 2; }
+  .lmsim .guide { fill: none; stroke: #c9b49b; stroke-width: 1.5; }
+  .lmsim .bone { fill: none; stroke: var(--teal-2); stroke-width: 2; opacity: 0.55; stroke-linejoin: round; }
+  .lmsim .hit { fill: transparent; }
+  .lmsim .dot { fill: var(--teal-2); stroke: #fff; stroke-width: 1.5; }
+  .lmsim .dot--use { fill: var(--orange); stroke: var(--orange-deep); }
+  .lmsim .pt { cursor: pointer; outline: none; }
+  .lmsim .pt:hover .dot, .lmsim .pt:focus .dot, .lmsim .pt[data-sel='1'] .dot { stroke: #111; stroke-width: 2.5; r: 7.5px; }
+  .lmsim .num { display: none; font-size: 10px; font-weight: 700; fill: var(--text); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+  .lmsim [data-all-on='1'] .num { display: block; }
+  .lmsim .tip { display: none; pointer-events: none; }
+  .lmsim .tip rect { fill: var(--teal); }
+  .lmsim .tip text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+  .lmsim__info { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); min-height: 8.5em; }
+  .lmsim__info p { margin: 0 0 4px; }
+  .lmsim__n { font-size: 1.25rem; font-weight: 700; color: var(--teal); }
+  .lmsim__use { color: var(--orange-deep); font-weight: 700; font-size: 0.92rem; }
+  .lmsim__xy { font-family: var(--mono); font-size: 0.88rem; color: var(--text-soft); }
+  .lmsim__check { display: flex; gap: 8px; align-items: center; margin: 10px 0 6px; }
+  .lmsim__check input { width: 20px; height: 20px; accent-color: var(--teal-2); }
+  .lmsim__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--text-soft); margin: 0 0 6px; }
+  .lmsim__legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .lmsim .lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--teal-2); }
+  .lmsim .lg--use { background: var(--orange); border: 1.5px solid var(--orange-deep); }
+  .lmsim__note { font-size: 0.88rem; color: var(--text-soft); margin: 0; }
+  @media (max-width: 620px) { .lmsim__body { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const NOTES = {
+    hand: '손의 랜드마크는 21개예요. 손목(0번)에서 시작해 엄지부터 새끼손가락까지, 손가락마다 뿌리에서 끝으로 번호가 4개씩 이어져요. 끝은 4, 8, 12, 16, 20번이에요.',
+    face: '얼굴의 랜드마크는 478개예요. 다 그리면 점이 너무 많아서, 여기에는 이 수업에서 쓰는 점 26개만 그렸어요. 번호가 위에서 아래로 차례대로 붙어 있지 않으므로 필요한 번호를 찾아서 써요. 왼쪽과 오른쪽은 화면에 보이는 쪽이에요.',
+    pose: '자세의 랜드마크는 33개예요. 얼굴(0~10번), 팔(11~22번), 다리(23~32번)의 차례예요. 7번부터는 홀수가 그 사람의 왼쪽, 짝수가 오른쪽이에요. 마주 보고 선 사람이라 그 사람의 왼쪽이 그림에서는 오른쪽에 있어요.',
+  };
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    let model = 'hand';
+
+    function show(pt) {
+      const svg = pt.closest('svg'), tip = svg.querySelector('[data-tip]');
+      svg.querySelectorAll('.pt[data-sel]').forEach((p) => p.removeAttribute('data-sel'));
+      pt.dataset.sel = '1';
+      const n = pt.dataset.n, x = Number(pt.dataset.x), y = Number(pt.dataset.y);
+      // 번호 말풍선: 점의 위쪽(위가 모자라면 아래쪽)에 둔다
+      const text = tip.querySelector('text'), rect = tip.querySelector('rect');
+      text.textContent = n + '번';
+      const w = 22 + String(n).length * 9;
+      const tx = Math.max(w / 2 + 2, Math.min(300 - w / 2 - 2, x)), ty = y > 44 ? y - 36 : y + 14;
+      rect.setAttribute('width', w); rect.setAttribute('x', -w / 2);
+      tip.setAttribute('transform', `translate(${tx} ${ty})`);
+      tip.style.display = 'block';
+      svg.appendChild(tip);   // 말풍선이 점들 위에 그려지게 한다
+      q('[data-o-n]').textContent = n + '번';
+      q('[data-o-name]').textContent = pt.dataset.name;
+      q('[data-o-use]').textContent = pt.dataset.use ? '쓰는 곳: ' + pt.dataset.use : '';
+      q('[data-o-xy]').textContent = `이 그림에서의 좌표: x ${(x / 300).toFixed(2)}, y ${(y / 360).toFixed(2)}`;
+    }
+
+    function tab(key) {
+      model = key;
+      root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === key ? 'true' : 'false'));
+      root.querySelectorAll('[data-model]').forEach((s) => { s.dataset.on = s.dataset.model === key ? '1' : '0'; s.querySelector('[data-tip]').style.display = 'none'; s.querySelectorAll('.pt[data-sel]').forEach((p) => p.removeAttribute('data-sel')); });
+      q('[data-note]').textContent = NOTES[key];
+      q('[data-o-n]').textContent = '점 위에 마우스를 올려 보세요';
+      q('[data-o-name]').textContent = '화면을 만지는 기기에서는 점을 눌러요.';
+      q('[data-o-use]').textContent = ''; q('[data-o-xy]').textContent = '';
+    }
+
+    root.querySelectorAll('.pt').forEach((pt) => {
+      pt.addEventListener('pointerenter', () => show(pt));
+      pt.addEventListener('focus', () => show(pt));
+      pt.addEventListener('click', () => show(pt));
+    });
+    root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => tab(b.dataset.tab)));
+    q('[data-all]').addEventListener('change', (e) => root.querySelectorAll('[data-model]').forEach((s) => { s.dataset.allOn = e.target.checked ? '1' : '0'; }));
+    tab('hand');
+  }
+  document.querySelectorAll('[data-lmsim]').forEach(setup);
+</script>
