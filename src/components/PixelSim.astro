@@ -1,0 +1,263 @@
+---
+// 사진이 숫자표로 바뀌는 모습을 보는 시뮬레이션.
+// 예제 그림(코드로 그린 것)이나 내 사진을 작은 칸으로 줄여, 왼쪽에는 그림을, 오른쪽에는 컴퓨터가 받는 숫자를 보여 준다.
+// 사진은 이 기기의 브라우저 안에서만 처리하고 어디에도 보내지 않는다.
+const { id = 'pixelsim', title = '시뮬레이션: 사진이 숫자로 바뀌는 모습' } = Astro.props;
+---
+<div class="widget pixelsim" data-pixelsim={id}>
+  <p class="widget__q">{title}</p>
+
+  <div class="pixelsim__samples" role="group" aria-label="예제 그림 고르기">
+    <button type="button" class="btn btn--ghost" data-sample="edge">밝고 어두운 경계</button>
+    <button type="button" class="btn btn--ghost" data-sample="ball">공 (부드러운 명암)</button>
+    <button type="button" class="btn btn--ghost" data-sample="face">웃는 얼굴</button>
+    <button type="button" class="btn btn--ghost" data-sample="apple">사과 (색)</button>
+    <button type="button" class="btn btn--ghost" data-sample="scene">풍경 (색)</button>
+    <label class="btn btn--ghost pixelsim__file">내 사진 넣어 보기<input type="file" accept="image/*" data-file /></label>
+  </div>
+  <p><small>내 사진은 이 기기 안에서만 작게 줄여 보여 주고, 저장하거나 어디로 보내지 않아요.</small></p>
+
+  <div class="pixelsim__opts">
+    <label>칸의 수
+      <select data-n>
+        <option value="8">8 × 8</option>
+        <option value="12" selected>12 × 12</option>
+        <option value="16">16 × 16</option>
+        <option value="32">32 × 32</option>
+      </select>
+    </label>
+    <div class="pixelsim__seg" role="group" aria-label="흑백과 색">
+      <button type="button" data-mode="gray">흑백 (숫자 1개)</button>
+      <button type="button" data-mode="color">색 (숫자 3개)</button>
+    </div>
+    <div class="pixelsim__seg" data-chs role="group" aria-label="볼 색 고르기">
+      <button type="button" data-ch="0">R 빨강</button>
+      <button type="button" data-ch="1">G 초록</button>
+      <button type="button" data-ch="2">B 파랑</button>
+    </div>
+  </div>
+
+  <div class="pixelsim__views">
+    <figure>
+      <canvas data-img role="img" aria-label="칸으로 나눈 그림"></canvas>
+      <figcaption>사람이 보는 그림</figcaption>
+    </figure>
+    <figure>
+      <canvas data-num role="img" aria-label="칸마다의 숫자"></canvas>
+      <figcaption data-numcap>컴퓨터가 받는 숫자</figcaption>
+    </figure>
+  </div>
+  <p class="pixelsim__count" aria-live="polite" data-count></p>
+
+  <div class="pixelsim__pick" aria-live="polite">
+    <div class="pixelsim__sw" data-sw></div>
+    <div class="pixelsim__info">
+      <p data-pos>칸을 하나 눌러 보세요.</p>
+      <div data-sl-gray><label>밝기 <b data-v-g></b><input type="range" min="0" max="255" step="1" data-s="g" /></label></div>
+      <div data-sl-rgb>
+        <label>R 빨강 <b data-v-0></b><input type="range" min="0" max="255" step="1" data-s="0" /></label>
+        <label>G 초록 <b data-v-1></b><input type="range" min="0" max="255" step="1" data-s="1" /></label>
+        <label>B 파랑 <b data-v-2></b><input type="range" min="0" max="255" step="1" data-s="2" /></label>
+      </div>
+    </div>
+  </div>
+  <p class="fb" data-msg></p>
+</div>
+
+<style is:global>
+  .pixelsim__samples { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pixelsim__samples .btn { min-height: 38px; padding: 4px 12px; font-size: 0.92rem; }
+  .pixelsim__samples .btn[aria-pressed='true'] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .pixelsim__file { display: inline-flex; align-items: center; cursor: pointer; }
+  .pixelsim__file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .pixelsim__file:focus-within { outline: 2px solid var(--teal-2); }
+  .pixelsim__opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 10px; }
+  .pixelsim__opts select { min-height: 38px; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font: inherit; margin-left: 4px; }
+  .pixelsim__seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .pixelsim__seg button { min-height: 38px; padding: 4px 12px; border: 0; background: #fff; color: var(--teal); font-weight: 700; font-size: 0.9rem; }
+  .pixelsim__seg button + button { border-left: 1.5px solid var(--line); }
+  .pixelsim__seg button[aria-pressed='true'] { background: var(--teal); color: #fff; }
+  .pixelsim__views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pixelsim__views figure { margin: 0; }
+  .pixelsim__views canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+  .pixelsim__views figcaption { font-size: 0.85rem; color: var(--text-soft); text-align: center; margin-top: 4px; }
+  .pixelsim__count { margin: 8px 0; font-weight: 700; }
+  .pixelsim__pick { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+  .pixelsim__sw { width: 72px; height: 72px; border-radius: 8px; border: 1.5px solid var(--text-soft); background: #fff; }
+  .pixelsim__info p { margin: 0 0 4px; }
+  .pixelsim__info label { display: grid; grid-template-columns: 4.6em 2.4em 1fr; gap: 8px; align-items: center; font-size: 0.92rem; }
+  .pixelsim__info label b { display: inline-block; min-width: 2.2em; }
+  .pixelsim__info input[type='range'] { width: 100%; min-height: 30px; accent-color: var(--teal-2); }
+  @media (max-width: 560px) { .pixelsim__views { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const SRC = 96;
+
+  // 예제 그림은 코드로 그린다(사진 파일을 쓰지 않는다)
+  const samples = {
+    edge(c) { c.fillStyle = '#141414'; c.fillRect(0, 0, SRC, SRC); c.fillStyle = '#c8c8c8'; c.fillRect(SRC / 2, 0, SRC / 2, SRC); },
+    ball(c) {
+      c.fillStyle = '#1e1e1e'; c.fillRect(0, 0, SRC, SRC);
+      const g = c.createRadialGradient(38, 34, 4, 48, 48, 40);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#a0a0a0'); g.addColorStop(1, '#303030');
+      c.fillStyle = g; c.beginPath(); c.arc(48, 48, 38, 0, Math.PI * 2); c.fill();
+    },
+    face(c) {
+      c.fillStyle = '#2b3a55'; c.fillRect(0, 0, SRC, SRC);
+      c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(48, 48, 40, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#222'; c.beginPath(); c.arc(34, 38, 6, 0, Math.PI * 2); c.arc(62, 38, 6, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#222'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.arc(48, 50, 22, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    },
+    apple(c) {
+      c.fillStyle = '#f4f6fa'; c.fillRect(0, 0, SRC, SRC);
+      const g = c.createRadialGradient(38, 44, 4, 48, 54, 36);
+      g.addColorStop(0, '#ff8a7a'); g.addColorStop(0.5, '#e02a20'); g.addColorStop(1, '#8a120c');
+      c.fillStyle = g; c.beginPath(); c.arc(48, 56, 32, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#5a3a1a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(48, 28); c.lineTo(52, 12); c.stroke();
+      c.fillStyle = '#2f9e44'; c.beginPath(); c.ellipse(64, 16, 12, 6, -0.5, 0, Math.PI * 2); c.fill();
+    },
+    scene(c) {
+      const sky = c.createLinearGradient(0, 0, 0, 60); sky.addColorStop(0, '#3a8ee6'); sky.addColorStop(1, '#bfe2ff');
+      c.fillStyle = sky; c.fillRect(0, 0, SRC, SRC);
+      c.fillStyle = '#ffd43b'; c.beginPath(); c.arc(72, 22, 11, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#6b7f8f'; c.beginPath(); c.moveTo(0, 66); c.lineTo(30, 30); c.lineTo(58, 66); c.fill();
+      c.fillStyle = '#55697a'; c.beginPath(); c.moveTo(40, 66); c.lineTo(66, 40); c.lineTo(96, 66); c.fill();
+      c.fillStyle = '#3f9b4b'; c.fillRect(0, 64, SRC, 32);
+    },
+  };
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    const cImg = q('[data-img]'), cNum = q('[data-num]');
+    const gI = cImg.getContext('2d'), gN = cNum.getContext('2d');
+    const src = document.createElement('canvas'); src.width = src.height = SRC;
+    const gs = src.getContext('2d', { willReadFrequently: true });
+    const small = document.createElement('canvas');
+    let n = 12, mode = 'gray', ch = 0, px = [], sel = null, current = 'edge', mine = false;
+
+    function sample() {
+      n = Number(q('[data-n]').value);
+      small.width = small.height = n;
+      const g = small.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.clearRect(0, 0, n, n); g.drawImage(src, 0, 0, n, n);
+      const d = g.getImageData(0, 0, n, n).data;
+      px = [];
+      for (let i = 0; i < n * n; i++) px.push([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+      if (sel && (sel[0] >= n || sel[1] >= n)) sel = null;
+    }
+    const gray = (p) => Math.round(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]);
+
+    function fit(cv, g) {
+      const w = cv.clientWidth, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(w * dpr)) { cv.width = cv.height = Math.round(w * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return w;
+    }
+
+    function draw() {
+      const w = fit(cImg, gI), w2 = fit(cNum, gN);
+      const cell = w / n, cell2 = w2 / n;
+      const showNum = n <= 16;
+      gN.clearRect(0, 0, w2, w2);
+      gN.textAlign = 'center'; gN.textBaseline = 'middle';
+      gN.font = `${Math.max(8, Math.min(15, cell2 * 0.42))}px ui-monospace, Consolas, monospace`;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const p = px[y * n + x], v = gray(p);
+        gI.fillStyle = mode === 'gray' ? `rgb(${v},${v},${v})` : `rgb(${p[0]},${p[1]},${p[2]})`;
+        gI.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
+        // 숫자 쪽: 흑백이면 밝기, 색이면 고른 색 하나의 세기
+        const val = mode === 'gray' ? v : p[ch];
+        const tint = mode === 'gray' ? [val, val, val] : [0, 1, 2].map((k) => (k === ch ? 255 : 255 - val));
+        gN.fillStyle = mode === 'gray' ? `rgb(${val},${val},${val})` : `rgb(${tint[0]},${tint[1]},${tint[2]})`;
+        gN.fillRect(x * cell2, y * cell2, cell2 + 0.5, cell2 + 0.5);
+        if (showNum) {
+          const lum = mode === 'gray' ? val : 0.299 * tint[0] + 0.587 * tint[1] + 0.114 * tint[2];
+          gN.fillStyle = lum > 125 ? '#16264a' : '#fff';
+          gN.fillText(String(val), x * cell2 + cell2 / 2, y * cell2 + cell2 / 2 + 0.5);
+        }
+      }
+      // 칸의 선
+      [[gI, cell, w], [gN, cell2, w2]].forEach(([g, c, ww]) => {
+        if (n > 16) return;
+        g.strokeStyle = 'rgba(122,135,156,0.6)'; g.lineWidth = 1; g.beginPath();
+        for (let i = 1; i < n; i++) { g.moveTo(i * c, 0); g.lineTo(i * c, ww); g.moveTo(0, i * c); g.lineTo(ww, i * c); }
+        g.stroke();
+      });
+      if (sel) [[gI, cell], [gN, cell2]].forEach(([g, c]) => { g.strokeStyle = '#f28c28'; g.lineWidth = 3; g.strokeRect(sel[0] * c + 1.5, sel[1] * c + 1.5, c - 3, c - 3); });
+
+      const per = mode === 'gray' ? 1 : 3, total = n * n * per;
+      q('[data-count]').textContent = `이 그림은 ${n} × ${n}${per === 3 ? ' × 3' : ''} = 숫자 ${total.toLocaleString('ko-KR')}개예요.` + (showNum ? '' : ' 칸이 많아 숫자는 적지 않았어요. 칸을 누르면 그 칸의 숫자를 볼 수 있어요.');
+      q('[data-numcap]').textContent = mode === 'gray' ? '컴퓨터가 받는 숫자 (밝기)' : `컴퓨터가 받는 숫자 가운데 ${['R 빨강', 'G 초록', 'B 파랑'][ch]}`;
+      pick();
+    }
+
+    function pick() {
+      const sw = q('[data-sw]'), pos = q('[data-pos]');
+      q('[data-sl-gray]').style.display = sel && mode === 'gray' ? '' : 'none';
+      q('[data-sl-rgb]').style.display = sel && mode === 'color' ? '' : 'none';
+      if (!sel) { sw.style.background = '#fff'; pos.textContent = '칸을 하나 눌러 보세요. 그 칸의 숫자를 바꿀 수도 있어요.'; return; }
+      const p = px[sel[1] * n + sel[0]], v = gray(p);
+      sw.style.background = mode === 'gray' ? `rgb(${v},${v},${v})` : `rgb(${p[0]},${p[1]},${p[2]})`;
+      pos.textContent = `왼쪽에서 ${sel[0] + 1}번째, 위에서 ${sel[1] + 1}번째 칸: ` + (mode === 'gray' ? `밝기 ${v}` : `R ${p[0]}, G ${p[1]}, B ${p[2]}`);
+      q('[data-v-g]').textContent = String(v); root.querySelector('[data-s="g"]').value = String(v);
+      [0, 1, 2].forEach((k) => { q(`[data-v-${k}]`).textContent = String(p[k]); root.querySelector(`[data-s="${k}"]`).value = String(p[k]); });
+    }
+
+    function press() {
+      root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+      root.querySelectorAll('[data-ch]').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.ch) === ch ? 'true' : 'false'));
+      root.querySelectorAll('[data-sample]').forEach((b) => b.setAttribute('aria-pressed', !mine && b.dataset.sample === current ? 'true' : 'false'));
+      q('[data-chs]').style.display = mode === 'color' ? '' : 'none';
+    }
+
+    function load(name) {
+      current = name; mine = false; sel = null;
+      gs.clearRect(0, 0, SRC, SRC); samples[name](gs);
+      mode = name === 'apple' || name === 'scene' ? 'color' : 'gray';
+      q('[data-msg]').textContent = '';
+      sample(); press(); draw();
+    }
+
+    function onPick(cv) {
+      return (e) => {
+        const r = cv.getBoundingClientRect();
+        const x = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+        const y = Math.min(n - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * n)));
+        sel = [x, y]; draw();
+      };
+    }
+    cImg.addEventListener('click', onPick(cImg)); cNum.addEventListener('click', onPick(cNum));
+
+    root.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', () => load(b.dataset.sample)));
+    root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; press(); draw(); }));
+    root.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => { ch = Number(b.dataset.ch); press(); draw(); }));
+    q('[data-n]').addEventListener('change', () => { sample(); draw(); });
+    root.querySelectorAll('[data-s]').forEach((el) => el.addEventListener('input', () => {
+      if (!sel) return;
+      const p = px[sel[1] * n + sel[0]], v = Number(el.value);
+      if (el.dataset.s === 'g') { p[0] = p[1] = p[2] = v; } else { p[Number(el.dataset.s)] = v; }
+      draw();
+    }));
+    q('[data-file]').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(img.naturalWidth, img.naturalHeight);   // 가운데를 정사각형으로 잘라 쓴다
+        gs.clearRect(0, 0, SRC, SRC);
+        gs.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, SRC, SRC);
+        URL.revokeObjectURL(url);
+        mine = true; sel = null; mode = 'color';
+        q('[data-msg]').textContent = '내 사진의 가운데 부분을 작은 칸으로 줄였어요. 칸의 수를 바꿔 가며 무엇이 보이는지 살펴봐요.'; q('[data-msg]').dataset.state = 'ok';
+        sample(); press(); draw();
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); q('[data-msg]').textContent = '이 파일은 그림으로 열 수 없어요.'; q('[data-msg]').dataset.state = 'no'; };
+      img.src = url; e.target.value = '';
+    });
+    new ResizeObserver(draw).observe(cImg);
+    load('edge');
+  }
+  document.querySelectorAll('[data-pixelsim]').forEach(setup);
+</script>
