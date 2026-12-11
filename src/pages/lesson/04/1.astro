@@ -12,7 +12,7 @@ import CodeBlock from '../../../components/CodeBlock.astro';
 
 const goals = [
   '통합 개발 환경과 라이브러리가 무엇이고 왜 쓰는지 설명할 수 있다.',
-  'Thonny에서 OpenCV와 MediaPipe가 설치되어 있는지 확인하고, 없으면 설치할 수 있다.',
+  'Thonny에 OpenCV와 MediaPipe를 정해진 버전으로 설치하고, 설치된 버전을 확인할 수 있다.',
   '웹캠 영상을 화면에 띄우는 프로그램을 실행하고, 코드의 각 부분이 하는 일을 말할 수 있다.',
 ];
 
@@ -21,6 +21,8 @@ import mediapipe as mp
 
 print('OpenCV', cv2.__version__)
 print('MediaPipe', mp.__version__)`;
+
+const pipcmd = `pip install mediapipe==0.10.21`;
 
 const cam = `# 1. 라이브러리 불러오기
 import cv2
@@ -46,7 +48,7 @@ cv2.destroyAllWindows()`;
 
 const ready = [
   { title: 'Thonny를 열었다', desc: '위쪽은 코드를 쓰는 편집기, 아래쪽은 결과가 나오는 셸이에요.' },
-  { title: '확인 코드를 실행해 OpenCV와 MediaPipe의 버전이 셸에 나왔다', desc: '오류가 나면 아래 "설치하기"를 따라 해요.' },
+  { title: '확인 코드를 실행해 OpenCV와 MediaPipe의 버전이 셸에 나왔다', desc: 'MediaPipe는 0.10.21이어야 해요. 다르면 설치 순서를 따라 해요.' },
   { title: '웹캠 영상이 창에 나왔다', desc: '' },
   { title: 'q 키로 프로그램을 끝냈다', desc: '영상 창을 한 번 누른 뒤에 q를 눌러요.' },
   { title: '코드 파일을 저장해 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_camera.py' },
@@ -75,19 +77,38 @@ const ready = [
     영상을 읽고, 그 위에 그리고, 화면에 띄우는 일은 OpenCV가 해요. MediaPipe는 "원을 어디에 그릴지"를 알려 주는 쪽이에요.
   </Quiz>
 
-  <h2 id="check">실습 1: 라이브러리가 있는지 확인하기</h2>
-  <p>Thonny를 열고 편집기에 아래 코드를 적어요. 그리고 초록색 실행 단추(또는 F5)를 눌러요. 처음 실행할 때 파일을 저장하라고 하면 <code>학번_check.py</code>로 저장해요.</p>
-  <CodeBlock code={check} lang="python" title="확인 코드" result="셸에 두 라이브러리의 버전이 한 줄씩 나오면 준비가 된 거예요. MediaPipe를 처음 불러올 때는 몇 초 걸려요." />
-
-  <Callout type="warn" title="ModuleNotFoundError가 나왔다면: 설치하기">
-    <p><code>No module named 'cv2'</code> 또는 <code>'mediapipe'</code>라고 나오면 그 라이브러리가 없는 거예요.</p>
-    <ol>
-      <li>Thonny 메뉴에서 <strong>도구 → 패키지 관리</strong>를 열어요.</li>
-      <li>검색 칸에 <code>opencv-python</code>을 넣고 찾은 뒤 <strong>설치</strong>를 눌러요.</li>
-      <li>같은 방법으로 <code>mediapipe</code>를 설치해요. 크기가 커서 몇 분 걸릴 수 있어요.</li>
-      <li>확인 코드를 다시 실행해요.</li>
-    </ol>
-    <p>불러올 때 쓰는 이름(<code>cv2</code>)과 설치할 때 찾는 이름(<code>opencv-python</code>)이 달라요.</p>
+  <h2 id="install">실습 1: 라이브러리 설치하고 확인하기</h2>
+  <p>라이브러리는 <strong>버전</strong>이 중요해요. MediaPipe는 파이썬의 버전에 따라 설치할 수 있는 버전이 다르고, 버전이 바뀌면 쓰는 법이 달라지기도 해요. 그래서 이 수업에서는 모두가 <strong>교과서와 같은 버전</strong>을 써요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>무엇</th><th>이 수업에서 쓰는 버전</th><th>확인하는 곳</th></tr></thead>
+      <tbody>
+        <tr><th>파이썬</th><td>3.10</td><td>Thonny를 열면 아래쪽 셸의 첫 줄에 <code>Python 3.10.x</code>라고 나와요.</td></tr>
+        <tr><th>MediaPipe</th><td><strong>0.10.21</strong></td><td>아래 확인 코드로 봐요.</td></tr>
+        <tr><th>OpenCV</th><td>패키지 관리에서 설치되는 버전</td><td>아래 확인 코드로 봐요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>먼저 설치되어 있는지부터 봐요. Thonny의 편집기에 아래 코드를 적고 초록색 실행 단추(또는 F5)를 눌러요. 처음 실행할 때 파일을 저장하라고 하면 <code>학번_check.py</code>로 저장해요.</p>
+  <CodeBlock code={check} lang="python" title="확인 코드" result="셸에 두 라이브러리의 버전이 한 줄씩 나와요. MediaPipe가 0.10.21이면 준비가 된 거예요. 처음 불러올 때는 몇 초 걸려요." />
+  <p><code>No module named 'cv2'</code>나 <code>'mediapipe'</code>라는 오류가 나오거나 MediaPipe의 버전이 다르면 아래 순서로 설치해요. 집의 컴퓨터에 설치할 때도 같은 순서예요.</p>
+  <ol>
+    <li>Thonny 메뉴에서 <strong>도구 → 패키지 관리</strong>를 열어요.</li>
+    <li>검색 칸에 <code>opencv-python</code>을 넣고 <strong>PyPI에서 찾기</strong>를 눌러요. 결과에서 <code>opencv-python</code>을 누르고 아래쪽의 <strong>설치</strong>를 눌러요.</li>
+    <li>같은 방법으로 <code>mediapipe</code>를 찾아요. 이번에는 <strong>설치</strong> 단추 옆의 <strong>…</strong> 단추를 눌러 버전을 <strong>0.10.21</strong>로 고른 뒤 설치해요. 크기가 커서 몇 분 걸릴 수 있어요.</li>
+    <li>패키지 관리 창을 닫고 확인 코드를 다시 실행해요.</li>
+  </ol>
+  <Callout title="버전을 고르는 단추가 보이지 않으면">
+    <p><strong>도구 → 시스템 셸 열기</strong>를 누르면 검은 창이 떠요. 거기에 아래 한 줄을 치고 Enter를 눌러요. <code>==</code> 뒤에 적은 버전이 설치돼요.</p>
+    <CodeBlock code={pipcmd} lang="bash" title="시스템 셸에 치는 명령" />
+  </Callout>
+  <Callout type="warn" title="설치가 안 될 때">
+    <ul>
+      <li><strong>실행하면 <code>module 'mediapipe' has no attribute 'solutions'</code>라고 나온다</strong>: MediaPipe의 버전이 0.10.21보다 새것이에요. 새 버전은 쓰는 법이 달라서 이 수업의 코드가 돌지 않아요. 위 순서대로 0.10.21을 다시 설치해요.</li>
+      <li><strong>0.10.21 버전이 목록에 없다</strong>: Thonny에 들어 있는 파이썬의 버전이 교과서와 달라요. 셸 첫 줄의 파이썬 버전을 선생님께 알려요.</li>
+      <li><strong>설치는 됐는데 확인 코드에서 numpy 오류가 난다</strong>: 오류의 마지막 줄을 메모에 적고 선생님께 알려요.</li>
+      <li>불러올 때 쓰는 이름(<code>cv2</code>)과 설치할 때 찾는 이름(<code>opencv-python</code>)이 달라요. <code>cv2</code>로 찾으면 나오지 않아요.</li>
+    </ul>
   </Callout>
   <Memo id="d04p1-ver" label="셸에 나온 두 버전을 그대로 적어요. 오류가 났다면 오류의 마지막 줄을 적어요." rows={2} placeholder={`OpenCV 
 MediaPipe `} />

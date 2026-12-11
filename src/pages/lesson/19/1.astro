@@ -1,0 +1,159 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '네오픽셀이 신호선 하나로 여러 LED를 따로 다루는 원리를 설명할 수 있다.',
+  '번호로 LED를 골라 색과 밝기를 정할 수 있다.',
+  '0~100의 값이나 개수를 LED 링의 불빛으로 바꿔 보여 줄 수 있다.',
+];
+
+const first = `from machine import Pin
+from neopixel import NeoPixel
+from time import sleep
+
+NUM = 12                              # 내 링의 LED 개수 (세어 보고 고친다)
+np = NeoPixel(Pin(23), NUM)           # 23번 핀, LED NUM개
+
+np[0] = (255, 0, 0)                   # 0번 LED를 빨강으로 (R, G, B)
+np[1] = (0, 255, 0)                   # 1번 LED를 초록으로
+np[2] = (0, 0, 255)                   # 2번 LED를 파랑으로
+np.write()                            # 여기서 비로소 불이 바뀐다`;
+
+const chase = `def fill(color):                      # 모든 LED를 같은 색으로
+    for i in range(NUM):
+        np[i] = color
+    np.write()
+
+fill((0, 0, 0))                       # 모두 끈다
+
+while True:
+    for i in range(NUM):              # 하나씩 차례로 켠다
+        np[i] = (0, 40, 40)
+        np.write()
+        sleep(0.1)
+    fill((0, 0, 0))
+    sleep(0.3)`;
+
+const show = `def show_count(n, color):             # 앞에서부터 n개만 켠다
+    for i in range(NUM):
+        if i < n:
+            np[i] = color
+        else:
+            np[i] = (0, 0, 0)
+    np.write()
+
+def show_level(level):                # level: 0~100 → 켤 개수와 밝기
+    n = int(level * NUM / 100)        # 0~100을 0~NUM개로 바꾼다
+    v = int(level * 255 / 100)        # 0~100을 밝기 0~255로 바꾼다
+    show_count(n, (v, v, 0))
+
+while True:
+    for level in range(0, 101, 10):
+        show_level(level)
+        print('level', level)
+        sleep(0.3)`;
+
+const ready = [
+  { title: '링의 LED 개수를 세어 NUM을 고쳤다', desc: '' },
+  { title: '0, 1, 2번 LED가 빨강, 초록, 파랑으로 켜졌다', desc: '' },
+  { title: 'LED가 하나씩 차례로 켜졌다', desc: '' },
+  { title: 'level에 따라 켜진 개수와 밝기가 함께 바뀐다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_neo.py' },
+];
+---
+<Lesson day={19} period={1} goals={goals}>
+  <h2 id="why">LED가 열두 개라면</h2>
+  <p>지난 시간의 RGB LED는 하나를 다루는 데 신호 핀이 세 개 필요했어요. 같은 방식으로 LED 열두 개를 다루려면 핀이 36개 필요해요. 보드의 핀이 모자라요.</p>
+  <p><strong>네오픽셀</strong>은 RGB LED마다 아주 작은 칩이 함께 들어 있는 부품이에요. LED들이 한 줄로 이어져 있고, 보드는 <strong>신호선 하나</strong>로 모든 LED의 색을 차례로 보내요.</p>
+  <ol>
+    <li>보드가 "첫째 색, 둘째 색, 셋째 색 …"을 한 줄로 이어서 보내요.</li>
+    <li>첫째 LED가 맨 앞의 색을 자기가 갖고, 나머지를 다음 LED로 넘겨요.</li>
+    <li>둘째 LED도 맨 앞의 것을 갖고 나머지를 넘겨요. 이렇게 끝까지 이어져요.</li>
+  </ol>
+  <p>그래서 LED마다 <strong>번호</strong>가 있고, 번호는 신호가 들어가는 쪽에서부터 0, 1, 2 … 차례로 매겨져요.</p>
+  <Quiz q="LED가 12개인 링에서 마지막 LED의 번호는?" options={['10', '11', '12', '13']} answer={1}>
+    번호는 0부터 시작해요. 12개이면 0번부터 11번까지예요. np[12]라고 쓰면 오류가 나요.
+  </Quiz>
+
+  <h2 id="first">실습 1: 번호로 골라 켜기</h2>
+  <p>USB를 뽑고 연결해요. LED 링의 선은 세 가닥이에요. 실드의 <strong>D23 한 묶음</strong>(S, V, G)에 글자를 맞춰 꽂아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>LED 링의 핀</th><th>실드의 핀</th></tr></thead>
+      <tbody>
+        <tr><th>DI(IN, 신호)</th><td>D23의 S</td></tr>
+        <tr><th>VCC(5V, +)</th><td>D23의 V</td></tr>
+        <tr><th>GND(−)</th><td>D23의 G</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>링의 LED가 몇 개인지 먼저 세어 보세요. 그 수를 <code>NUM</code>에 적어요.</p>
+  <CodeBlock code={first} lang="python" title="학번_neo.py" result="LED 세 개가 나란히 빨강, 초록, 파랑으로 켜져요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>np[0] = (255, 0, 0)</code></th><td>0번 LED의 색을 정해요. 색은 (R, G, B)이고 각각 0~255예요. 리스트에 값을 넣는 것과 같은 모양이에요.</td></tr>
+        <tr><th><code>np.write()</code></th><td>정해 둔 색을 한꺼번에 링으로 보내요. OLED의 <code>show()</code>와 같은 구실이에요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout type="warn" title="너무 밝게 켜지 않아요">
+    <p>네오픽셀은 255로 켜면 눈이 부시고 전기도 많이 써요. 모든 LED를 하양 (255, 255, 255)으로 켜면 USB로 줄 수 있는 전기보다 많이 필요해져 보드가 꺼졌다 켜지기도 해요. 실습에서는 <strong>40~80</strong> 정도의 값을 써요. LED를 똑바로 들여다보지 않아요.</p>
+  </Callout>
+  <Quiz q="np[3] = (0, 0, 50)을 썼는데 3번 LED가 바뀌지 않아요. 가장 먼저 볼 것은?" options={['np.write()를 불렀는지', 'NUM이 짝수인지', 'sleep이 있는지']} answer={0}>
+    <code>np[i] = …</code>는 보드 안에 색을 적어 두기만 해요. <code>np.write()</code>를 해야 링으로 보내져요.
+  </Quiz>
+
+  <h2 id="chase">실습 2: 되풀이로 차례로 켜기</h2>
+  <p>LED마다 번호가 있으니 <code>for</code>로 다루기 좋아요. 준비 부분(<code>np = …</code>까지)은 그대로 두고 그 아래를 바꿔요.</p>
+  <CodeBlock code={chase} lang="python" title="하나씩 차례로 켜기" result="LED가 0번부터 하나씩 켜져 링이 다 찬 뒤, 모두 꺼졌다가 다시 시작해요." />
+  <p><code>fill</code>은 모든 LED를 같은 색으로 바꾸는 함수예요. <code>fill((0, 0, 0))</code>은 모두 끄기예요. 괄호가 두 겹인 것은 색 (R, G, B) 한 묶음을 함수에 건네기 때문이에요.</p>
+
+  <h2 id="level">실습 3: 값을 불빛으로 바꾸기</h2>
+  <p>OLED에서는 0~100의 값을 막대의 길이로 보여 줬어요. LED 링에서는 <strong>켜진 개수</strong>와 <strong>밝기</strong>로 보여 줄 수 있어요. <code>while True:</code>부터 아래를 바꿔요.</p>
+  <CodeBlock code={show} lang="python" title="개수와 밝기로 보여 주기" result="level이 0에서 100으로 오르면서 켜진 LED가 늘어나고 점점 밝아져요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>함수</th><th>받는 값</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>show_count(n, color)</code></th><td>개수, 색</td><td>앞에서부터 n개만 그 색으로 켜고 나머지는 꺼요.</td></tr>
+        <tr><th><code>show_level(level)</code></th><td>0~100</td><td>값을 개수와 밝기로 바꿔 <code>show_count</code>를 불러요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="NUM이 12일 때 show_level(50)은 LED를 몇 개 켤까요?" options={['5개', '6개', '12개', '50개']} answer={1}>
+    n = 50 × 12 ÷ 100 = 6이에요. 0~100의 범위를 0~12의 범위로 바꾼 거예요.
+  </Quiz>
+  <p>이 두 함수는 Ⅲ단원에서 그대로 다시 써요. 그때는 <code>n</code>과 <code>level</code>이 노트북의 손 인식 결과에서 와요.</p>
+
+  <h2 id="activity">활동: 불빛으로 알리기</h2>
+  <Activity title="LED 링 표시등 만들기" time="약 12분" kind="개인 활동">
+    <p>아래 가운데 하나를 만들어요.</p>
+    <ol>
+      <li><strong>단계 표시</strong>: 켜진 개수에 따라 색이 달라진다. 3분의 1까지는 초록, 3분의 2까지는 노랑, 그 위는 빨강.</li>
+      <li><strong>도는 점</strong>: LED 하나만 켜진 채 링을 따라 빙빙 돈다. (지나간 자리는 꺼요.)</li>
+      <li><strong>시계</strong>: 1초마다 LED가 하나씩 더 켜지고, 다 차면 모두 꺼졌다가 다시 시작한다. 12개라면 5초에 하나씩 켜서 1분 시계로 만들 수 있어요.</li>
+    </ol>
+    <Memo id="d19p1-ring" label="고른 것과, 그것을 만들려고 고치거나 더한 부분을 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 눌러도 LED는 마지막 색으로 켜져 있어요. USB를 뽑으면 꺼져요. 선을 정리하고 <code>학번_neo.py</code>를 구글 클래스룸의 Ⅱ-1-⑤ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d19p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>네오픽셀은 신호선 <Blank answer="하나|1|한|1개|한 개" label="첫째 빈칸" />로 여러 LED를 따로 다뤄요. LED의 번호는 <Blank answer="0" label="둘째 빈칸" />부터 시작해요. 색을 정한 뒤에는 <code>np.<Blank answer="write" label="셋째 빈칸" />()</code>를 불러야 불이 바뀌어요. 0~100의 값을 켤 개수로 바꿀 때는 값에 LED의 <Blank answer="개수|수|갯수" label="넷째 빈칸" />를 곱하고 100으로 나눠요.</p>
+  </Fill>
+  <p>다음 시간에는 빛 대신 소리를 내요. 버저를 다뤄요.</p>
+</Lesson>

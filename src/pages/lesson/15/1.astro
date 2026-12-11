@@ -1,0 +1,129 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+
+const goals = [
+  '피지컬 컴퓨팅 시스템을 입력, 처리, 출력으로 나누어 설명할 수 있다.',
+  '마이크로컨트롤러가 하는 일과 핀의 쓰임을 말할 수 있다.',
+  '확장 실드에서 신호(S), 전원(V), 접지(G) 핀과 핀 번호를 찾을 수 있다.',
+];
+
+const ready = [
+  { title: '보드에서 USB 단자와 금속 덮개(ESP32 칩)를 찾았다', desc: '' },
+  { title: '실드에서 S, V, G 세 줄을 찾았다', desc: '' },
+  { title: 'D21, D22, D23, D25를 찾았다', desc: '' },
+  { title: '노란 점퍼가 어느 쪽(3.3V, 5V)에 있는지 확인했다', desc: '' },
+  { title: '보드와 부품을 받은 그대로 상자에 넣었다', desc: '' },
+];
+---
+<Lesson day={15} period={1} goals={goals}>
+  <h2 id="start">화면 밖으로 나가기</h2>
+  <p>Ⅰ단원에서 만든 프로그램은 모두 <strong>화면 안</strong>에서 끝났어요. 손가락을 벌리면 화면의 막대가 길어지고, 자세가 기울면 화면의 선이 빨갛게 바뀌었어요.</p>
+  <p>Ⅱ단원부터는 결과가 화면 밖으로 나가요. 진짜 불이 켜지고, 소리가 나고, 모터가 돌아요. 이렇게 컴퓨터가 현실의 물건과 신호를 주고받으며 일하게 하는 것을 <strong>피지컬 컴퓨팅</strong>이라고 해요.</p>
+  <Memo id="d15p1-guess" label="Ⅰ단원에서 만든 프로그램 가운데 하나를 골라요. 그 결과가 화면 밖으로 나간다면 무엇이 움직이면 좋을까요?" rows={3} placeholder={`고른 프로그램: \n화면 밖에서 일어날 일: `} />
+
+  <h2 id="ipo">입력, 처리, 출력</h2>
+  <p>피지컬 컴퓨팅 시스템은 세 부분으로 나눌 수 있어요. Ⅰ-1-①에서 배운 에이전트의 구조와 같아요.</p>
+  <ul class="cards cards--3">
+    <li class="card"><span class="tag">입력</span><h3>센서</h3><p>바깥의 상태를 전기 신호로 바꿔요. 버튼, 터치 센서, 밝기 센서, 카메라가 있어요.</p></li>
+    <li class="card"><span class="tag">처리</span><h3>마이크로컨트롤러</h3><p>들어온 신호를 프로그램대로 따져서 무엇을 할지 정해요.</p></li>
+    <li class="card"><span class="tag">출력</span><h3>액추에이터와 표시 장치</h3><p>전기 신호를 빛, 소리, 움직임으로 바꿔요. LED, 버저, 모터, 화면이 있어요.</p></li>
+  </ul>
+  <Quiz q="자동문에서 '사람이 다가온 것을 알아채는 부분'은 무엇에 해당할까요?" options={['입력', '처리', '출력']} answer={0}>
+    바깥의 상태를 받아들이는 부분이므로 입력이에요. 문을 여는 모터는 출력, 그 사이에서 "열어라"를 정하는 것이 처리예요.
+  </Quiz>
+  <p>이 과목에서는 입력의 큰 부분을 <strong>노트북의 인공지능</strong>이 맡아요. Ⅱ단원에서는 먼저 출력 장치를 하나씩 다뤄 보고, Ⅲ단원에서 인공지능과 이어요.</p>
+
+  <h2 id="mcu">마이크로컨트롤러와 ESP32</h2>
+  <p><strong>마이크로컨트롤러</strong>는 작은 칩 하나에 처리 장치, 기억 장치, 입출력 단자를 모두 넣은 아주 작은 컴퓨터예요. 노트북처럼 여러 프로그램을 돌리지는 못하지만, 값이 싸고 전기를 적게 쓰며, 전원을 넣자마자 정해진 프로그램 하나를 되풀이해요. 전기밥솥, 리모컨, 세탁기 안에 들어 있어요.</p>
+  <p>우리가 쓰는 <strong>ESP32</strong>는 마이크로컨트롤러에 <strong>와이파이와 블루투스</strong>가 함께 들어 있는 칩이에요. 그래서 Ⅲ단원에서 노트북과 선 없이 통신할 수 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>노트북</th><th>ESP32 보드</th></tr></thead>
+      <tbody>
+        <tr><th>잘하는 일</th><td>영상 인식처럼 계산이 많은 일</td><td>부품을 직접 켜고 끄는 일</td></tr>
+        <tr><th>프로그램</th><td>여러 개를 함께 돌림</td><td>하나를 되풀이함</td></tr>
+        <tr><th>쓰는 언어</th><td>파이썬</td><td>마이크로파이썬(작은 기기용 파이썬)</td></tr>
+        <tr><th>부품 연결</th><td>USB로만</td><td>확장 실드의 핀에 선으로 직접</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="pin">핀: 보드가 바깥과 만나는 곳</h2>
+  <p>보드 가장자리에 줄지어 있는 금속 단자를 <strong>핀</strong>이라고 해요. 부품은 핀에 선을 꽂아 이어요. 부품 하나가 움직이려면 선이 적어도 세 가닥 필요해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>선</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>전원(V)</th><td>부품에 전기를 줘요. 3.3V 또는 5V예요.</td></tr>
+        <tr><th>접지(G, GND)</th><td>전기가 돌아오는 길이에요. 모든 부품의 GND는 보드의 GND와 이어져야 해요.</td></tr>
+        <tr><th>신호(S)</th><td>프로그램으로 켜고 끄거나 값을 읽는 선이에요. 보드의 숫자 핀(GPIO)에 이어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="shield">확장 실드: 세 가닥을 한자리에</h2>
+  <p>우리 키트의 ESP32 보드는 검은색 <strong>확장 실드</strong> 위에 꽂혀 있어요. 실드는 보드의 핀을 꽂기 쉽게 다시 늘어놓은 판이에요. 실드의 위쪽과 아래쪽에 핀이 <strong>세 줄</strong>로 늘어서 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>줄의 글자</th><th>뜻</th><th>알아 둘 것</th></tr></thead>
+      <tbody>
+        <tr><th>S</th><td>신호(Signal)</td><td>줄 바깥쪽에 <strong>D23, D22, D21 …</strong>처럼 핀 번호가 적혀 있어요. 핀마다 다른 신호예요.</td></tr>
+        <tr><th>V</th><td>전원(Voltage)</td><td>이 줄의 핀은 모두 같은 전원이에요. 3.3V인지 5V인지는 노란 점퍼가 정해요.</td></tr>
+        <tr><th>G</th><td>접지(GND)</td><td>이 줄의 핀은 모두 GND예요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>번호 하나 아래(또는 위)에 S, V, G가 <strong>세로로 한 묶음</strong>을 이뤄요. 그래서 선이 세 가닥인 부품은 <strong>같은 번호의 S, V, G 세 핀에 나란히</strong> 꽂으면 돼요. 빵판(브레드보드) 없이 바로 이을 수 있어요.</p>
+  <ul>
+    <li><strong>핀 번호</strong>: 실드에 <code>D23</code>이라고 적힌 핀은 코드에서 <code>Pin(23)</code>이라고 불러요. 앞의 D는 빼고 숫자만 써요.</li>
+    <li><strong>노란 점퍼</strong>: USB 단자 옆의 노란 덮개예요. <strong>3.3V</strong> 쪽에 꽂혀 있으면 V 줄이 모두 3.3V, <strong>5V</strong> 쪽이면 모두 5V예요. 부품에 따라 달라지므로 수업마다 어느 쪽인지 알려 줘요. 마음대로 옮기지 않아요.</li>
+    <li><strong>I2C 자리</strong>: 실드 오른쪽 위에 <code>D22, D21, VCC, GND</code>라고 적힌 네 칸짜리 자리가 따로 있어요. 화면처럼 선이 네 가닥인 부품을 꽂는 곳이에요(다음 소단원).</li>
+  </ul>
+  <Quiz q="선이 세 가닥(S, V, G)인 부품을 25번 핀에 이으려고 해요. 어디에 꽂을까요?" options={['D25라고 적힌 곳의 S, V, G 세 핀에 나란히', 'S 줄의 아무 핀 세 개에', 'D25, D26, D27의 S 핀에 하나씩']} answer={0}>
+    같은 번호에 딸린 S, V, G 한 묶음에 꽂아요. 부품의 S는 실드의 S에, V는 V에, G는 G에 가야 해요. 부품마다 핀의 순서가 다를 수 있으니 <strong>글자를 보고</strong> 맞춰요.
+  </Quiz>
+  <p>신호 핀이 내보내는 신호는 두 가지로 나눌 수 있어요.</p>
+  <ul>
+    <li><strong>디지털</strong>: 켜짐(1, 3.3V)과 꺼짐(0, 0V) 두 가지뿐이에요. LED를 켜고 끄는 데 써요.</li>
+    <li><strong>PWM</strong>: 켜짐과 꺼짐을 아주 빠르게 되풀이하면서 켜진 시간의 비율을 바꿔요. 밝기나 빠르기를 조절하는 데 써요. Ⅱ-1-④에서 자세히 배워요.</li>
+  </ul>
+  <Quiz q="부품의 선을 세 가닥 이었는데 전혀 움직이지 않아요. 가장 먼저 볼 것은?" options={['코드의 변수 이름', 'V와 G가 제대로 이어졌는지', '노트북의 화면 밝기']} answer={1}>
+    전기가 들어가고 돌아오는 길이 이어지지 않으면 어떤 코드도 소용이 없어요. 안 될 때는 V, G, 그리고 S를 꽂은 핀 번호의 순서로 살펴요.
+  </Quiz>
+  <Callout type="warn" title="보드를 다룰 때의 약속">
+    <ul>
+      <li>선을 꽂거나 뺄 때는 <strong>USB 케이블을 먼저 뽑아요.</strong></li>
+      <li>V 줄의 핀과 G 줄의 핀을 선으로 바로 잇지 않아요. 보드가 망가져요. 부품의 V와 G를 거꾸로 꽂는 것도 같아요.</li>
+      <li>노란 점퍼는 선생님이 말할 때만 옮겨요.</li>
+      <li>보드 뒷면의 금속 부분이 가위, 클립 같은 쇠붙이에 닿지 않게 해요.</li>
+      <li>부품은 받은 그대로 상자에 넣어 돌려줘요. 다음 반이 같은 키트를 써요.</li>
+    </ul>
+  </Callout>
+
+  <h2 id="activity">활동: 보드 살펴보기</h2>
+  <Activity title="보드에서 찾기, 주변 장치 나누기" time="약 15분" kind="짝 활동">
+    <p>키트를 받아 보드를 꺼내요. USB는 아직 꽂지 않아요.</p>
+    <ol>
+      <li>실드 위에 꽂힌 ESP32 보드에서 USB 단자와 은색 금속 덮개(ESP32 칩)를 찾아요.</li>
+      <li>실드에서 S, V, G 세 줄과 D21·D22·D23·D25를 찾고, 노란 점퍼가 3.3V와 5V 가운데 어느 쪽에 있는지 봐요.</li>
+      <li>키트 상자 안의 부품을 꺼내 보고, 이름을 아는 것과 모르는 것을 나눠요.</li>
+      <li>우리 주변의 장치 하나를 골라 입력, 처리, 출력으로 나눠 적어요.</li>
+    </ol>
+    <Memo id="d15p1-kit" label="키트에서 찾은 부품을 적어요. 입력 장치와 출력 장치로 나눠 보세요." rows={4} placeholder={`출력 장치로 보이는 것: \n입력 장치로 보이는 것: \n무엇인지 모르겠는 것: `} />
+    <Memo id="d15p1-ipo" label="고른 장치를 입력, 처리, 출력으로 나눠 적어요. (예: 전자레인지, 엘리베이터, 자동 손 소독기)" rows={4} placeholder={`장치: \n입력: \n처리(무엇을 따져서 무엇을 정하나): \n출력: `} />
+  </Activity>
+  <Checklist id="d15p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>컴퓨터가 현실의 물건과 신호를 주고받으며 일하게 하는 것을 <Blank answer="피지컬 컴퓨팅|피지컬컴퓨팅" label="첫째 빈칸" />이라고 해요. 시스템은 입력, <Blank answer="처리" label="둘째 빈칸" />, 출력으로 나눌 수 있어요. 확장 실드의 세 줄 가운데 신호는 <Blank answer="S|s" label="셋째 빈칸" />, 전원은 V, 접지는 G예요. 실드에 D23이라고 적힌 핀은 코드에서 <code>Pin(<Blank answer="23" label="넷째 빈칸" />)</code>이라고 불러요.</p>
+  </Fill>
+  <p>다음 시간에는 보드를 노트북에 연결하고, 첫 프로그램으로 보드의 불을 깜박여요.</p>
+</Lesson>

@@ -1,0 +1,180 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  'RGB LED의 세 핀을 켜고 꺼서 여러 색을 만들 수 있다.',
+  'PWM의 듀티와 주파수가 무엇인지 설명하고, 듀티로 밝기를 조절할 수 있다.',
+  '레이저 모듈을 안전하게 켜고 끌 수 있다.',
+];
+
+const onoff = `from machine import Pin
+from time import sleep
+
+r = Pin(27, Pin.OUT)
+g = Pin(32, Pin.OUT)
+b = Pin(33, Pin.OUT)
+
+def color(r_on, g_on, b_on):          # 1이면 켜고 0이면 끈다
+    r.value(r_on)
+    g.value(g_on)
+    b.value(b_on)
+
+while True:
+    color(1, 0, 0)                    # 빨강
+    sleep(1)
+    color(0, 1, 0)                    # 초록
+    sleep(1)
+    color(0, 0, 1)                    # 파랑
+    sleep(1)
+    color(1, 1, 0)                    # 빨강 + 초록 = ?
+    sleep(1)
+    color(0, 0, 0)                    # 모두 끔
+    sleep(1)`;
+
+const pwm = `from machine import Pin, PWM
+from time import sleep
+
+r = PWM(Pin(27), freq=1000)           # 1초에 1000번 켜고 끈다
+g = PWM(Pin(32), freq=1000)
+b = PWM(Pin(33), freq=1000)
+
+def rgb(rv, gv, bv):                  # 각각 0~255
+    r.duty(int(rv * 1023 / 255))      # 0~255를 듀티 0~1023으로 바꾼다
+    g.duty(int(gv * 1023 / 255))
+    b.duty(int(bv * 1023 / 255))
+
+rgb(0, 0, 0)
+
+while True:
+    for v in range(0, 256, 5):        # 빨강이 점점 밝아진다
+        rgb(v, 0, 0)
+        sleep(0.02)
+    for v in range(255, -1, -5):      # 점점 어두워진다
+        rgb(v, 0, 0)
+        sleep(0.02)`;
+
+const laser = `from machine import Pin
+from time import sleep
+
+laser = Pin(25, Pin.OUT)
+
+for i in range(3):                    # 세 번만 켰다 끈다
+    laser.on()
+    sleep(0.5)
+    laser.off()
+    sleep(0.5)`;
+
+const ready = [
+  { title: 'RGB LED가 빨강, 초록, 파랑으로 차례로 켜졌다', desc: '' },
+  { title: '두 색을 함께 켜 섞인 색을 봤다', desc: '' },
+  { title: 'PWM으로 밝기가 부드럽게 바뀌었다', desc: '' },
+  { title: '레이저를 벽이나 책상에 비춰 켜고 껐다', desc: '사람 쪽으로 향하지 않았다.' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_rgb.py' },
+];
+---
+<Lesson day={18} period={1} goals={goals}>
+  <h2 id="rgb">세 가지 빛으로 모든 색을</h2>
+  <p>Ⅰ-1-②에서 화면의 픽셀 하나가 빨강(R), 초록(G), 파랑(B) 세 숫자로 되어 있다고 배웠어요. <strong>RGB LED</strong>는 그 픽셀 하나를 손에 잡히는 크기로 키운 거예요. 한 부품 안에 빨강, 초록, 파랑 LED가 하나씩 들어 있어요.</p>
+  <p>빛은 섞을수록 밝아져요. 물감과는 반대예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>켜는 것</th><th>보이는 색</th></tr></thead>
+      <tbody>
+        <tr><th>빨강 + 초록</th><td>노랑</td></tr>
+        <tr><th>빨강 + 파랑</th><td>자홍(분홍빛 보라)</td></tr>
+        <tr><th>초록 + 파랑</th><td>청록(하늘빛)</td></tr>
+        <tr><th>빨강 + 초록 + 파랑</th><td>하양</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="onoff">실습 1: 켜고 꺼서 색 만들기</h2>
+  <p>USB를 뽑고 연결해요. RGB LED 모듈에는 핀이 네 개 있어요. 색마다 신호선이 하나씩이고 GND는 함께 써요. 세 신호선을 실드의 <strong>S 줄</strong>에, GND를 <strong>G 줄</strong>에 꽂아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>RGB LED의 핀</th><th>실드의 핀</th></tr></thead>
+      <tbody>
+        <tr><th>R</th><td>D27의 S</td></tr>
+        <tr><th>G</th><td>D32의 S</td></tr>
+        <tr><th>B</th><td>D33의 S</td></tr>
+        <tr><th>GND(−)</th><td>G 줄의 아무 핀</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>이 부품은 전원을 신호 핀에서 받으므로 V 줄에는 아무것도 꽂지 않아요. D27, D32, D33은 실드의 아래쪽 줄에 나란히 있어요.</p>
+  <CodeBlock code={onoff} lang="python" title="학번_rgb.py" result="빨강, 초록, 파랑, 그리고 빨강과 초록을 섞은 색이 1초씩 차례로 켜져요." />
+  <Memo id="d18p1-mix" label="color( ) 안의 숫자를 바꿔 가며 켤 수 있는 색을 모두 찾아요. 모두 몇 가지인가요? (모두 끈 것도 세요.)" rows={3} />
+  <Quiz q="핀 세 개를 켜거나 끄기만 해서 만들 수 있는 경우는 모두 몇 가지일까요?" options={['3가지', '6가지', '8가지', '256가지']} answer={2}>
+    핀마다 켬과 끔 두 가지이므로 2 × 2 × 2 = 8가지예요. 주황이나 연두 같은 색은 만들 수 없어요. 그런 색은 빨강을 "조금만" 켤 수 있어야 해요.
+  </Quiz>
+
+  <h2 id="pwm">PWM: 조금만 켜기</h2>
+  <p>디지털 핀은 켜짐(3.3V)과 꺼짐(0V)밖에 내보내지 못해요. 그런데 Ⅱ-1-①에서 <code>sleep</code>을 지웠더니 LED가 어둡게 켜진 것처럼 보였어요. 아주 빠르게 켜고 끄면 눈은 그 평균을 봐요.</p>
+  <p>이 방법을 <strong>PWM</strong>(펄스 폭 변조)이라고 해요. 두 가지 숫자로 정해요.</p>
+  <ul class="cards cards--2">
+    <li class="card"><span class="tag">주파수</span><h3>1초에 몇 번 되풀이하나</h3><p>단위는 Hz예요. 1000 Hz면 1초에 1000번 켜고 꺼요. LED는 주파수가 낮으면 깜박임이 눈에 보여요.</p></li>
+    <li class="card"><span class="tag">듀티</span><h3>한 번 가운데 켜진 시간의 비율</h3><p>50%면 절반 동안 켜져 있어요. 듀티가 클수록 밝아요. 마이크로파이썬에서는 0~1023의 숫자로 써요.</p></li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>duty 값</th><th>켜진 시간의 비율</th><th>보이는 밝기</th></tr></thead>
+      <tbody>
+        <tr><th>0</th><td>0%</td><td>꺼짐</td></tr>
+        <tr><th>256</th><td>약 25%</td><td>어두움</td></tr>
+        <tr><th>512</th><td>약 50%</td><td>중간</td></tr>
+        <tr><th>1023</th><td>100%</td><td>가장 밝음</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="듀티는 그대로 두고 주파수만 1000 Hz에서 2000 Hz로 올리면 LED의 밝기는?" options={['두 배로 밝아진다', '거의 그대로다', '절반으로 어두워진다']} answer={1}>
+    밝기를 정하는 것은 켜진 시간의 <strong>비율</strong>인 듀티예요. 주파수는 되풀이하는 빠르기일 뿐이라 비율은 그대로예요.
+  </Quiz>
+
+  <h2 id="fade">실습 2: 밝기를 부드럽게 바꾸기</h2>
+  <p>새 파일을 만들어 적어요. 색을 0~255로 쓰는 데 익숙하니, 함수 안에서 0~1023으로 바꿔 줘요.</p>
+  <CodeBlock code={pwm} lang="python" title="학번_rgb_pwm.py" result="빨간 빛이 서서히 밝아졌다가 서서히 어두워지기를 되풀이해요." />
+  <p>이제 <code>rgb(255, 100, 0)</code>처럼 쓰면 주황을 만들 수 있어요. 되풀이 부분을 지우고 여러 숫자를 넣어 보세요.</p>
+  <Memo id="d18p1-color" label="내가 만든 색 두 가지와 그 숫자를 적어요. 화면에서 고른 색과 LED의 색이 똑같이 보이나요?" rows={3} placeholder={`색 1: rgb( , , ) → \n색 2: rgb( , , ) → \n화면의 색과 견주면: `} />
+
+  <h2 id="laser">실습 3: 레이저 켜고 끄기</h2>
+  <Callout type="warn" title="레이저는 눈에 위험해요">
+    <ul>
+      <li>레이저를 <strong>사람의 얼굴 쪽으로 절대 향하지 않아요.</strong> 장난으로도 안 돼요.</li>
+      <li>켜기 전에 레이저가 <strong>벽이나 책상</strong>을 향하게 놓아요. 창문, 거울, 화면처럼 빛을 되비추는 곳도 피해요.</li>
+      <li>레이저가 나오는 구멍을 들여다보지 않아요.</li>
+    </ul>
+  </Callout>
+  <p>레이저 모듈은 켜고 끄기만 하는 디지털 출력 장치예요. 모듈의 S 핀을 실드 <strong>D25의 S</strong>에, −(GND) 핀을 <strong>D25의 G</strong>에 이어요. 가운데 핀은 쓰지 않아요.</p>
+  <CodeBlock code={laser} lang="python" title="학번_laser.py" result="레이저가 0.5초씩 세 번 켜졌다 꺼지고 프로그램이 끝나요." />
+  <p>레이저는 한 점만 비추므로 "어디를 가리키는지"를 보여 줄 때 써요. Ⅳ단원에서 서보모터 위에 올려, 얼굴이 향한 곳을 가리키게 해요.</p>
+
+  <h2 id="activity">활동: 상태를 색으로 알리기</h2>
+  <Activity title="색으로 말하는 신호 만들기" time="약 10분" kind="개인 활동">
+    <p>Ⅰ단원의 프로그램은 상태를 화면의 글자로 알렸어요(GOOD, TILTED 등). 같은 상태를 빛으로 알린다면 어떤 색과 어떤 깜박임이 좋을까요? 아래 가운데 하나를 만들어요.</p>
+    <ol>
+      <li><strong>자세 알림등</strong>: 좋음(초록이 가만히 켜짐) → 주의(노랑이 천천히 깜박임) → 경고(빨강이 빠르게 깜박임)를 3초씩 차례로 보여 준다.</li>
+      <li><strong>숨 쉬는 빛</strong>: 고른 색 하나가 숨을 쉬듯 천천히 밝아졌다 어두워진다. 빨강이 아닌 섞은 색으로 해요.</li>
+      <li><strong>무지개</strong>: 빨강에서 초록으로, 초록에서 파랑으로 색이 이어서 바뀐다.</li>
+    </ol>
+    <Memo id="d18p1-signal" label="고른 것과, 색과 깜박임을 그렇게 정한 까닭을 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 누르고 USB를 뽑은 뒤에 선을 정리해요. 오늘 만든 파일을 구글 클래스룸의 Ⅱ-1-④ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d18p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>빨강과 초록 빛을 함께 켜면 <Blank answer="노랑|노란색|노랑색" label="첫째 빈칸" />으로 보여요. 아주 빠르게 켜고 끄면서 켜진 시간의 비율을 바꾸는 방법을 <Blank answer="PWM|pwm" label="둘째 빈칸" />이라고 해요. 한 번 가운데 켜진 시간의 비율은 <Blank answer="듀티|duty|듀티비" label="셋째 빈칸" />, 1초에 되풀이하는 횟수는 <Blank answer="주파수" label="넷째 빈칸" />예요.</p>
+  </Fill>
+  <p>다음 시간에는 LED 여러 개를 선 하나로 다루는 네오픽셀을 써요.</p>
+</Lesson>

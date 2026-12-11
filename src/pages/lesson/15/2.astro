@@ -1,0 +1,144 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  'Thonny를 보드에 연결하고, 코드가 노트북이 아니라 보드에서 돈다는 것을 설명할 수 있다.',
+  '핀을 켜고 끄는 프로그램을 실행하고 멈출 수 있다.',
+  '켜진 시간과 꺼진 시간을 바꿔 원하는 깜박임을 만들 수 있다.',
+];
+
+const shell = `>>> print('hello')
+hello
+>>> 3 + 4
+7
+>>> import sys
+>>> sys.platform
+'esp32'`;
+
+const blink = `from machine import Pin
+from time import sleep
+
+led = Pin(2, Pin.OUT)          # 2번 핀을 내보내는 핀으로 쓴다 (보드에 붙어 있는 LED)
+
+while True:
+    led.on()                   # 켠다
+    sleep(0.5)                 # 0.5초 기다린다
+    led.off()                  # 끈다
+    sleep(0.5)`;
+
+const count = `from machine import Pin
+from time import sleep
+
+led = Pin(2, Pin.OUT)
+
+for i in range(5):             # 다섯 번만 깜박인다
+    led.on()
+    sleep(0.2)
+    led.off()
+    sleep(0.2)
+    print(i + 1, '번째')
+
+print('끝')`;
+
+const ready = [
+  { title: 'Thonny 오른쪽 아래에 MicroPython (ESP32)가 보인다', desc: '' },
+  { title: '셸에서 print를 실행해 보드의 대답을 받았다', desc: '' },
+  { title: '보드의 LED가 0.5초 간격으로 깜박였다', desc: '' },
+  { title: '정지 단추로 프로그램을 멈췄다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_blink.py' },
+];
+---
+<Lesson day={15} period={2} goals={goals}>
+  <h2 id="where">프로그램은 어디에서 돌까</h2>
+  <p>Ⅰ단원에서는 Thonny에서 짠 코드가 <strong>노트북</strong>에서 돌았어요. 오늘부터는 같은 Thonny에서 짠 코드가 <strong>보드</strong>에서 돌아요. Thonny에게 "이 코드는 보드에서 돌려 줘"라고 알려 주는 것이 오늘 할 일이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Ⅰ단원</th><th>Ⅱ단원</th></tr></thead>
+      <tbody>
+        <tr><th>코드가 도는 곳</th><td>노트북</td><td>ESP32 보드</td></tr>
+        <tr><th>Thonny의 인터프리터</th><td>로컬 Python 3</td><td>MicroPython (ESP32)</td></tr>
+        <tr><th>쓸 수 있는 라이브러리</th><td>cv2, mediapipe …</td><td>machine, time, neopixel …</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>마이크로파이썬</strong>은 작은 기기에서 돌도록 줄여 만든 파이썬이에요. 문법은 같지만, 보드에는 카메라도 화면도 없으므로 <code>cv2</code> 같은 라이브러리는 쓸 수 없어요. 대신 핀을 다루는 <code>machine</code>이 들어 있어요.</p>
+
+  <h2 id="connect">실습 1: 보드 연결하기</h2>
+  <ol>
+    <li>USB 케이블을 <strong>ESP32 보드의 USB 단자</strong>(실드 가운데, 보드 위에 있는 것)에 꽂고 노트북과 이어요. 보드의 전원 LED가 켜져요. 실드 가장자리의 USB 단자는 전기만 주는 곳이라 프로그램을 올릴 수 없어요.</li>
+    <li>Thonny의 <strong>오른쪽 아래 구석</strong>을 눌러요. 지금은 "로컬 Python 3"이라고 적혀 있을 거예요.</li>
+    <li>목록에서 <strong>MicroPython (ESP32)</strong>와 포트 이름(COM 숫자)이 함께 적힌 것을 골라요.</li>
+    <li>아래쪽 셸에 <code>MicroPython v1.xx … ESP32</code>라는 글과 <code>&gt;&gt;&gt;</code>가 나오면 연결된 거예요.</li>
+  </ol>
+  <p>셸의 <code>&gt;&gt;&gt;</code> 뒤에 한 줄씩 쳐 보세요. 이 대답은 노트북이 아니라 보드가 하는 거예요.</p>
+  <CodeBlock code={shell} lang="python" title="셸에 한 줄씩 쳐 보기" />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>이럴 때</th><th>해 볼 것</th></tr></thead>
+      <tbody>
+        <tr><th>목록에 MicroPython (ESP32)가 없다</th><td>케이블을 뽑았다가 다시 꽂고 목록을 다시 열어요. 충전만 되는 케이블이면 인식되지 않아요. 다른 케이블로 바꿔요.</td></tr>
+        <tr><th>셸에 빨간 글자만 나오고 &gt;&gt;&gt;가 안 나온다</th><td>위쪽의 빨간 <strong>정지(STOP)</strong> 단추를 눌러요. 그래도 안 되면 보드의 EN(또는 RST) 단추를 한 번 눌러요.</td></tr>
+        <tr><th>"Device is busy"가 나온다</th><td>앞에서 돌린 프로그램이 아직 돌고 있어요. 정지 단추를 눌러요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="blink">실습 2: 보드의 불 깜박이기</h2>
+  <p>보드에는 2번 핀(D2)에 이어진 작은 LED가 하나 붙어 있어요. 선을 잇지 않고도 첫 프로그램을 시험할 수 있어요. 새 파일을 만들어 아래 코드를 적어요.</p>
+  <CodeBlock code={blink} lang="python" title="학번_blink.py" result="보드의 파란(또는 빨간) LED가 0.5초마다 켜졌다 꺼져요." />
+  <p>실행(초록 세모)을 누르면 저장할 곳을 물어요.</p>
+  <ul>
+    <li><strong>이 컴퓨터</strong>: 노트북에 저장해요. 지금은 이쪽을 골라요.</li>
+    <li><strong>MicroPython 장치</strong>: 보드 안에 저장해요. 라이브러리 파일을 넣을 때 써요(다음 시간).</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>Pin(2, Pin.OUT)</code></th><td>2번 핀을 <strong>내보내는</strong>(출력) 핀으로 정해요. 값을 읽는 핀은 <code>Pin.IN</code>이에요.</td></tr>
+        <tr><th><code>led.on()</code>, <code>led.off()</code></th><td>핀에 3.3V를 내보내거나 0V로 내려요. <code>led.value(1)</code>, <code>led.value(0)</code>이라고 써도 같아요.</td></tr>
+        <tr><th><code>while True:</code></th><td>끝없이 되풀이해요. 마이크로컨트롤러의 프로그램은 대부분 이 모양이에요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout type="warn" title="프로그램을 멈추는 법">
+    <p><code>while True:</code>로 도는 프로그램은 스스로 끝나지 않아요. Thonny 위쪽의 <strong>정지(STOP)</strong> 단추를 누르거나, 셸을 누르고 <strong>Ctrl + C</strong>를 눌러요. 멈추지 않은 채 다시 실행하면 "Device is busy"가 나와요.</p>
+  </Callout>
+  <Quiz q="sleep(0.5) 두 줄을 모두 지우면 LED는 어떻게 보일까요?" options={['아주 빠르게 깜박여서 희미하게 켜진 것처럼 보인다', '꺼진 채로 있다', '오류가 난다']} answer={0}>
+    켜고 끄기를 눈이 따라갈 수 없을 만큼 빠르게 되풀이해요. 그래서 계속 켜져 있되 조금 어두운 것처럼 보여요. 이 현상이 Ⅱ-1-④에서 배울 PWM의 원리예요.
+  </Quiz>
+
+  <h2 id="count">실습 3: 횟수를 정해 깜박이기</h2>
+  <p><code>while True:</code> 대신 <code>for</code>를 쓰면 정한 횟수만 되풀이하고 끝나요. <code>print</code>의 결과는 Thonny의 셸에 나와요. 보드가 USB 선으로 글자를 보내 주는 거예요.</p>
+  <CodeBlock code={count} lang="python" title="다섯 번 깜박이기" result="LED가 다섯 번 깜박이고, 셸에 1 번째 … 5 번째, 끝이 차례로 나와요." />
+
+  <h2 id="activity">활동: 깜박임으로 신호 보내기</h2>
+  <Activity title="나만의 깜박임 만들기" time="약 12분" kind="개인 활동">
+    <p>켜진 시간과 꺼진 시간을 바꿔 아래 가운데 하나를 만들어요.</p>
+    <ol>
+      <li><strong>심장 박동</strong>: 짧게 두 번 깜박이고 길게 쉬기를 되풀이한다.</li>
+      <li><strong>점점 빠르게</strong>: 깜박이는 간격이 0.5초에서 시작해 되풀이할 때마다 줄어든다. (변수에 간격을 담고 조금씩 줄여요.)</li>
+      <li><strong>모스 부호 SOS</strong>: 짧게 세 번, 길게 세 번, 짧게 세 번. 깜박이는 부분을 함수로 만들면 짧아져요.</li>
+    </ol>
+    <Memo id="d15p2-blink" label="고른 것과, 그것을 만들려고 고친 부분을 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 눌러 프로그램을 멈추고 USB 케이블을 뽑아요. <code>학번_blink.py</code>를 구글 클래스룸의 Ⅱ-1-① 게시물(또는 내 구글 드라이브)에 올려요. 노트북은 다시 켜면 저장한 파일이 사라져요.</p>
+  </Callout>
+  <Checklist id="d15p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>보드에서 도는 파이썬을 <Blank answer="마이크로파이썬|MicroPython|micropython" label="첫째 빈칸" />이라고 해요. 핀을 다루는 라이브러리는 <code><Blank answer="machine" label="둘째 빈칸" /></code>이에요. 핀을 내보내는 핀으로 정할 때는 <code>Pin(2, Pin.<Blank answer="OUT" label="셋째 빈칸" />)</code>이라고 써요. 끝없이 도는 프로그램은 Thonny의 <Blank answer="정지|STOP|stop" label="넷째 빈칸" /> 단추로 멈춰요.</p>
+  </Fill>
+  <p>다음 시간에는 보드에 글자를 보여 주는 화면(LCD)을 연결해요.</p>
+</Lesson>

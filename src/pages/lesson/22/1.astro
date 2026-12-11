@@ -1,0 +1,171 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '서보모터가 DC 모터와 어떻게 다른지, 펄스의 폭이 각도를 정한다는 것을 설명할 수 있다.',
+  '각도를 듀티 값으로 바꾸는 함수를 만들어 서보모터를 원하는 각도로 움직일 수 있다.',
+  '각도를 조금씩 바꿔 서보모터를 천천히 움직일 수 있다.',
+];
+
+const first = `from machine import Pin, PWM
+from time import sleep
+
+servo = PWM(Pin(25), freq=50)         # 서보모터는 1초에 50번 신호를 받는다
+
+def set_angle(angle):                 # angle: 0~180
+    angle = max(0, min(180, angle))   # 범위를 벗어나지 않게 한다
+    duty = int(26 + angle * 102 / 180)  # 0도 → 26, 180도 → 128
+    servo.duty(duty)
+
+set_angle(90)                         # 가운데
+sleep(1)
+set_angle(0)
+sleep(1)
+set_angle(180)
+sleep(1)
+set_angle(90)`;
+
+const slow = `def move_slow(start, end, step_sec=0.02):   # start에서 end까지 1도씩 움직인다
+    step = 1 if end >= start else -1
+    for a in range(start, end + step, step):
+        set_angle(a)
+        sleep(step_sec)
+
+set_angle(0)
+sleep(1)
+move_slow(0, 180)                     # 약 3.6초에 걸쳐 움직인다
+sleep(0.5)
+move_slow(180, 0, 0.005)              # 더 빠르게 돌아온다`;
+
+const ready = [
+  { title: '노란 점퍼가 5V 쪽에 있는 것을 확인했다', desc: '선생님의 안내에 따라요.' },
+  { title: '서보모터가 90도, 0도, 180도로 움직였다', desc: '' },
+  { title: '서보모터가 천천히 움직였다', desc: '' },
+  { title: '내 서보모터가 실제로 움직이는 범위를 재어 적었다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_servo.py' },
+];
+---
+<Lesson day={22} period={1} goals={goals}>
+  <h2 id="why">도는 모터와 가리키는 모터</h2>
+  <p>팬 모터는 전기를 주는 동안 <strong>계속 돌았어요.</strong> 빠르기는 정할 수 있지만 "어디에서 멈춰라"는 정할 수 없어요. 문을 30도만 열거나 카메라를 왼쪽으로 조금만 돌리려면 다른 모터가 필요해요.</p>
+  <p><strong>서보모터</strong>는 <strong>각도</strong>를 정해 주면 그 각도까지 움직이고 멈춰서 버티는 모터예요. 우리가 쓰는 작은 서보모터는 0도에서 180도까지 움직여요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>DC 모터(팬)</th><th>서보모터</th></tr></thead>
+      <tbody>
+        <tr><th>움직임</th><td>계속 돈다</td><td>정한 각도까지 가서 멈춘다</td></tr>
+        <tr><th>정하는 것</th><td>방향과 빠르기</td><td>각도</td></tr>
+        <tr><th>쓰이는 곳</th><td>선풍기, 바퀴</td><td>로봇의 관절, 자동차의 방향 바퀴, 차단기</td></tr>
+        <tr><th>신호선</th><td>2개(INA, INB)</td><td>1개</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>서보모터 안에는 작은 DC 모터, 힘을 키우는 톱니바퀴, <strong>지금 각도를 재는 센서</strong>, 그리고 작은 회로가 들어 있어요. 회로는 "가야 할 각도"와 "지금 각도"를 견주어, 다르면 모터를 돌리고 같아지면 멈춰요. Ⅰ-1-①에서 배운 "살피고, 판단하고, 움직이는" 일을 부품 하나가 스스로 하는 거예요.</p>
+
+  <h2 id="pulse">펄스의 폭이 각도를 정해요</h2>
+  <p>서보모터에게 각도를 알리는 방법도 PWM이에요. 그런데 LED나 버저와는 보는 곳이 달라요. 서보모터는 신호가 <strong>켜져 있는 시간의 길이</strong>(펄스의 폭)를 재요.</p>
+  <ul>
+    <li>신호는 1초에 50번(50 Hz) 되풀이해요. 한 번에 20 ms(밀리초)예요.</li>
+    <li>그 20 ms 가운데 켜진 시간이 약 <strong>0.5 ms이면 0도</strong>, <strong>1.5 ms이면 90도</strong>, <strong>2.5 ms이면 180도</strong>예요.</li>
+  </ul>
+  <p>마이크로파이썬의 듀티는 0~1023이에요. 켜진 시간을 듀티 값으로 바꾸면 아래와 같아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>각도</th><th>켜진 시간</th><th>20 ms 가운데 비율</th><th>duty 값</th></tr></thead>
+      <tbody>
+        <tr><th>0도</th><td>0.5 ms</td><td>2.5%</td><td>약 26</td></tr>
+        <tr><th>90도</th><td>1.5 ms</td><td>7.5%</td><td>약 77</td></tr>
+        <tr><th>180도</th><td>2.5 ms</td><td>12.5%</td><td>약 128</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="formula"><strong>duty = 26 + 각도 × 102 ÷ 180</strong></p>
+  <Quiz q="서보모터를 45도로 보내려면 duty 값은 약 얼마일까요?" options={['45', '51', '77', '102']} answer={1}>
+    26 + 45 × 102 ÷ 180 = 26 + 25.5 = 51.5이고, <code>int()</code>가 소수점 아래를 버려 51이에요. 0도(26)와 90도(77)의 한가운데예요.
+  </Quiz>
+  <p>지금까지 PWM을 세 가지로 썼어요. 같은 기능이지만 부품마다 뜻이 달라요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부품</th><th>주파수</th><th>듀티가 정하는 것</th></tr></thead>
+      <tbody>
+        <tr><th>LED, 팬 모터</th><td>1000 Hz (그대로)</td><td>밝기, 빠르기 (0~1023 모두 씀)</td></tr>
+        <tr><th>버저</th><td><strong>바꾼다</strong> → 음의 높이</td><td>켜고 끄기 (512 또는 0)</td></tr>
+        <tr><th>서보모터</th><td>50 Hz (그대로)</td><td><strong>각도</strong> (26~128의 좁은 범위만 씀)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="first">실습 1: 각도 정하기</h2>
+  <Callout type="warn" title="서보모터를 다룰 때의 약속">
+    <ul>
+      <li>서보모터의 날개(혼)를 <strong>손으로 억지로 돌리지 않아요.</strong> 안의 톱니바퀴가 망가져요.</li>
+      <li>움직이는 날개에 선이나 손가락이 걸리지 않게 해요.</li>
+      <li>서보모터는 5V에서 움직여요. 노란 점퍼의 위치는 선생님의 안내를 따라요.</li>
+    </ul>
+  </Callout>
+  <p>USB를 뽑고 연결해요. 서보모터의 선은 세 가닥이 한 묶음으로 붙어 있어요. 실드의 <strong>D25 한 묶음</strong>에 그대로 꽂으면 돼요. <strong>방향</strong>에 주의해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>서보모터의 선</th><th>실드의 핀</th></tr></thead>
+      <tbody>
+        <tr><th>주황(또는 노랑) — 신호</th><td>D25의 S</td></tr>
+        <tr><th>빨강 — 전원</th><td>D25의 V</td></tr>
+        <tr><th>갈색(또는 검정) — 접지</th><td>D25의 G</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>가운데 선이 빨강(전원)이에요. 거꾸로 꽂아도 가운데는 V에 들어가서 망가지지는 않지만 움직이지 않아요. <strong>주황 선이 S 쪽</strong>인지 확인해요.</p>
+  <CodeBlock code={first} lang="python" title="학번_servo.py" result="서보모터가 가운데(90도)로 갔다가, 한쪽 끝(0도), 반대쪽 끝(180도)을 거쳐 가운데로 돌아와요." />
+  <p><code>set_angle(angle)</code>은 "각도 → 듀티"의 계산을 함수 하나에 묶은 거예요. 이 함수만 있으면 나머지 코드에서는 듀티를 잊고 각도만 생각하면 돼요.</p>
+  <Memo id="d22p1-range" label="0, 90, 180도일 때 날개가 실제로 어디를 가리키나요? 끝에서 '드르륵' 소리가 나거나 떨리지는 않나요?" rows={4} placeholder={`0도일 때: \n90도일 때: \n180도일 때: \n끝에서 소리나 떨림: `} />
+  <Callout title="끝에서 소리가 나면">
+    <p>서보모터마다 조금씩 달라서, 0이나 180을 주면 더 갈 수 없는 곳까지 가려고 힘을 쓰며 소리를 내는 것이 있어요. 그럴 때는 <strong>10~170</strong>처럼 범위를 조금 줄여 써요. 팬 모터에서 "쓸 수 있는 범위"를 찾은 것과 같은 일이에요.</p>
+  </Callout>
+
+  <h2 id="slow">실습 2: 천천히 움직이기</h2>
+  <p><code>set_angle(180)</code>을 하면 서보모터는 낼 수 있는 가장 빠른 속도로 움직여요. 위에 물건이 올려져 있으면 흔들리거나 떨어져요. 각도를 <strong>1도씩 바꾸며 조금씩 쉬면</strong> 천천히 움직여요. 위 코드의 <code>set_angle(90)</code>부터 아래를 지우고 이어 적어요.</p>
+  <CodeBlock code={slow} lang="python" title="천천히 움직이기" result="0도에서 180도까지 천천히 움직이고, 돌아올 때는 더 빠르게 움직여요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>step = 1 if end &gt;= start else -1</code></th><td>커지는 쪽이면 1씩, 작아지는 쪽이면 −1씩 바꿔요.</td></tr>
+        <tr><th><code>range(start, end + step, step)</code></th><td><code>range</code>는 끝 값을 포함하지 않으므로, 한 걸음 더한 값을 끝으로 줘요.</td></tr>
+        <tr><th><code>step_sec</code></th><td>한 걸음마다 쉬는 시간이에요. 길수록 천천히 움직여요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="move_slow(0, 90, 0.02)는 다 움직이는 데 약 몇 초 걸릴까요?" options={['0.02초', '0.9초', '1.8초', '90초']} answer={2}>
+    0도에서 90도까지 1도씩 91번 움직이고, 한 번마다 0.02초를 쉬어요. 91 × 0.02 ≈ 1.8초예요.
+  </Quiz>
+
+  <h2 id="activity">활동: 움직임으로 알리기</h2>
+  <Activity title="서보모터로 만드는 표시 장치" time="약 12분" kind="개인 활동">
+    <p>아래 가운데 하나를 만들어요.</p>
+    <ol>
+      <li><strong>바늘 계기판</strong>: 0~100의 값을 0~180도로 바꾸는 함수 <code>show_level(level)</code>을 만들고, 값을 0에서 100까지 10씩 올리며 바늘이 움직이게 한다.</li>
+      <li><strong>차단기</strong>: 셸에 <code>o</code>를 입력하면 천천히 90도로 올라가고, <code>c</code>를 입력하면 천천히 0도로 내려온다.</li>
+      <li><strong>인사하는 손</strong>: 60도와 120도 사이를 세 번 빠르게 오간 뒤 90도에서 멈춘다.</li>
+    </ol>
+    <Memo id="d22p1-act" label="고른 것과, 각도와 빠르기를 그렇게 정한 까닭을 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>서보모터를 90도에 두고(<code>set_angle(90)</code>) 정지 단추를 누른 뒤 USB를 뽑아요. <code>학번_servo.py</code>를 구글 클래스룸의 Ⅱ-2-④ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 써요.</p>
+  </Callout>
+  <Checklist id="d22p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>서보모터는 정한 <Blank answer="각도" label="첫째 빈칸" />까지 움직이고 멈춰요. 서보모터의 신호는 1초에 <Blank answer="50" label="둘째 빈칸" />번 되풀이하고, 켜져 있는 시간의 <Blank answer="길이|폭" label="셋째 빈칸" />가 각도를 정해요. 천천히 움직이게 하려면 각도를 조금씩 바꾸면서 사이에 <code><Blank answer="sleep" label="넷째 빈칸" />()</code>으로 쉬어요.</p>
+  </Fill>
+  <p>다음 시간에는 서보모터 두 개를 써서 위아래와 좌우로 움직이는 받침대를 만들어요.</p>
+</Lesson>

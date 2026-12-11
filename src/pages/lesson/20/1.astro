@@ -1,0 +1,162 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '버저가 소리를 내는 원리와 주파수가 음의 높이를 정한다는 것을 설명할 수 있다.',
+  'PWM의 주파수를 바꿔 원하는 높이의 소리를 낼 수 있다.',
+  '상태에 맞는 알림음을 함수로 만들 수 있다.',
+];
+
+const first = `from machine import Pin, PWM
+from time import sleep
+
+buzzer = PWM(Pin(15))
+
+buzzer.freq(440)                      # 1초에 440번 떨린다 = '라' 소리
+buzzer.duty(512)                      # 소리를 켠다 (듀티 50%)
+sleep(0.5)
+buzzer.duty(0)                        # 소리를 끈다 (듀티 0%)`;
+
+const scale = `from machine import Pin, PWM
+from time import sleep
+
+buzzer = PWM(Pin(15))
+buzzer.duty(0)
+
+NOTES = {'도': 262, '레': 294, '미': 330, '파': 349,
+         '솔': 392, '라': 440, '시': 494, '높은도': 523}
+
+def tone(freq, sec):                  # freq 높이의 소리를 sec초 동안 낸다
+    buzzer.freq(freq)
+    buzzer.duty(512)
+    sleep(sec)
+    buzzer.duty(0)
+    sleep(0.05)                       # 음과 음 사이를 조금 띈다
+
+for name in ['도', '레', '미', '파', '솔', '라', '시', '높은도']:
+    print(name, NOTES[name])
+    tone(NOTES[name], 0.3)`;
+
+const alarm = `def beep(times, freq=880, sec=0.1):   # 짧은 소리를 times번 낸다
+    for i in range(times):
+        tone(freq, sec)
+        sleep(sec)
+
+def alert(level):                     # 상태에 맞는 알림음
+    if level == 1:                    # 알림: 높은 소리 한 번
+        beep(1, 880)
+    elif level == 2:                  # 주의: 두 번
+        beep(2, 880)
+    elif level == 3:                  # 경고: 낮고 긴 소리 세 번
+        beep(3, 440, 0.3)
+
+for level in [1, 2, 3]:
+    print('level', level)
+    alert(level)
+    sleep(1)`;
+
+const ready = [
+  { title: '버저에서 "라" 소리가 0.5초 났다', desc: '' },
+  { title: '도레미파솔라시도가 차례로 났다', desc: '' },
+  { title: '상태 1, 2, 3에 따라 다른 알림음이 났다', desc: '' },
+  { title: '프로그램이 끝난 뒤 소리가 남아 있지 않다', desc: 'duty(0)으로 껐다.' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_buzzer.py' },
+];
+---
+<Lesson day={20} period={1} goals={goals}>
+  <h2 id="why">보지 않아도 알 수 있는 신호</h2>
+  <p>지금까지의 출력 장치는 모두 <strong>눈으로 봐야</strong> 알 수 있었어요. 하지만 Ⅰ-4-②에서 만든 자세 알림처럼, 사람이 다른 곳을 보고 있을 때는 소리가 더 잘 전해져요. 그때는 노트북의 스피커로 "삑" 소리를 냈어요. 오늘은 보드에 단 <strong>버저</strong>로 소리를 내요.</p>
+
+  <h2 id="sound">소리는 떨림이에요</h2>
+  <p>소리는 공기의 떨림이에요. 버저 안의 얇은 판이 전기 신호에 맞춰 떨리면서 소리를 내요. 판이 <strong>1초에 몇 번 떨리는지</strong>가 음의 높이를 정해요. 이 수가 <strong>주파수</strong>이고 단위는 Hz예요.</p>
+  <ul class="cards cards--2">
+    <li class="card"><span class="tag">주파수</span><h3>음의 높이</h3><p>주파수가 클수록 높은 소리예요. 440 Hz는 "라", 그 두 배인 880 Hz는 한 옥타브 높은 "라"예요.</p></li>
+    <li class="card"><span class="tag">듀티</span><h3>소리를 켜고 끄기</h3><p>듀티가 0이면 판이 떨리지 않아 소리가 없어요. 소리를 낼 때는 50%(512)로 둬요.</p></li>
+  </ul>
+  <p>Ⅱ-1-④에서 PWM은 <strong>주파수</strong>와 <strong>듀티</strong> 두 숫자로 정한다고 배웠어요. 같은 PWM이지만 부품에 따라 바꾸는 숫자가 달라요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부품</th><th>주파수</th><th>듀티</th></tr></thead>
+      <tbody>
+        <tr><th>LED</th><td>그대로 둔다(1000 Hz)</td><td><strong>바꾼다</strong> → 밝기</td></tr>
+        <tr><th>버저</th><td><strong>바꾼다</strong> → 음의 높이</td><td>켤 때 512, 끌 때 0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="버저의 소리를 더 높게 하려면?" options={['듀티를 1023으로 올린다', '주파수를 올린다', 'sleep을 길게 한다']} answer={1}>
+    음의 높이는 1초에 떨리는 횟수인 주파수가 정해요. <code>sleep</code>은 소리의 길이를 정해요.
+  </Quiz>
+  <Callout title="버저의 두 종류">
+    <p><strong>능동 버저</strong>는 전기만 주면 정해진 높이의 "삐" 소리를 내요. 켜고 끄기만 할 수 있어요. <strong>수동 버저</strong>는 우리가 보낸 주파수대로 떨려서 음의 높이를 바꿀 수 있어요. 오늘 쓰는 것은 수동 버저예요.</p>
+  </Callout>
+
+  <h2 id="first">실습 1: 소리 한 번 내기</h2>
+  <p>USB를 뽑고 연결해요. 버저 모듈의 세 핀을 실드의 <strong>D15 한 묶음</strong>(S, V, G)에 글자를 맞춰 꽂아요. 핀이 두 개뿐인 버저라면 +를 D15의 S에, −를 D15의 G에 꽂아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>버저의 핀</th><th>실드의 핀</th></tr></thead>
+      <tbody>
+        <tr><th>S(I/O, 신호)</th><td>D15의 S</td></tr>
+        <tr><th>VCC(+)</th><td>D15의 V</td></tr>
+        <tr><th>GND(−)</th><td>D15의 G</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout type="warn" title="소리 실습의 약속">
+    <p>서른 개의 버저가 한꺼번에 울려요. 소리를 내는 시간은 짧게 하고, <code>while True:</code>로 끝없이 울리게 하지 않아요. 확인이 끝나면 정지 단추를 눌러요.</p>
+  </Callout>
+  <CodeBlock code={first} lang="python" title="학번_buzzer.py" result="'라' 높이의 소리가 0.5초 동안 나고 멈춰요." />
+  <p>정지 단추를 눌렀는데 소리가 계속 나면 셸에 <code>buzzer.duty(0)</code>을 쳐요. 프로그램이 <code>duty(512)</code>인 채로 멈췄기 때문이에요.</p>
+
+  <h2 id="scale">실습 2: 음계 내기</h2>
+  <p>음마다 주파수가 정해져 있어요. 이름과 주파수를 <strong>딕셔너리</strong>에 담아 두면 이름으로 꺼내 쓸 수 있어요. 새로 적어 실행해요.</p>
+  <CodeBlock code={scale} lang="python" title="도레미파솔라시도" result="도부터 높은 도까지 차례로 소리가 나고, 셸에 음의 이름과 주파수가 나와요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>NOTES['라']</code></th><td>딕셔너리에서 '라'에 해당하는 값 440을 꺼내요.</td></tr>
+        <tr><th><code>tone(freq, sec)</code></th><td>"이 높이로 이만큼" 소리를 내는 함수예요. 켜고, 기다리고, 끄는 세 줄을 하나로 묶었어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="'도'(262 Hz)보다 한 옥타브 높은 '도'의 주파수는 약 얼마일까요?" options={['131 Hz', '362 Hz', '523 Hz', '1262 Hz']} answer={2}>
+    한 옥타브 올라가면 주파수가 두 배가 돼요. 262 × 2 = 524로, 표의 '높은도' 523과 거의 같아요.
+  </Quiz>
+
+  <h2 id="alarm">실습 3: 상태를 알리는 소리</h2>
+  <p>알림음은 가락보다 <strong>횟수, 높이, 길이</strong>로 뜻을 전해요. 위 코드의 <code>for</code> 부분을 지우고 아래를 이어 적어요(<code>tone</code> 함수까지는 그대로 둬요).</p>
+  <CodeBlock code={alarm} lang="python" title="상태에 맞는 알림음" result="한 번, 두 번, 그리고 낮고 긴 소리 세 번이 1초 간격으로 차례로 나요." />
+  <p><code>def beep(times, freq=880, sec=0.1)</code>에서 <code>freq=880</code>처럼 쓴 것은 <strong>기본값</strong>이에요. <code>beep(2)</code>처럼 뒤의 값을 생략하면 880과 0.1이 쓰여요.</p>
+  <p>Ⅳ단원에서는 노트북의 인공지능이 판단한 결과가 <code>alert(level)</code>의 <code>level</code>로 들어와요.</p>
+
+  <h2 id="activity">활동: 내 알림음 만들기</h2>
+  <Activity title="소리만 듣고 알 수 있게" time="약 10분" kind="짝 활동">
+    <p>아래 가운데 하나를 만들고, 짝에게 <strong>화면을 보여 주지 않고</strong> 소리만 들려줘요. 짝이 뜻을 알아맞히는지 봐요.</p>
+    <ol>
+      <li><strong>성공과 실패</strong>: 성공은 올라가는 두 음, 실패는 내려가는 두 음.</li>
+      <li><strong>가까워지는 경고</strong>: 삑 소리의 간격이 점점 짧아진다(자동차의 후방 감지기처럼).</li>
+      <li><strong>짧은 가락</strong>: 아는 노래의 첫 마디. 음의 이름과 길이를 리스트로 만들어 되풀이해요.</li>
+    </ol>
+    <Memo id="d20p1-sound" label="만든 소리와, 짝이 소리만 듣고 뜻을 알아맞혔는지 적어요. 못 맞혔다면 무엇을 바꾸면 좋을까요?" rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 누르고 USB를 뽑은 뒤에 선을 정리해요. <code>학번_buzzer.py</code>를 구글 클래스룸의 Ⅱ-2-① 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d20p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>음의 높이는 PWM의 <Blank answer="주파수" label="첫째 빈칸" />가 정해요. 주파수가 두 배가 되면 한 <Blank answer="옥타브" label="둘째 빈칸" /> 높은 소리가 나요. 소리를 끌 때는 <code>buzzer.duty(<Blank answer="0" label="셋째 빈칸" />)</code>이라고 써요. 보낸 주파수대로 떨려서 음의 높이를 바꿀 수 있는 버저는 <Blank answer="수동" label="넷째 빈칸" /> 버저예요.</p>
+  </Fill>
+  <p>다음 시간에는 드디어 움직이는 것을 다뤄요. 팬 모터를 돌려요.</p>
+</Lesson>

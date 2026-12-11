@@ -62,7 +62,7 @@ export const standards = {
 };
 
 const PC = ['노트북(파이썬, Thonny, 내장 웹캠)'];
-const BOARD = ['ESP32 보드', 'USB 케이블', '노트북(Thonny)'];
+const BOARD = ['ESP32 보드(확장 실드)', 'USB 케이블', '노트북(Thonny)'];
 
 // hours: 계획한 차시 수. periods 는 만든 소단원에만 있다.
 // std: 성취기준 코드. 문장은 아래 standards 에 있다(교육과정 원문).
@@ -201,42 +201,76 @@ const list = [
     month: 'Ⅱ-1', code: 'Ⅱ-1-①', std: ['12인피02-01'], title: '피지컬 컴퓨팅 및 개발 환경의 이해', hours: 2, textbook: '117~123쪽',
     topics: ['피지컬 컴퓨팅의 뜻과 작동 원리', 'ESP32의 구성과 핀 배치', '마이크로파이썬 개발 환경 만들기'],
     kit: BOARD,
+    ready: true,
+    periods: [
+      { n: 1, title: 'ESP32와 확장 실드', desc: '입력·처리·출력, 마이크로컨트롤러, 확장 실드의 S·V·G 핀' },
+      { n: 2, title: '보드에 첫 프로그램 올리기', desc: 'Thonny를 보드에 연결하기, 보드의 LED 깜박이기, 프로그램 멈추기' },
+    ],
   },
   {
     month: 'Ⅱ-1', code: 'Ⅱ-1-②', std: ['12인피02-02'], title: 'LCD 제어하기', hours: 1, textbook: '124~131쪽',
     topics: ['I2C 통신의 원리', 'LCD에 글자 내보내기와 화면 제어'],
     kit: [...BOARD, 'I2C LCD(1602)', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: 'LCD에 글자 내보내기', desc: 'I2C와 주소, 주소 찾기, 원하는 자리에 글자와 숫자 쓰기' },
+    ],
   },
   {
     month: 'Ⅱ-1', code: 'Ⅱ-1-③', std: ['12인피02-02'], title: 'OLED 제어하기', hours: 1, textbook: '132~141쪽',
     topics: ['OLED와 I2C 통신', '글자와 도형 그리기, 좌표'],
     kit: [...BOARD, 'OLED(128×64)', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: 'OLED에 그리기', desc: '픽셀과 좌표, 글자·점·선·네모, 값을 막대로 보여 주기' },
+    ],
   },
   {
     month: 'Ⅱ-1', code: 'Ⅱ-1-④', std: ['12인피02-02'], title: 'RGB LED와 레이저 제어하기', hours: 1, textbook: '142~147쪽',
     topics: ['RGB LED의 원리와 회로', 'PWM으로 색 만들기', '레이저 모듈 켜고 끄기'],
     kit: [...BOARD, 'RGB LED', '레이저 모듈', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: '빛의 색과 밝기', desc: 'RGB LED로 색 섞기, PWM의 듀티와 주파수, 레이저 켜고 끄기' },
+    ],
   },
   {
     month: 'Ⅱ-1', code: 'Ⅱ-1-⑤', std: ['12인피02-02'], title: '네오픽셀 제어하기', hours: 1, textbook: '148~154쪽',
     topics: ['네오픽셀의 연결과 제어 원리', '색과 밝기 바꾸기', '입력에 따라 바뀌는 빛'],
     kit: [...BOARD, '네오픽셀 링(12 LED)', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: 'LED 링 다루기', desc: '신호선 하나로 여러 LED 다루기, 번호와 색, 값을 개수와 밝기로 바꾸기' },
+    ],
   },
   {
     month: 'Ⅱ-2', code: 'Ⅱ-2-①', std: ['12인피02-03'], title: '버저 제어하기', hours: 1, textbook: '155~160쪽',
     topics: ['버저의 연결과 제어 원리', '여러 가지 소리 내기'],
     kit: [...BOARD, '버저', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: '소리로 알리기', desc: '주파수와 음의 높이, 음계 내기, 상태에 맞는 알림음' },
+    ],
   },
   // Ⅱ-2-② MP3 플레이어 제어하기(교과서 161~166쪽)는 다루지 않는다. 그 1차시는 서보모터에 더했다.
   {
     month: 'Ⅱ-2', code: 'Ⅱ-2-③', std: ['12인피02-04'], title: '팬 모터 제어하기', hours: 1, textbook: '167~172쪽',
     topics: ['팬 모터의 구조와 원리', '도는 방향과 빠르기 조절'],
     kit: [...BOARD, '팬 모터 모듈', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: '팬 모터 돌리기', desc: '두 신호로 방향 정하기, 듀티로 빠르기 조절, 돌기 시작하는 값 찾기' },
+    ],
   },
   {
     month: 'Ⅱ-2', code: 'Ⅱ-2-④', std: ['12인피02-04'], title: '서보모터 제어하기', hours: 2, textbook: '173~182쪽',
     topics: ['서보모터의 작동 원리와 특징', '각도 정하기와 천천히 움직이기', '서보모터 두 개로 위아래·좌우 움직이기'],
     kit: [...BOARD, '서보모터(SG90) 2개', '점퍼선'],
+    ready: true,
+    periods: [
+      { n: 1, title: '서보모터의 각도 정하기', desc: '펄스의 폭과 각도, 각도를 듀티로 바꾸는 함수, 천천히 움직이기' },
+      { n: 2, title: '서보모터 두 개로 방향 만들기', desc: '좌우와 위아래, 명령으로 움직이기, 움직여도 되는 범위, Ⅱ단원 정리' },
+    ],
   },
   {
     month: 'Ⅱ-2', code: '수행 ②', std: ['12인피02-01', '12인피02-02', '12인피02-03', '12인피02-04'], title: '수행평가 ② 피지컬 컴퓨팅 장치 분석하기', hours: 1, textbook: '', assess: 2, exam: true,

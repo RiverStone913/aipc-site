@@ -1,0 +1,152 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  'LCD와 OLED의 차이를 화면의 단위(칸과 픽셀)로 설명할 수 있다.',
+  'OLED에 글자, 점, 선, 네모를 좌표로 그릴 수 있다.',
+  '0~100의 값을 화면의 막대 길이로 바꿔 보여 줄 수 있다.',
+];
+
+const text = `from machine import Pin, SoftI2C
+from ssd1306 import SSD1306_I2C
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+oled = SSD1306_I2C(128, 64, i2c)      # 가로 128, 세로 64 픽셀
+
+oled.fill(0)                          # 모두 끈다 (0 = 꺼짐, 1 = 켜짐)
+oled.text('Hello!', 0, 0)             # (글자, x, y)
+oled.text('OLED 128x64', 0, 16)
+oled.show()                           # 여기서 비로소 화면에 나타난다`;
+
+const shapes = `oled.fill(0)
+oled.pixel(64, 32, 1)                 # 점 하나 (x, y, 색)
+oled.line(0, 0, 127, 63, 1)           # 선 (x1, y1, x2, y2, 색)
+oled.rect(10, 10, 40, 20, 1)          # 빈 네모 (x, y, 가로, 세로, 색)
+oled.fill_rect(70, 40, 30, 15, 1)     # 채운 네모
+oled.show()`;
+
+const gauge = `from machine import Pin, SoftI2C
+from ssd1306 import SSD1306_I2C
+from time import sleep
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+oled = SSD1306_I2C(128, 64, i2c)
+
+def draw_gauge(level):                # level: 0~100
+    bar = int(level * 120 / 100)      # 0~100을 0~120 픽셀로 바꾼다
+    oled.fill(0)
+    oled.text('LEVEL ' + str(level), 0, 0)
+    oled.rect(3, 30, 122, 20, 1)      # 테두리
+    oled.fill_rect(4, 31, bar, 18, 1) # 채워지는 막대
+    oled.show()
+
+while True:
+    for level in range(0, 101, 5):
+        draw_gauge(level)
+        sleep(0.1)
+    for level in range(100, -1, -5):
+        draw_gauge(level)
+        sleep(0.1)`;
+
+const ready = [
+  { title: 'OLED의 선 네 가닥을 실드의 I2C 자리에 이었다', desc: 'GND–GND, VCC–VCC, SDA–D21, SCL–D22' },
+  { title: 'OLED에 글자가 나왔다', desc: '' },
+  { title: '점, 선, 네모를 그렸다', desc: '' },
+  { title: '막대가 0에서 100까지 늘었다 줄었다 한다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_oled.py' },
+];
+---
+<Lesson day={17} period={1} goals={goals}>
+  <h2 id="why">칸에서 픽셀로</h2>
+  <p>LCD는 정해진 칸에 글자만 쓸 수 있었어요. <strong>OLED</strong>는 화면이 작은 점(픽셀)으로 되어 있어서, 점을 하나하나 켜고 끌 수 있어요. 글자뿐 아니라 선, 도형, 그래프도 그릴 수 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>LCD(1602)</th><th>OLED(128×64)</th></tr></thead>
+      <tbody>
+        <tr><th>화면의 단위</th><td>칸 (16칸 × 2줄)</td><td>픽셀 (가로 128 × 세로 64)</td></tr>
+        <tr><th>보여 줄 수 있는 것</th><td>글자</td><td>글자, 점, 선, 도형</td></tr>
+        <tr><th>빛을 내는 방식</th><td>뒤에서 비추는 불빛(백라이트)을 가린다</td><td>픽셀이 스스로 빛난다</td></tr>
+        <tr><th>통신</th><td>I2C</td><td>I2C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>좌표는 Ⅰ단원의 화면 좌표와 똑같아요. <strong>왼쪽 위가 (0, 0)</strong>이고, x는 오른쪽으로 0~127, y는 아래쪽으로 0~63이에요.</p>
+  <Quiz q="OLED 화면의 한가운데에 가장 가까운 좌표는?" options={['(0, 0)', '(64, 32)', '(128, 64)', '(32, 64)']} answer={1}>
+    가로 128의 절반은 64, 세로 64의 절반은 32예요. (128, 64)는 화면 밖이에요. 마지막 픽셀은 (127, 63)이에요.
+  </Quiz>
+
+  <h2 id="wire">실습 1: 연결하고 글자 쓰기</h2>
+  <p>USB를 뽑고 연결해요. OLED도 I2C라서 LCD와 같은 자리, 곧 실드 오른쪽 위의 <strong>I2C 자리</strong>(<code>D22, D21, VCC, GND</code>)에 이어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>OLED의 핀</th><th>실드의 I2C 자리</th></tr></thead>
+      <tbody>
+        <tr><th>GND</th><td>GND</td></tr>
+        <tr><th>VCC</th><td>VCC</td></tr>
+        <tr><th>SDA</th><td>D21</td></tr>
+        <tr><th>SCL</th><td>D22</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>OLED의 핀 순서는 보통 GND, VCC, SCL, SDA예요. 실드의 순서와 다르므로 선을 한 가닥씩 글자를 보고 꽂아요.</p>
+  <p>지난 시간처럼 라이브러리 파일(<code>ssd1306.py</code>)을 클래스룸에서 내려받아 <strong>MicroPython 장치</strong>에 같은 이름으로 저장해요. 그다음 새 파일에 아래 코드를 적어요.</p>
+  <CodeBlock code={text} lang="python" title="학번_oled.py" result="화면에 Hello! 와 OLED 128x64 가 두 줄로 나와요." />
+  <Callout type="warn" title="show()를 잊지 마세요">
+    <p><code>text</code>, <code>line</code> 같은 명령은 보드 안의 <strong>그림판(메모리)</strong>에만 그려요. <code>oled.show()</code>를 해야 그 그림판이 화면으로 보내져요. 아무것도 안 나오면 <code>show()</code>가 있는지 먼저 봐요.</p>
+  </Callout>
+  <p>글자 하나는 가로 8, 세로 8 픽셀이에요. 그래서 한 줄에 16자, 모두 8줄을 쓸 수 있어요. 둘째 줄의 y를 8보다 넉넉하게 16으로 주면 줄 사이가 벌어져 읽기 좋아요.</p>
+  <p>지난 시간의 <code>학번_scan.py</code>를 돌리면 OLED의 주소도 찾을 수 있어요. 보통 <code>0x3c</code>예요.</p>
+
+  <h2 id="shapes">실습 2: 점, 선, 네모</h2>
+  <p>글자를 쓰는 부분을 아래로 바꿔 실행해요.</p>
+  <CodeBlock code={shapes} lang="python" title="도형 그리기" result="한가운데의 점 하나, 왼쪽 위에서 오른쪽 아래로 가는 대각선, 빈 네모와 채운 네모가 보여요." />
+  <p>Ⅰ단원의 OpenCV와 견주어 보세요. 생각은 같고 쓰는 법만 조금 달라요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>하는 일</th><th>OpenCV (노트북)</th><th>OLED (보드)</th></tr></thead>
+      <tbody>
+        <tr><th>네모</th><td>두 꼭짓점의 좌표</td><td>왼쪽 위 좌표와 <strong>가로, 세로 길이</strong></td></tr>
+        <tr><th>색</th><td>(B, G, R) 세 숫자</td><td>0(꺼짐) 또는 1(켜짐)</td></tr>
+        <tr><th>화면에 내보내기</th><td><code>cv2.imshow</code></td><td><code>oled.show()</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="gauge">실습 3: 값을 막대로 보여 주기</h2>
+  <p>Ⅰ-2-③에서 손가락 사이의 거리를 0~100으로 바꿔 화면에 막대로 보여 줬어요. 같은 막대를 OLED에 그려요. 지금은 값을 스스로 올렸다 내리지만, Ⅲ단원에서는 이 값이 노트북에서 와요.</p>
+  <CodeBlock code={gauge} lang="python" title="막대 게이지" result="LEVEL 숫자와 함께 막대가 왼쪽에서 오른쪽으로 찼다가 줄어들기를 되풀이해요." />
+  <p><code>draw_gauge(level)</code>은 <strong>값 하나를 받아 화면 전체를 다시 그리는 함수</strong>예요. 이렇게 "값 → 화면"을 함수 하나로 묶어 두면, 나중에 값이 어디에서 오든 이 함수만 부르면 돼요.</p>
+  <Quiz q="level이 50일 때 막대의 길이(bar)는 몇 픽셀일까요?" options={['50', '60', '64', '120']} answer={1}>
+    bar = 50 × 120 ÷ 100 = 60이에요. 0~100의 범위를 0~120의 범위로 늘린 거예요. 범위를 바꾸는 계산은 Ⅰ-2-③에서 한 것과 같은 방법이에요.
+  </Quiz>
+
+  <h2 id="activity">활동: 내 화면 만들기</h2>
+  <Activity title="좌표로 그리기" time="약 12분" kind="개인 활동">
+    <p>아래 가운데 하나를 만들어요. 종이에 좌표를 먼저 적고 코드로 옮기면 빨라요.</p>
+    <ol>
+      <li><strong>표정</strong>: 네모와 선으로 웃는 얼굴과 놀란 얼굴을 그리고, 1초마다 번갈아 보여 준다.</li>
+      <li><strong>세로 막대</strong>: 게이지를 아래에서 위로 차오르는 세로 막대로 바꾼다. (y가 아래로 갈수록 커진다는 점에 주의해요.)</li>
+      <li><strong>움직이는 공</strong>: 작은 네모가 왼쪽에서 오른쪽으로 움직이고, 끝에 닿으면 되돌아온다.</li>
+    </ol>
+    <Memo id="d17p1-draw" label="고른 것과, 좌표를 어떻게 정했는지 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 누르고 USB를 뽑은 뒤에 선을 정리해요. <code>학번_oled.py</code>를 구글 클래스룸의 Ⅱ-1-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d17p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>OLED의 화면은 가로 128, 세로 <Blank answer="64" label="첫째 빈칸" />개의 <Blank answer="픽셀|점" label="둘째 빈칸" />로 되어 있어요. 좌표의 원점 (0, 0)은 화면의 왼쪽 <Blank answer="위" label="셋째 빈칸" />예요. 그린 것을 화면에 나타내려면 마지막에 <code>oled.<Blank answer="show" label="넷째 빈칸" />()</code>를 불러요.</p>
+  </Fill>
+  <p>다음 시간에는 빛의 색을 섞어요. RGB LED와 레이저를 다뤄요.</p>
+</Lesson>

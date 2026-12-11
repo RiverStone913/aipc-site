@@ -1,0 +1,171 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  'I2C 통신에서 선 두 가닥과 주소가 하는 일을 설명할 수 있다.',
+  'LCD를 보드에 연결하고 주소를 찾아낼 수 있다.',
+  'LCD의 원하는 자리에 글자와 숫자를 내보낼 수 있다.',
+];
+
+const scan = `from machine import Pin, SoftI2C
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+
+found = i2c.scan()                    # 이어진 장치의 주소를 모두 찾는다
+print('찾은 장치:', found)
+for addr in found:
+    print('주소:', hex(addr))          # 16진수로 보여 준다`;
+
+const hello = `from machine import Pin, SoftI2C
+from i2c_lcd import I2cLcd
+
+ADDR = 0x27                           # 앞에서 찾은 내 LCD의 주소로 고친다
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+lcd = I2cLcd(i2c, ADDR, 2, 16)        # 2줄, 한 줄에 16칸
+
+lcd.clear()                           # 화면을 지운다
+lcd.setcursor(0, 0)                   # (칸, 줄) = 첫째 줄의 맨 앞
+lcd.putstr('Hello!')
+lcd.setcursor(0, 1)                   # 둘째 줄의 맨 앞
+lcd.putstr('ESP32 + LCD')`;
+
+const counter = `from machine import Pin, SoftI2C
+from i2c_lcd import I2cLcd
+from time import sleep
+
+ADDR = 0x27
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+lcd = I2cLcd(i2c, ADDR, 2, 16)
+
+lcd.clear()
+lcd.setcursor(0, 0)
+lcd.putstr('Count')                   # 바뀌지 않는 글자는 한 번만 쓴다
+
+n = 0
+while True:
+    lcd.setcursor(0, 1)
+    lcd.putstr(str(n) + '   ')        # 숫자를 글자로 바꿔 쓴다. 뒤의 빈칸은 앞의 글자를 지운다
+    n = n + 1
+    if n > 100:
+        n = 0
+    sleep(0.5)`;
+
+const ready = [
+  { title: 'LCD의 선 네 가닥을 실드의 I2C 자리에 이었다', desc: 'GND–GND, VCC–VCC, SDA–D21, SCL–D22' },
+  { title: 'scan으로 내 LCD의 주소를 찾았다', desc: '' },
+  { title: 'LCD의 두 줄에 글자가 나왔다', desc: '' },
+  { title: '둘째 줄의 숫자가 0.5초마다 올라간다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_lcd.py' },
+];
+---
+<Lesson day={16} period={1} goals={goals}>
+  <h2 id="why">보드에게 화면을 달아 주기</h2>
+  <p>지난 시간에는 <code>print</code>의 결과를 Thonny의 셸에서 봤어요. 그런데 보드를 노트북에서 떼어 내면 셸이 없어요. 보드가 스스로 상태를 알리려면 화면이 필요해요.</p>
+  <p><strong>LCD</strong>(1602)는 글자를 <strong>2줄, 한 줄에 16칸</strong>씩 보여 주는 화면이에요. 영문, 숫자, 기호를 쓸 수 있어요. 엘리베이터의 층 표시, 자판기의 금액 표시에서 볼 수 있어요.</p>
+
+  <h2 id="i2c">I2C: 선 두 가닥으로 이야기하기</h2>
+  <p>글자 하나를 보여 주려면 보드가 LCD에게 여러 가지를 알려 줘야 해요. 핀을 여러 개 쓰는 대신, <strong>I2C</strong>라는 통신 방식을 쓰면 신호선 두 가닥이면 돼요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>선</th><th>하는 일</th><th>우리 보드의 핀</th></tr></thead>
+      <tbody>
+        <tr><th>SDA</th><td>데이터가 오가는 선</td><td>21</td></tr>
+        <tr><th>SCL</th><td>박자를 맞추는 선(클럭). 데이터를 읽을 때를 알려 줘요.</td><td>22</td></tr>
+        <tr><th>VCC, GND</th><td>전원과 접지</td><td>VCC, GND</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>I2C의 큰 장점은 <strong>같은 두 가닥에 여러 장치를 함께 이을 수 있다</strong>는 거예요. 장치마다 <strong>주소</strong>가 있어서, 보드가 "0x27번, 이 글자를 보여 줘"처럼 주소를 불러 말해요. 주소가 다른 장치는 듣기만 하고 움직이지 않아요.</p>
+  <Quiz q="같은 SDA, SCL 선에 LCD와 OLED를 함께 이었어요. 보드가 LCD에만 글자를 보낼 수 있는 까닭은?" options={['두 장치의 주소가 달라서', 'LCD가 더 가까이 있어서', '선의 색이 달라서']} answer={0}>
+    I2C에서는 장치마다 주소가 달라요. 보드가 주소를 먼저 부르고 데이터를 보내므로, 불린 장치만 그 데이터를 받아요.
+  </Quiz>
+  <p>주소는 <code>0x27</code>처럼 앞에 <code>0x</code>가 붙은 <strong>16진수</strong>로 써요. 0x27은 10진수로 39예요.</p>
+
+  <h2 id="wire">실습 1: 연결하고 주소 찾기</h2>
+  <Callout type="warn" title="USB를 뽑고 연결해요">
+    <p>선을 꽂기 전에 USB 케이블을 뽑아요. 네 가닥을 모두 이은 뒤, 짝과 서로 확인하고 USB를 꽂아요.</p>
+  </Callout>
+  <p>확장 실드의 오른쪽 위에 I2C 장치를 꽂는 <strong>네 칸짜리 자리</strong>가 있어요. <code>D22, D21, VCC, GND</code>라고 적혀 있어요. LCD의 네 핀을 글자에 맞춰 이어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>LCD의 핀</th><th>실드의 I2C 자리</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>GND</th><td>GND</td><td>접지</td></tr>
+        <tr><th>VCC</th><td>VCC</td><td>전원</td></tr>
+        <tr><th>SDA</th><td>D21</td><td>데이터</td></tr>
+        <tr><th>SCL</th><td>D22</td><td>클럭</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>LCD는 5V에서 글자가 또렷하게 보여요. 노란 점퍼의 위치는 선생님의 안내를 따라요. LCD와 실드의 핀 순서가 서로 다를 수 있으니, 선을 한 가닥씩 <strong>글자를 보고</strong> 꽂아요.</p>
+  <p>LCD마다 주소가 다를 수 있어요. 짐작하지 말고 보드에게 찾게 해요.</p>
+  <CodeBlock code={scan} lang="python" title="학번_scan.py" result="찾은 장치: [39] 와 주소: 0x27 처럼 나와요. 숫자는 키트에 따라 달라요(0x20, 0x27, 0x3f 등)." />
+  <Memo id="d16p1-addr" label="내 LCD의 주소를 적어요." rows={1} placeholder="0x" />
+  <p><code>찾은 장치: []</code>처럼 비어 있으면 연결이 잘못된 거예요. SDA와 SCL을 바꿔 꽂지 않았는지, 전원이 들어갔는지 봐요.</p>
+
+  <h2 id="hello">실습 2: 글자 내보내기</h2>
+  <p>LCD를 다루는 코드는 <code>i2c_lcd.py</code>라는 라이브러리 파일에 들어 있어요. 이 파일이 <strong>보드 안에</strong> 있어야 해요.</p>
+  <ol>
+    <li>클래스룸에서 <code>i2c_lcd.py</code>를 내려받아 Thonny로 열어요.</li>
+    <li><strong>파일 → 다른 이름으로 저장 → MicroPython 장치</strong>를 고르고, 같은 이름 <code>i2c_lcd.py</code>로 저장해요.</li>
+    <li>Thonny의 <strong>보기 → 파일</strong>을 켜면 왼쪽 아래에 보드 안의 파일이 보여요.</li>
+  </ol>
+  <p>이제 새 파일을 만들어 아래 코드를 적고, <strong>이 컴퓨터</strong>에 저장해 실행해요. <code>ADDR</code>은 내 주소로 고쳐요.</p>
+  <CodeBlock code={hello} lang="python" title="학번_lcd.py" result="첫째 줄에 Hello!, 둘째 줄에 ESP32 + LCD가 나와요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>lcd.clear()</code></th><td>화면을 모두 지워요.</td></tr>
+        <tr><th><code>lcd.setcursor(칸, 줄)</code></th><td>글자를 쓰기 시작할 자리를 정해요. 칸은 0~15, 줄은 0~1이에요. <strong>0부터 세요.</strong></td></tr>
+        <tr><th><code>lcd.putstr('글자')</code></th><td>지금 자리부터 글자를 써요. 따옴표 안의 <strong>문자열</strong>만 쓸 수 있어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>글자가 보이지 않고 네모만 보이거나 화면이 텅 비어 있으면, LCD 뒷면의 파란 가변 저항(십자 홈이 있는 부품)을 작은 드라이버로 조금 돌려 글자의 진하기를 맞춰요.</p>
+  <Quiz q="둘째 줄의 여섯째 칸부터 글자를 쓰려고 해요. 알맞은 것은?" options={['lcd.setcursor(6, 2)', 'lcd.setcursor(5, 1)', 'lcd.setcursor(1, 5)']} answer={1}>
+    칸과 줄 모두 0부터 세요. 여섯째 칸은 5, 둘째 줄은 1이에요. 순서는 (칸, 줄)이에요.
+  </Quiz>
+
+  <h2 id="counter">실습 3: 바뀌는 숫자 보여 주기</h2>
+  <p>Ⅲ단원에서는 노트북이 보낸 값을 LCD에 보여 줘요. 그 준비로, 바뀌는 숫자를 같은 자리에 계속 고쳐 써 봐요.</p>
+  <CodeBlock code={counter} lang="python" title="카운터" result="둘째 줄의 숫자가 0.5초마다 1씩 올라가요. 100을 넘으면 0으로 돌아가요." />
+  <p>두 가지를 눈여겨봐요.</p>
+  <ul>
+    <li><code>str(n)</code>: <code>putstr</code>은 문자열만 받아요. 숫자는 <code>str()</code>로 바꿔서 건네요.</li>
+    <li><code>+ '   '</code>: LCD는 쓴 자리만 바뀌고 나머지는 그대로 남아요. 100 다음에 0을 쓰면 <code>000</code>이 아니라 <code>0</code> 뒤에 앞의 글자 <code>00</code>이 남아요. 뒤에 빈칸을 붙여 덮어써요.</li>
+  </ul>
+  <p>되풀이할 때마다 <code>lcd.clear()</code>를 하면 간단하지만 화면이 깜박여요. 바뀌는 부분만 고쳐 쓰는 것이 좋아요.</p>
+
+  <h2 id="activity">활동: 내 안내판 만들기</h2>
+  <Activity title="두 줄 16칸에 담기" time="약 10분" kind="개인 활동">
+    <p>아래 가운데 하나를 만들어요. 한 줄에 16칸이라는 제한 안에서 무엇을 어디에 둘지 먼저 정해요.</p>
+    <ol>
+      <li><strong>초읽기</strong>: 첫째 줄에 <code>Ready</code>, 둘째 줄에 10부터 0까지 줄어들고, 0이 되면 첫째 줄이 <code>GO!</code>로 바뀐다.</li>
+      <li><strong>상태판</strong>: 첫째 줄에 <code>MODE: 1</code>, 둘째 줄에 <code>LEVEL: 0</code>이 나오고, MODE는 1~3을 2초마다, LEVEL은 0~100을 10씩 바꾸며 보여 준다.</li>
+      <li><strong>흐르는 글자</strong>: 글자가 왼쪽에서 오른쪽으로 한 칸씩 움직인다. (지나간 자리는 빈칸으로 지워요.)</li>
+    </ol>
+    <Memo id="d16p1-board" label="고른 것과, 16칸 두 줄에 무엇을 어디에 두었는지 적어요." rows={4} placeholder={`고른 것: \n첫째 줄: \n둘째 줄: `} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>정지 단추를 누르고 USB를 뽑은 뒤에 선을 정리해요. <code>학번_lcd.py</code>를 구글 클래스룸의 Ⅱ-1-② 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d16p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>I2C는 데이터 선 <Blank answer="SDA|sda" label="첫째 빈칸" />와 클럭 선 SCL, 두 가닥으로 통신해요. 같은 선에 여러 장치를 이을 수 있는 것은 장치마다 <Blank answer="주소" label="둘째 빈칸" />가 다르기 때문이에요. 이어진 장치를 찾을 때는 <code>i2c.<Blank answer="scan" label="셋째 빈칸" />()</code>을 써요. 숫자를 LCD에 쓰려면 <code><Blank answer="str" label="넷째 빈칸" />()</code>로 문자열로 바꿔요.</p>
+  </Fill>
+  <p>다음 시간에는 글자뿐 아니라 점과 선도 그릴 수 있는 화면, OLED를 다뤄요.</p>
+</Lesson>
