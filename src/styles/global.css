@@ -46,11 +46,11 @@ button { font: inherit; cursor: pointer; }
 .skip-link:focus { left: 8px; }
 
 /* ---------- 상단 막대 ---------- */
-.topbar { position: sticky; top: 0; z-index: 30; height: var(--top-h); background: var(--teal); color: #fff; }
+.topbar { position: sticky; top: 0; z-index: 30; height: var(--top-h); background: #2f6bc4; color: #fff; }
 .topbar__inner { height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
 .topbar__brand { color: #fff; font-weight: 800; text-decoration: none; white-space: nowrap; font-size: 1.05rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .topbar__brand:hover { color: #fff; }
-.topbar__brand .sub { margin-left: 8px; color: var(--orange); font-weight: 600; font-size: 0.88rem; }
+.topbar__brand .sub { margin-left: 8px; color: #ffdcae; font-weight: 600; font-size: 0.88rem; }
 .drawer-toggle { display: none; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); color: #fff; border-radius: 8px; width: 40px; height: 38px; font-size: 1.1rem; }
 .crumb { min-width: 0; font-size: 0.9rem; }
 .crumb ol { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; }
