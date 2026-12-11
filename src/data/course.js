@@ -138,16 +138,29 @@ const list = [
     month: 'Ⅰ-3', code: 'Ⅰ-3-①', std: ['12인피01-03'], title: '방향을 감지하는 인공지능', hours: 2, textbook: '53~62쪽',
     topics: ['페이스 메시와 얼굴 랜드마크', '얼굴 중심 좌표로 왼쪽·오른쪽 판단하기', '방향을 세는 카운터'],
     kit: PC,
+    ready: true,
+    periods: [
+      { n: 1, title: '얼굴 랜드마크 468개', desc: '페이스 메시로 얼굴 찾기, 손 코드와 견주기, 번호로 한 점 골라내기' },
+      { n: 2, title: '얼굴의 방향과 횟수 세기', desc: '코끝과 두 눈으로 방향 판단하기, 거리 대신 비율, 바뀐 순간에만 세기' },
+    ],
   },
   {
     month: 'Ⅰ-3', code: 'Ⅰ-3-②', std: ['12인피01-03'], title: '하품의 순간을 포착하는 인공지능', hours: 1, textbook: '63~72쪽',
     topics: ['입 주변 랜드마크', 'MAR로 입 벌림 판단하기', '하품 횟수 세기'],
     kit: PC,
+    ready: true,
+    periods: [
+      { n: 1, title: '입 벌림과 하품 세기', desc: 'MAR 계산, 기준값 정하기, 한 번만 세기, 오래 벌렸을 때만 하품으로 세기' },
+    ],
   },
   {
     month: 'Ⅰ-3', code: 'Ⅰ-3-③', std: ['12인피01-03'], title: '인공지능 필터로 바꾸는 내 얼굴', hours: 1, textbook: '73~82쪽',
     topics: ['얼굴의 경계 상자 그리기', '얼굴 위치에 맞춰 그림 합성하기'],
     kit: PC,
+    ready: true,
+    periods: [
+      { n: 1, title: '얼굴을 따라다니는 필터', desc: '경계 상자, 얼굴 크기에 맞춘 도형 필터, 투명한 그림 겹치기' },
+    ],
   },
   {
     month: 'Ⅰ-4', code: 'Ⅰ-4-①', std: ['12인피01-04'], title: '몸으로 말해요! 동작 감지 인공지능', hours: 1, textbook: '83~92쪽',
@@ -165,7 +178,7 @@ const list = [
     kit: ['PC(파이썬, Thonny)', '마이크'],
   },
   {
-    month: 'Ⅰ-4', code: '수행 ①', std: ['12인피01-02', '12인피01-03', '12인피01-04'], title: '수행평가 ① 인공지능 프로그래밍하기', hours: 1, textbook: '', assess: 1, exam: true,
+    month: 'Ⅰ-4', code: '수행 ①', std: ['12인피01-01', '12인피01-02', '12인피01-03'], title: '수행평가 ① 인공지능 프로그래밍하기', hours: 1, textbook: '', assess: 1, exam: true,
     topics: ['Ⅰ단원에서 배운 영상 인식 프로그래밍을 실기로 평가'],
     kit: PC,
   },
@@ -282,7 +295,7 @@ const list = [
     kit: [...BOARD, '웹캠', '만든 장치'],
   },
   {
-    month: '마무리', code: '수행 ④', std: ['12인피04-04'], title: '수행평가 ④ 시스템 검증과 성능 개선 방안 제안하기', hours: 1, textbook: '', assess: 4, exam: true,
+    month: '마무리', code: '수행 ④', std: ['12인피04-02', '12인피04-04'], title: '수행평가 ④ 시스템 검증과 성능 개선 방안 제안하기', hours: 1, textbook: '', assess: 4, exam: true,
     topics: ['직접 써 본 시스템의 문제와 개선 방안을 논술형으로 평가'],
     kit: ['필기구'],
   },

@@ -1,0 +1,177 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '얼굴 랜드마크로 얼굴을 둘러싸는 경계 상자를 그릴 수 있다.',
+  '얼굴의 위치와 크기에 맞춰 도형으로 필터를 그릴 수 있다.',
+  '투명한 배경의 그림을 얼굴 위에 겹치는 원리를 설명할 수 있다.',
+];
+
+const box = `import cv2
+import mediapipe as mp
+
+mp_face = mp.solutions.face_mesh
+face_mesh = mp_face.FaceMesh(max_num_faces=1)
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = face_mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.multi_face_landmarks:
+        lm = result.multi_face_landmarks[0].landmark
+
+        xs = [int(lm[234].x * w), int(lm[454].x * w)]     # 얼굴의 양옆
+        x1, x2 = min(xs), max(xs)
+        y1 = int(lm[10].y * h)                            # 이마 위
+        y2 = int(lm[152].y * h)                           # 턱 끝
+        face_w, face_h = x2 - x1, y2 - y1
+
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.putText(frame, f'{face_w} x {face_h}', (x1, y1 - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+
+    cv2.imshow('Filter', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const glasses = `        # 선글라스: 두 눈의 바깥 끝(33, 263)을 기준으로
+        ex1, ey1 = int(lm[33].x * w), int(lm[33].y * h)
+        ex2, ey2 = int(lm[263].x * w), int(lm[263].y * h)
+        r = face_w // 6                                   # 알의 크기는 얼굴 너비에 맞춘다
+        shift = r // 2 if ex1 < ex2 else -(r // 2)        # 알의 중심을 눈 안쪽으로 조금 옮긴다
+        cv2.circle(frame, (ex1 + shift, ey1), r, (30, 30, 30), -1)
+        cv2.circle(frame, (ex2 - shift, ey2), r, (30, 30, 30), -1)
+        cv2.line(frame, (ex1 + shift, ey1), (ex2 - shift, ey2), (30, 30, 30), 4)`;
+
+const overlay = `def overlay(frame, sticker, x, y, width):
+    """투명 배경 그림(sticker)을 가로 width로 줄여, 왼쪽 위가 (x, y)에 오도록 frame에 겹친다."""
+    sh, sw = sticker.shape[:2]
+    height = int(sh * width / sw)                  # 가로세로 비율을 지킨다
+    if width <= 0 or height <= 0:
+        return
+    small = cv2.resize(sticker, (width, height))
+
+    fh, fw = frame.shape[:2]
+    x1, y1 = max(x, 0), max(y, 0)                  # 화면 밖으로 나간 부분은 잘라 낸다
+    x2, y2 = min(x + width, fw), min(y + height, fh)
+    if x1 >= x2 or y1 >= y2:
+        return
+
+    part = small[y1 - y:y2 - y, x1 - x:x2 - x]
+    alpha = part[:, :, 3:4] / 255                  # 불투명한 정도 (0: 투명, 1: 불투명)
+    back = frame[y1:y2, x1:x2]
+    frame[y1:y2, x1:x2] = (part[:, :, :3] * alpha + back * (1 - alpha)).astype('uint8')`;
+
+const use = `sticker = cv2.imread('sticker.png', cv2.IMREAD_UNCHANGED)     # 투명도까지 읽는다
+if sticker is None or sticker.shape[2] != 4:
+    print('sticker.png를 찾지 못했거나 투명 배경이 아니에요.')
+    sticker = None`;
+
+const hat = `        if sticker is not None:
+            hat_w = int(face_w * 1.2)                             # 얼굴보다 조금 넓게
+            hat_h = int(sticker.shape[0] * hat_w / sticker.shape[1])
+            overlay(frame, sticker, x1 - (hat_w - face_w) // 2, y1 - hat_h, hat_w)`;
+
+const ready = [
+  { title: '얼굴 둘레에 초록 상자와 크기가 나온다', desc: '' },
+  { title: '선글라스가 얼굴을 따라다니고, 멀어지면 함께 작아진다', desc: '' },
+  { title: '내가 만든 도형 필터를 하나 더했다', desc: '' },
+  { title: '(더 해 보기) 그림 파일을 얼굴 위에 겹쳤다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_filter.py' },
+];
+---
+<Lesson day={10} period={1} goals={goals}>
+  <h2 id="idea">필터는 어떻게 얼굴을 따라다닐까</h2>
+  <p>사진 앱의 필터는 얼굴에 안경이나 귀를 붙여 줘요. 고개를 움직이면 따라오고, 카메라에 다가가면 함께 커져요. 그러려면 프레임마다 두 가지를 알아야 해요.</p>
+  <ul>
+    <li><strong>어디에</strong>: 얼굴이 화면의 어디에 있는가</li>
+    <li><strong>얼마나 크게</strong>: 얼굴이 얼마나 크게 찍혔는가</li>
+  </ul>
+  <p>둘 다 랜드마크의 좌표에서 나와요. 얼굴을 딱 맞게 둘러싸는 네모를 <strong>경계 상자</strong>라고 해요. 이 상자의 위치와 크기가 필터의 기준이 돼요.</p>
+
+  <h2 id="box">실습 1: 얼굴의 경계 상자</h2>
+  <p>얼굴의 가장 왼쪽, 오른쪽, 위, 아래에 있는 랜드마크 네 개를 써요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>상자의 변</th><th>랜드마크</th><th>쓰는 값</th></tr></thead>
+      <tbody>
+        <tr><th>왼쪽, 오른쪽</th><td>얼굴의 양옆 234, 454</td><td>x</td></tr>
+        <tr><th>위</th><td>이마 위 10</td><td>y</td></tr>
+        <tr><th>아래</th><td>턱 끝 152</td><td>y</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>새 파일에 아래 코드를 적고 <code>학번_filter.py</code>로 저장해 실행해요.</p>
+  <CodeBlock code={box} lang="python" title="얼굴의 경계 상자" result="얼굴 둘레에 초록 상자가 생기고 위에 상자의 크기(가로 x 세로)가 나와요. 카메라에 다가가면 숫자가 커져요." />
+  <p><code>min(xs)</code>, <code>max(xs)</code>로 두 x 가운데 작은 것을 왼쪽, 큰 것을 오른쪽으로 삼았어요. 영상을 뒤집었는지에 따라 234번과 454번의 좌우가 달라질 수 있어서, 어느 쪽이든 맞게 하려는 것이에요.</p>
+  <Quiz q="카메라에서 멀어지면 face_w는 어떻게 될까요?" options={['커진다', '작아진다', '그대로다']} answer={1}>
+    멀어지면 얼굴이 작게 찍혀 상자도 작아져요. 그래서 필터의 크기를 face_w에 맞춰 정하면, 멀어질 때 필터도 함께 작아져요.
+  </Quiz>
+
+  <h2 id="shape">실습 2: 도형으로 만드는 선글라스</h2>
+  <p>그림 파일 없이 도형만으로 필터를 만들어요. 상자를 그리는 줄 아래에 이어서 적어요.</p>
+  <CodeBlock code={glasses} lang="python" title="선글라스 필터" result="두 눈 위에 검은 원 두 개와 그 사이를 잇는 선이 그려져요." />
+  <p>눈여겨볼 곳은 <code>r = face_w // 6</code>이에요. 알의 반지름을 30처럼 <strong>정해진 숫자로 쓰지 않고</strong> 얼굴 너비에서 계산했어요. 그래야 얼굴이 크게 찍히든 작게 찍히든 알맞은 크기가 돼요. Ⅰ-2-①에서 도장의 위치를 <code>w</code>와 <code>h</code>로 계산한 것과 같은 생각이에요.</p>
+  <Quiz q="알의 반지름을 r = 30 으로 고정하면 어떤 일이 생길까요?" options={['카메라에서 멀어지면 선글라스가 얼굴보다 커 보인다', '선글라스가 얼굴을 따라오지 않는다', '오류가 난다']} answer={0}>
+    위치는 랜드마크를 따라가지만 크기가 변하지 않아요. 멀어져서 얼굴이 작아지면 선글라스만 커 보여요.
+  </Quiz>
+
+  <h2 id="activity">활동: 내 필터 만들기</h2>
+  <Activity title="도형으로 필터 하나 더 만들기" time="약 15분" kind="혼자 하는 활동">
+    <p>아래에서 하나를 골라 만들어요. 다른 생각이 있으면 그것을 해도 좋아요. 조건은 두 가지예요. <strong>위치는 랜드마크에서, 크기는 <code>face_w</code>나 <code>face_h</code>에서</strong> 계산해요.</p>
+    <ol>
+      <li><strong>빨간 코</strong>: 코끝(1번)에 빨간 원</li>
+      <li><strong>고깔모자</strong>: 상자 위쪽에 삼각형 (실마리: <code>cv2.line</code> 세 번, 꼭짓점은 <code>(x1, y1)</code>, <code>(x2, y1)</code>, <code>((x1 + x2) // 2, y1 - face_h // 2)</code>)</li>
+      <li><strong>말풍선</strong>: 입을 벌리면(지난 시간의 MAR) 얼굴 옆에 사각형과 글자가 나온다</li>
+    </ol>
+    <Memo id="d10p1-filter" label="무엇을 만들었고, 위치와 크기를 어떻게 계산했는지 적어요. 더한 코드 줄도 붙여 넣어요." rows={7} />
+  </Activity>
+
+  <h2 id="more">더 해 보기: 그림 파일 겹치기</h2>
+  <p>시간이 남으면 해 봐요. 도형 대신 그림 파일을 얼굴 위에 붙여요. 모자나 왕관처럼 배경이 <strong>투명한 PNG 그림</strong>이 필요해요. 구글 클래스룸의 Ⅰ-3-③ 게시물에 있는 <code>sticker.png</code>를 내려받아 코드 파일과 <strong>같은 폴더</strong>에 둬요.</p>
+  <h3>투명한 그림을 겹치는 원리</h3>
+  <p>보통 그림의 픽셀은 B, G, R 숫자 세 개예요. 투명한 배경의 PNG는 숫자가 하나 더 있어요. <strong>불투명한 정도</strong>를 나타내는 값이고 <strong>알파</strong>라고 불러요. 0이면 완전히 투명, 255면 완전히 불투명이에요.</p>
+  <p>겹칠 때는 픽셀마다 이렇게 섞어요.</p>
+  <p class="formula"><strong>보이는 색 = 그림의 색 × 알파 + 원래 영상의 색 × (1 − 알파)</strong></p>
+  <p>알파가 1인 곳은 그림만, 0인 곳은 원래 영상만 보여요.</p>
+  <Quiz q="알파가 0.5인 픽셀은 어떻게 보일까요?" options={['그림만 보인다', '원래 영상만 보인다', '그림과 영상이 반씩 섞여 비쳐 보인다']} answer={2}>
+    그림의 색 절반과 영상의 색 절반을 더한 색이 돼요. 그림자나 유리처럼 반투명한 부분이 이렇게 만들어져요.
+  </Quiz>
+  <p>준비 부분에 함수와 그림 읽기를 더해요.</p>
+  <CodeBlock code={overlay} lang="python" title="투명한 그림을 겹치는 함수" />
+  <CodeBlock code={use} lang="python" title="그림 읽기" />
+  <p>상자를 그리는 줄 아래에서 함수를 불러요.</p>
+  <CodeBlock code={hat} lang="python" title="머리 위에 모자 붙이기" result="머리 위에 그림이 붙어 얼굴을 따라다녀요." />
+  <Callout type="warn" title="그림이 안 나올 때">
+    <p>셸에 "찾지 못했거나…"가 나오면 그림 파일이 코드 파일과 같은 폴더에 있는지, 이름이 <code>sticker.png</code>인지 봐요. 폴더 이름에 한글이 있으면 OpenCV가 그림을 읽지 못할 때가 있어요. 그럴 때는 <code>C:\work</code>처럼 영문 이름의 폴더로 두 파일을 옮겨요.</p>
+  </Callout>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_filter.py</code>를 구글 클래스룸의 Ⅰ-3-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d10p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>얼굴을 딱 맞게 둘러싸는 네모를 <Blank answer="경계 상자|경계상자" label="첫째 빈칸" />라고 해요. 필터의 위치는 랜드마크의 좌표에서, 크기는 얼굴의 <Blank answer="너비|크기|가로 크기|face_w" label="둘째 빈칸" />에서 계산해야 얼굴이 멀어져도 어울려요. 투명한 배경의 그림에서 불투명한 정도를 나타내는 값을 <Blank answer="알파|alpha" label="셋째 빈칸" />라고 해요.</p>
+  </Fill>
+  <p>Ⅰ-3 페이스 메시를 마쳤어요. 다음 시간부터는 Ⅰ-4예요. 온몸의 관절을 찾는 포즈 트래킹과, 말을 글로 바꾸는 음성 인식을 다뤄요.</p>
+</Lesson>

@@ -1,0 +1,169 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '입 둘레 랜드마크로 입 벌림 비율(MAR)을 계산할 수 있다.',
+  '직접 잰 값을 근거로 입 벌림의 기준값을 정할 수 있다.',
+  '말할 때와 하품할 때를 가르는 조건을 넣어 하품 횟수를 셀 수 있다.',
+];
+
+const mar = `import math
+import cv2
+import mediapipe as mp
+
+mp_face = mp.solutions.face_mesh
+face_mesh = mp_face.FaceMesh(max_num_faces=1)
+cap = cv2.VideoCapture(0)
+
+MAR_OPEN = 0.5         # 입을 벌렸다고 볼 기준값 (재 보고 고친다)
+
+
+def dist(a, b, w, h):
+    """두 랜드마크 사이의 거리를 픽셀로 구한다."""
+    return math.hypot((a.x - b.x) * w, (a.y - b.y) * h)
+
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = face_mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.multi_face_landmarks:
+        lm = result.multi_face_landmarks[0].landmark
+
+        vertical = dist(lm[13], lm[14], w, h)        # 윗입술 안쪽 - 아랫입술 안쪽
+        horizontal = dist(lm[78], lm[308], w, h)     # 입꼬리 - 입꼬리
+        mar = vertical / horizontal
+        mouth_open = mar > MAR_OPEN
+
+        for i in [13, 14, 78, 308]:
+            cv2.circle(frame, (int(lm[i].x * w), int(lm[i].y * h)), 3, (0, 255, 255), -1)
+        cv2.putText(frame, f'MAR {mar:.2f}', (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
+        if mouth_open:
+            cv2.putText(frame, 'OPEN', (20, 80),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+
+    cv2.imshow('Mouth', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const once = `        if mouth_open and not mouth_was_open:        # 입이 '방금' 벌어졌다
+            open_count += 1
+        mouth_was_open = mouth_open
+
+        cv2.putText(frame, f'COUNT {open_count}', (20, 120),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)`;
+
+const yawn = `        if mouth_open:
+            open_frames += 1                         # 벌어진 채로 이어진 프레임 수
+        else:
+            if open_frames >= YAWN_FRAMES:           # 오래 벌렸다가 다물었으면 하품
+                yawn_count += 1
+            open_frames = 0
+
+        cv2.putText(frame, f'YAWN {yawn_count}', (20, 160),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 255), 2)`;
+
+const ready = [
+  { title: '입을 벌리면 MAR 값이 커지고 OPEN이 나온다', desc: '' },
+  { title: '내 MAR 값을 재어 기준값을 정했다', desc: '' },
+  { title: '입을 한 번 벌리면 COUNT가 1만 늘어난다', desc: '' },
+  { title: '말할 때는 YAWN이 늘지 않고, 하품할 때만 늘어난다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_mouth.py' },
+];
+---
+<Lesson day={9} period={1} goals={goals}>
+  <h2 id="idea">입이 얼마나 벌어졌는지 숫자로</h2>
+  <p>졸음운전을 알아채는 장치는 운전자의 눈과 입을 봐요. 하품을 자주 하면 쉬어 가라고 알려 줘요. 오늘은 그 가운데 입을 다뤄요.</p>
+  <p>입을 벌리면 윗입술과 아랫입술 사이가 멀어져요. 이 세로 거리를 재면 돼요. 그런데 지난 시간에 본 것처럼 거리 하나만 쓰면 카메라와의 거리에 따라 값이 달라져요. 그래서 이번에도 비율을 써요. 세로 거리를 입의 가로 길이로 나눠요.</p>
+  <p class="formula"><strong>MAR = 입의 세로 거리 ÷ 입의 가로 거리</strong></p>
+  <p>MAR은 Mouth Aspect Ratio, 입의 가로세로 비율이라는 뜻이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>재는 것</th><th>랜드마크</th></tr></thead>
+      <tbody>
+        <tr><th>세로 거리</th><td>윗입술 안쪽 13번 — 아랫입술 안쪽 14번</td></tr>
+        <tr><th>가로 거리</th><td>입꼬리 78번 — 입꼬리 308번</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="입을 다물고 있을 때 MAR은 어떤 값에 가까울까요?" options={['0', '0.5', '1', '2']} answer={0}>
+    입을 다물면 윗입술 안쪽과 아랫입술 안쪽이 거의 붙어서 세로 거리가 0에 가까워요. 0을 가로 거리로 나누어도 0에 가까워요.
+  </Quiz>
+
+  <h2 id="mar">실습 1: MAR 재기</h2>
+  <p>새 파일에 아래 코드를 적고 <code>학번_mouth.py</code>로 저장해 실행해요.</p>
+  <CodeBlock code={mar} lang="python" title="입 벌림 비율 재기" result="입 둘레에 노란 점 네 개와 MAR 값이 나와요. 입을 크게 벌리면 OPEN이 나와요." />
+  <p>두 점 사이의 거리를 구하는 일을 두 번 하므로 <code>dist</code>라는 함수로 만들었어요. Ⅰ-2-③에서 쓴 <code>math.hypot</code>이 그 안에 있어요.</p>
+
+  <h2 id="th">실습 2: 내 기준값 정하기</h2>
+  <p><code>MAR_OPEN = 0.5</code>는 임시로 넣은 값이에요. 사람마다 입 모양이 달라서 맞는 값도 달라요. 재 보고 정해요.</p>
+  <Memo id="d09p1-mar" label="세 가지 경우의 MAR 값을 5초쯤 지켜보고 범위로 적어요." rows={4} placeholder={`입을 다물었을 때: \n보통으로 말할 때(가장 클 때): \n하품하듯 크게 벌렸을 때: `} />
+  <Memo id="d09p1-th" label="기준값을 얼마로 정했나요? 그렇게 정한 근거를 위의 값을 들어 적어요." rows={3} />
+  <Callout title="근거를 적는 연습">
+    <p>"0.5로 했다"보다 "다물었을 때 0.02, 크게 벌렸을 때 0.8이어서 그 사이인 0.4로 했다"가 좋은 설명이에요. 기준값을 정한 근거를 적는 것은 수행평가에서도 해요.</p>
+  </Callout>
+
+  <h2 id="once">실습 3: 한 번 벌리면 한 번만</h2>
+  <p>입을 벌린 횟수를 세요. 지난 시간과 같은 방법이에요. 바로 앞 프레임에서 입이 벌어져 있었는지를 기억해 두고, <strong>다물고 있다가 방금 벌어진 순간</strong>에만 세요.</p>
+  <p>준비 부분에 두 줄을 더해요.</p>
+  <CodeBlock code={`open_count = 0
+mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었는지`} lang="python" title="준비 부분에 더할 줄" />
+  <p><code>if mouth_open:</code>으로 OPEN을 쓰는 줄 아래에, 같은 들여쓰기(<code>if result...</code>의 안쪽)로 이어서 적어요.</p>
+  <CodeBlock code={once} lang="python" title="벌어진 순간에만 세기" result="입을 벌리고 있어도 COUNT는 1만 늘어요. 다물었다가 다시 벌려야 또 늘어요." />
+  <Quiz q="mouth_open이 True이고 mouth_was_open도 True이면 어떤 때일까요?" options={['방금 입을 벌렸다', '입을 벌린 채로 있다', '방금 입을 다물었다', '입을 다문 채로 있다']} answer={1}>
+    앞 프레임에서도 벌어져 있었고 지금도 벌어져 있으니, 벌린 채로 있는 거예요. 이때는 세지 않아요. "지금은 벌어졌고 앞에서는 아니었다"일 때만 세요.
+  </Quiz>
+
+  <h2 id="yawn">실습 4: 말하는 것과 하품을 가르기</h2>
+  <p>지금은 말할 때 입을 조금 크게 벌려도 세어져요. 하품은 말할 때와 무엇이 다를까요? 입을 <strong>오래</strong> 벌리고 있어요. 벌어진 채로 이어진 프레임의 수를 세어, 그 수가 충분히 클 때만 하품으로 쳐요.</p>
+  <p>준비 부분에 더해요.</p>
+  <CodeBlock code={`YAWN_FRAMES = 30       # 이만큼 넘게 벌리고 있어야 하품 (1초에 30프레임쯤)
+open_frames = 0
+yawn_count = 0`} lang="python" title="준비 부분에 더할 줄" />
+  <p>COUNT를 쓰는 줄 아래에 이어서 적어요.</p>
+  <CodeBlock code={yawn} lang="python" title="오래 벌렸을 때만 하품으로 세기" result="짧게 벌렸다 다물면 COUNT만 늘고, 1초 넘게 벌렸다 다물면 YAWN도 늘어요." />
+  <p>판단에 쓰는 조건이 두 가지가 됐어요. <strong>얼마나 크게</strong>(MAR의 기준값)와 <strong>얼마나 오래</strong>(이어진 프레임 수)예요. 조건을 겹치면 잘못 알아채는 일이 줄어요.</p>
+  <Quiz q="하품을 했는데 YAWN이 늘지 않아요. 고쳐 볼 만한 것은?" options={['YAWN_FRAMES를 더 크게 한다', 'YAWN_FRAMES를 더 작게 하거나 MAR_OPEN을 더 작게 한다', 'MAR_OPEN을 더 크게 한다']} answer={1}>
+    놓친다는 것은 조건이 너무 까다롭다는 뜻이에요. 이어져야 하는 프레임 수를 줄이거나 기준값을 낮춰요. 거꾸로 하품이 아닌데 세어진다면 조건을 더 까다롭게 해요.
+  </Quiz>
+
+  <h2 id="activity">활동: 잘못 알아채는 두 가지</h2>
+  <Activity title="놓침과 헛짚음 세어 보기" time="약 10분" kind="짝 활동">
+    <p>인식 프로그램이 틀리는 모습은 두 가지예요. 했는데 알아채지 못하는 <strong>놓침</strong>과, 하지 않았는데 했다고 하는 <strong>헛짚음</strong>이에요.</p>
+    <ol>
+      <li>하품하는 흉내를 5번 내요. YAWN이 몇 번 늘었는지 세요. (5 − 그 수 = 놓침)</li>
+      <li>교과서의 한 문단을 소리 내어 읽어요. 그동안 YAWN이 몇 번 늘었는지 세요. (= 헛짚음)</li>
+      <li>기준값 두 개를 고쳐 가며 놓침과 헛짚음이 모두 줄어드는 값을 찾아요.</li>
+    </ol>
+    <Memo id="d09p1-err" label="처음 값과 고친 값, 그때의 놓침과 헛짚음을 적어요." rows={5} placeholder={`처음: MAR_OPEN = , YAWN_FRAMES = , 놓침 , 헛짚음 \n고친 뒤: MAR_OPEN = , YAWN_FRAMES = , 놓침 , 헛짚음 \n알게 된 것: `} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_mouth.py</code>를 구글 클래스룸의 Ⅰ-3-② 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d09p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>MAR은 입의 <Blank answer="세로" label="첫째 빈칸" /> 거리를 <Blank answer="가로" label="둘째 빈칸" /> 거리로 나눈 값이에요. 입을 벌린 횟수는 앞 프레임에서는 다물고 있다가 지금 벌어진 <Blank answer="순간" label="셋째 빈칸" />에만 세요. 하품은 입을 크게, 그리고 <Blank answer="오래" label="넷째 빈칸" /> 벌린다는 점으로 말하는 것과 갈라요. 하지 않았는데 했다고 하는 잘못을 <Blank answer="헛짚음" label="다섯째 빈칸" />이라고 불렀어요.</p>
+  </Fill>
+  <p>다음 시간에는 얼굴의 위치와 크기를 알아내 그 위에 그림을 붙이는 필터를 만들어요.</p>
+</Lesson>

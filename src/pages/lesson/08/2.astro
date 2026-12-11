@@ -1,0 +1,136 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '코끝과 두 눈의 좌표를 견주어 얼굴의 방향을 판단할 수 있다.',
+  '거리 대신 비율을 쓰면 무엇이 좋아지는지 설명할 수 있다.',
+  '상태가 바뀌는 순간에만 횟수를 세는 카운터를 만들 수 있다.',
+];
+
+const turn = `    if result.multi_face_landmarks:
+        lm = result.multi_face_landmarks[0].landmark
+
+        nose_x = lm[1].x * w                       # 코끝
+        eye_a = lm[33].x * w                       # 한쪽 눈의 바깥 끝
+        eye_b = lm[263].x * w                      # 다른 쪽 눈의 바깥 끝
+        center_x = (eye_a + eye_b) / 2             # 두 눈의 한가운데
+        eye_width = abs(eye_b - eye_a)             # 두 눈 사이의 거리
+
+        ratio = (nose_x - center_x) / eye_width    # 코가 가운데에서 벗어난 정도
+
+        if ratio < -TURN:
+            direction = 'LEFT'
+        elif ratio > TURN:
+            direction = 'RIGHT'
+        else:
+            direction = 'CENTER'
+
+        cv2.putText(frame, f'{direction}  {ratio:+.2f}', (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)`;
+
+const count = `        if direction != prev_direction:            # 방향이 '바뀐 순간'에만
+            if direction == 'LEFT':
+                left_count += 1
+            elif direction == 'RIGHT':
+                right_count += 1
+            prev_direction = direction
+
+        cv2.putText(frame, f'L {left_count}   R {right_count}', (20, 80),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)`;
+
+const ready = [
+  { title: '고개를 돌리면 LEFT, CENTER, RIGHT가 바뀌어 나온다', desc: '' },
+  { title: '내 ratio 값을 재어 기준값 TURN을 정했다', desc: '' },
+  { title: '고개를 한 번 돌리면 횟수가 1만 늘어난다', desc: '' },
+  { title: '카메라에서 멀어져도 판단이 달라지지 않는지 시험했다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
+];
+---
+<Lesson day={8} period={2} goals={goals}>
+  <h2 id="idea">고개를 돌리면 무엇이 달라질까</h2>
+  <p>정면을 볼 때 코끝은 두 눈의 한가운데 아래에 있어요. 고개를 한쪽으로 돌리면, 화면에서 코끝이 두 눈의 한가운데보다 그쪽으로 <strong>치우쳐</strong> 보여요. 코는 얼굴에서 앞으로 튀어나와 있기 때문이에요.</p>
+  <p>그래서 두 값을 견줘요.</p>
+  <ul>
+    <li><strong>두 눈의 한가운데 x</strong>: 33번과 263번의 x를 더해 2로 나눈 값</li>
+    <li><strong>코끝의 x</strong>: 1번의 x</li>
+  </ul>
+  <p>코끝이 한가운데보다 왼쪽에 있으면(x가 작으면) 왼쪽을, 오른쪽에 있으면 오른쪽을 본다고 판단해요.</p>
+  <Quiz q="두 눈의 바깥 끝이 x = 250과 350에 있고 코끝이 x = 322에 있어요. 코끝은 한가운데에서 얼마나 벗어났을까요?" options={['오른쪽으로 22', '왼쪽으로 22', '오른쪽으로 72', '벗어나지 않았다']} answer={0}>
+    한가운데는 (250 + 350) ÷ 2 = 300이에요. 코끝은 322이니 오른쪽으로 22만큼 벗어났어요.
+  </Quiz>
+
+  <h2 id="ratio">거리 말고 비율</h2>
+  <p>위 문제에서 "22픽셀 벗어났다"는 값을 그대로 쓰면 문제가 생겨요. Ⅰ-2-③에서 본 것처럼, 카메라에서 멀어지면 얼굴이 작게 찍혀서 같은 만큼 고개를 돌려도 벗어난 픽셀 수가 작아져요.</p>
+  <p>그래서 벗어난 거리를 <strong>두 눈 사이의 거리로 나눠요</strong>. 얼굴이 작게 찍히면 두 값이 함께 작아지므로, 나눈 값은 거의 그대로예요.</p>
+  <p class="formula"><strong>ratio = (코끝 x − 두 눈의 한가운데 x) ÷ 두 눈 사이의 거리</strong></p>
+  <Quiz q="같은 사람이 같은 만큼 고개를 돌린 채 카메라에서 두 배 멀어졌어요. 무엇이 어떻게 될까요?" options={['벗어난 픽셀 수도, ratio도 절반이 된다', '벗어난 픽셀 수는 절반쯤이 되고, ratio는 거의 그대로다', '둘 다 그대로다']} answer={1}>
+    얼굴이 절반 크기로 찍히니 벗어난 픽셀 수도, 두 눈 사이의 거리도 절반쯤이 돼요. 둘을 나눈 ratio는 거의 변하지 않아요. 이것이 비율을 쓰는 까닭이에요.
+  </Quiz>
+
+  <h2 id="turn">실습 1: 방향 판단하기</h2>
+  <p>지난 시간의 <code>학번_face.py</code>를 열어요. 준비 부분(<code>while</code>보다 위)에 기준값을 더해요.</p>
+  <CodeBlock code={`TURN = 0.15            # 이만큼 넘게 벗어나면 돌렸다고 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄" />
+  <p>얼굴을 찾았을 때의 부분을 아래처럼 바꿔요. 점을 찍던 줄은 지워도 되고 남겨도 돼요.</p>
+  <CodeBlock code={turn} lang="python" title="얼굴의 방향 판단하기" result="고개를 돌리면 LEFT, CENTER, RIGHT와 ratio 값이 바뀌어 나와요." />
+  <p><code>{"f'{ratio:+.2f}'"}</code>는 소수 둘째 자리까지, 부호(+, −)를 붙여 보여 달라는 뜻이에요.</p>
+  <Callout type="warn" title="LEFT와 RIGHT가 거꾸로 나온다면">
+    <p>영상을 뒤집었는지, 33번과 263번이 화면의 어느 쪽에 있는지에 따라 달라질 수 있어요. 내가 화면의 왼쪽을 볼 때 LEFT가 나오도록 맞추면 돼요. 거꾸로라면 두 조건의 글자를 서로 바꿔요.</p>
+  </Callout>
+  <Memo id="d08p2-ratio" label="정면, 왼쪽을 볼 때, 오른쪽을 볼 때의 ratio 값을 적고, 기준값 TURN을 얼마로 정했는지 적어요." rows={4} placeholder={`정면: \n왼쪽: \n오른쪽: \n정한 기준값: `} />
+
+  <h2 id="count">실습 2: 돌린 횟수 세기</h2>
+  <p>왼쪽을 본 횟수와 오른쪽을 본 횟수를 세요. 그런데 "LEFT이면 1을 더한다"고 하면 안 돼요.</p>
+  <Quiz q="'direction이 LEFT이면 left_count에 1을 더한다'로 만들면, 왼쪽을 1초 동안 보고 있을 때 횟수는?" options={['1 늘어난다', '30쯤 늘어난다', '늘어나지 않는다']} answer={1}>
+    되풀이는 1초에 30번쯤 돌아요. 왼쪽을 보고 있는 동안 프레임마다 1씩 더해져요. 우리가 세고 싶은 것은 "왼쪽을 보고 있는 프레임 수"가 아니라 "왼쪽으로 돌린 횟수"예요.
+  </Quiz>
+  <p>그래서 <strong>바로 앞 프레임의 방향</strong>을 기억해 두고, 방향이 <strong>바뀐 순간</strong>에만 세요. Ⅰ-2-②에서 선을 그릴 때 앞 위치(<code>prev</code>)를 기억한 것과 같은 생각이에요.</p>
+  <p>준비 부분에 세 줄을 더해요.</p>
+  <CodeBlock code={`left_count = 0
+right_count = 0
+prev_direction = 'CENTER'`} lang="python" title="준비 부분에 더할 줄" />
+  <p>방향을 화면에 쓰는 줄 아래에 이어서 적어요.</p>
+  <CodeBlock code={count} lang="python" title="방향이 바뀐 순간에만 세기" result="고개를 왼쪽으로 한 번 돌리면 L이 1 늘고, 그대로 있어도 더 늘지 않아요." />
+  <Order q="가운데 → 왼쪽 → 가운데로 고개를 움직였을 때 일어나는 일을 순서대로 놓아 보세요." items={[
+    'direction이 LEFT가 되고, 앞 방향(CENTER)과 달라서 left_count가 1 늘어난다',
+    '앞 방향이 LEFT로 바뀐다',
+    '왼쪽을 보는 동안은 앞 방향과 같아서 아무 일도 없다',
+    'direction이 CENTER가 되어 앞 방향만 CENTER로 바뀐다',
+  ]}>
+    세는 일은 바뀐 순간 한 번뿐이에요. 가운데로 돌아올 때는 앞 방향만 고쳐 두어서, 다음에 다시 왼쪽을 볼 때 셀 수 있게 해요.
+  </Order>
+  <Callout title="이 방법은 계속 나와요">
+    <p>"앞의 상태를 기억했다가 바뀐 순간에만 반응한다"는 다음 시간의 하품 세기, Ⅳ단원의 눈 깜빡임으로 클릭하기에서 그대로 써요.</p>
+  </Callout>
+
+  <h2 id="activity">활동: 고개로 답하기</h2>
+  <Activity title="예·아니오 투표기 만들기" time="약 12분" kind="짝 활동">
+    <p>왼쪽은 "예", 오른쪽은 "아니오"로 쓰는 투표기를 만들어요.</p>
+    <ol>
+      <li>화면에 <code>YES</code>와 <code>NO</code>의 횟수가 나오게 글자를 고쳐요.</li>
+      <li>r 키를 누르면 두 횟수가 0으로 돌아가게 해요.</li>
+      <li>짝이 질문 다섯 개를 하고, 나는 고개로만 답해요. 끝난 뒤 화면의 횟수와 실제 답이 같은지 견줘요.</li>
+      <li>한 걸음 뒤로 물러나 같은 일을 한 번 더 해요.</li>
+    </ol>
+    <Memo id="d08p2-vote" label="가까이에서와 멀리서, 다섯 번 가운데 몇 번 맞게 세어졌나요? 틀렸다면 어떤 때였나요?" rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_face.py</code>를 구글 클래스룸의 Ⅰ-3-① 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d08p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>얼굴의 방향은 <Blank answer="코끝|코" label="첫째 빈칸" />의 x가 두 눈의 한가운데에서 얼마나 벗어났는지로 판단해요. 벗어난 거리를 두 눈 사이의 거리로 나눈 <Blank answer="비율|ratio" label="둘째 빈칸" />을 쓰면 카메라와의 거리가 달라져도 값이 거의 변하지 않아요. 횟수는 방향이 <Blank answer="바뀐|바뀌는|달라진" label="셋째 빈칸" /> 순간에만 세고, 그러려면 바로 앞의 방향을 변수에 기억해 둬요.</p>
+  </Fill>
+  <p>다음 시간에는 입 둘레의 랜드마크로 입이 얼마나 벌어졌는지 재어 하품을 알아채요.</p>
+</Lesson>
