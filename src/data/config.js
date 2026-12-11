@@ -4,7 +4,7 @@
 // 비워 두면 기록은 학생 기기에만 남고 교사용 모니터링 화면에는 나타나지 않는다.
 // ★ 이 과목용 구글 시트를 새로 만들어 그 주소를 넣는다(다른 과목의 주소를 쓰면 기록이 섞인다).
 // 설치 방법: aipc-site/backend/설치 안내.md
-export const TRACK_URL = import.meta.env.PUBLIC_TRACK_URL || '';
+export const TRACK_URL = import.meta.env.PUBLIC_TRACK_URL || 'https://script.google.com/macros/s/AKfycbwZ_gj0fBW3j3tOhsaPBPPsn5aIFrb_myW7-s6M_a85qhH0cXlIAmVl54Uox98Fw2H0/exec';
 
 // 학교. 한 곳뿐이면 접속 화면에서 학교를 묻지 않고 학번만 받는다. backend/Code.gs 의 SCHOOLS 와 같아야 한다.
 export const SCHOOLS = ['와우고'];
