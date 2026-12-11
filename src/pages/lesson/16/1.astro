@@ -27,7 +27,7 @@ for addr in found:
 const hello = `from machine import Pin, SoftI2C
 from i2c_lcd import I2cLcd
 
-ADDR = 0x27                           # 앞에서 찾은 내 LCD의 주소로 고친다
+ADDR = 0x20                           # 내 LCD의 주소 (scan으로 찾은 값으로 고친다)
 
 i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 lcd = I2cLcd(i2c, ADDR, 2, 16)        # 2줄, 한 줄에 16칸
@@ -42,7 +42,7 @@ const counter = `from machine import Pin, SoftI2C
 from i2c_lcd import I2cLcd
 from time import sleep
 
-ADDR = 0x27
+ADDR = 0x20
 
 i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 lcd = I2cLcd(i2c, ADDR, 2, 16)
@@ -85,11 +85,11 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <p>I2C의 큰 장점은 <strong>같은 두 가닥에 여러 장치를 함께 이을 수 있다</strong>는 거예요. 장치마다 <strong>주소</strong>가 있어서, 보드가 "0x27번, 이 글자를 보여 줘"처럼 주소를 불러 말해요. 주소가 다른 장치는 듣기만 하고 움직이지 않아요.</p>
+  <p>I2C의 큰 장점은 <strong>같은 두 가닥에 여러 장치를 함께 이을 수 있다</strong>는 거예요. 장치마다 <strong>주소</strong>가 있어서, 보드가 "0x20번, 이 글자를 보여 줘"처럼 주소를 불러 말해요. 주소가 다른 장치는 듣기만 하고 움직이지 않아요.</p>
   <Quiz q="같은 SDA, SCL 선에 LCD와 OLED를 함께 이었어요. 보드가 LCD에만 글자를 보낼 수 있는 까닭은?" options={['두 장치의 주소가 달라서', 'LCD가 더 가까이 있어서', '선의 색이 달라서']} answer={0}>
     I2C에서는 장치마다 주소가 달라요. 보드가 주소를 먼저 부르고 데이터를 보내므로, 불린 장치만 그 데이터를 받아요.
   </Quiz>
-  <p>주소는 <code>0x27</code>처럼 앞에 <code>0x</code>가 붙은 <strong>16진수</strong>로 써요. 0x27은 10진수로 39예요.</p>
+  <p>주소는 <code>0x20</code>처럼 앞에 <code>0x</code>가 붙은 <strong>16진수</strong>로 써요. 0x20은 10진수로 32예요(2 × 16 + 0).</p>
 
   <h2 id="wire">실습 1: 연결하고 주소 찾기</h2>
   <Callout type="warn" title="USB를 뽑고 연결해요">
@@ -109,7 +109,18 @@ const ready = [
   </div>
   <p>LCD는 5V에서 글자가 또렷하게 보여요. 노란 점퍼의 위치는 선생님의 안내를 따라요. LCD와 실드의 핀 순서가 서로 다를 수 있으니, 선을 한 가닥씩 <strong>글자를 보고</strong> 꽂아요.</p>
   <p>LCD마다 주소가 다를 수 있어요. 짐작하지 말고 보드에게 찾게 해요.</p>
-  <CodeBlock code={scan} lang="python" title="학번_scan.py" result="찾은 장치: [39] 와 주소: 0x27 처럼 나와요. 숫자는 키트에 따라 달라요(0x20, 0x27, 0x3f 등)." />
+  <CodeBlock code={scan} lang="python" title="학번_scan.py" result="찾은 장치: [32] 와 주소: 0x20 처럼 나와요. 숫자는 LCD에 따라 달라요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>많이 쓰는 주소</th><th>10진수</th><th>어떤 LCD인가</th></tr></thead>
+      <tbody>
+        <tr><th>0x20</th><td>32</td><td>교과서와 우리 수업의 기본값</td></tr>
+        <tr><th>0x27</th><td>39</td><td>시중의 I2C LCD에서 가장 흔한 값</td></tr>
+        <tr><th>0x3F</th><td>63</td><td>칩의 종류가 다른 LCD에서 흔한 값</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>코드의 주소와 내 LCD의 주소가 다르면 글자가 나오지 않고 오류가 나요. scan에서 나온 값이 0x20이 아니면 코드의 <code>ADDR</code>을 그 값으로 고쳐요.</p>
   <Memo id="d16p1-addr" label="내 LCD의 주소를 적어요." rows={1} placeholder="0x" />
   <p><code>찾은 장치: []</code>처럼 비어 있으면 연결이 잘못된 거예요. SDA와 SCL을 바꿔 꽂지 않았는지, 전원이 들어갔는지 봐요.</p>
 

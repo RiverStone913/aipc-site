@@ -64,7 +64,7 @@ while True:
 const laser = `from machine import Pin
 from time import sleep
 
-laser = Pin(25, Pin.OUT)
+laser = Pin(21, Pin.OUT)
 
 for i in range(3):                    # 세 번만 켰다 끈다
     laser.on()
@@ -152,7 +152,7 @@ const ready = [
       <li>레이저가 나오는 구멍을 들여다보지 않아요.</li>
     </ul>
   </Callout>
-  <p>레이저 모듈은 켜고 끄기만 하는 디지털 출력 장치예요. 모듈의 S 핀을 실드 <strong>D25의 S</strong>에, −(GND) 핀을 <strong>D25의 G</strong>에 이어요. 가운데 핀은 쓰지 않아요.</p>
+  <p>레이저 모듈은 켜고 끄기만 하는 디지털 출력 장치예요. 모듈의 S 핀을 실드 <strong>D21의 S</strong>에, −(GND) 핀을 <strong>D21의 G</strong>에 이어요. 가운데 핀은 쓰지 않아요. D21은 LCD와 OLED가 쓰던 핀이므로, I2C 자리에 꽂아 둔 화면이 있으면 먼저 빼요.</p>
   <CodeBlock code={laser} lang="python" title="학번_laser.py" result="레이저가 0.5초씩 세 번 켜졌다 꺼지고 프로그램이 끝나요." />
   <p>레이저는 한 점만 비추므로 "어디를 가리키는지"를 보여 줄 때 써요. Ⅳ단원에서 서보모터 위에 올려, 얼굴이 향한 곳을 가리키게 해요.</p>
 

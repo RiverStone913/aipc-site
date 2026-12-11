@@ -11,38 +11,34 @@ import CodeBlock from '../../../components/CodeBlock.astro';
 
 const goals = [
   '서보모터가 DC 모터와 어떻게 다른지, 펄스의 폭이 각도를 정한다는 것을 설명할 수 있다.',
-  '각도를 듀티 값으로 바꾸는 함수를 만들어 서보모터를 원하는 각도로 움직일 수 있다.',
+  '라이브러리를 써서 서보모터를 원하는 각도로 움직일 수 있다.',
   '각도를 조금씩 바꿔 서보모터를 천천히 움직일 수 있다.',
 ];
 
-const first = `from machine import Pin, PWM
-from time import sleep
+const first = `from machine import Pin
+import time
+from servo_library import ServoMotor
 
-servo = PWM(Pin(25), freq=50)         # 서보모터는 1초에 50번 신호를 받는다
+servo = ServoMotor(signal_pin=25)     # 25번 핀에 이은 서보모터
 
-def set_angle(angle):                 # angle: 0~180
-    angle = max(0, min(180, angle))   # 범위를 벗어나지 않게 한다
-    duty = int(26 + angle * 102 / 180)  # 0도 → 26, 180도 → 128
-    servo.duty(duty)
-
-set_angle(90)                         # 가운데
-sleep(1)
-set_angle(0)
-sleep(1)
-set_angle(180)
-sleep(1)
-set_angle(90)`;
+servo.rotate(90)                      # 가운데
+time.sleep(1)
+servo.rotate(0)
+time.sleep(1)
+servo.rotate(180)
+time.sleep(1)
+servo.rotate(90)`;
 
 const slow = `def move_slow(start, end, step_sec=0.02):   # start에서 end까지 1도씩 움직인다
     step = 1 if end >= start else -1
-    for a in range(start, end + step, step):
-        set_angle(a)
-        sleep(step_sec)
+    for angle in range(start, end + step, step):
+        servo.rotate(angle)
+        time.sleep(step_sec)
 
-set_angle(0)
-sleep(1)
+servo.rotate(0)
+time.sleep(1)
 move_slow(0, 180)                     # 약 3.6초에 걸쳐 움직인다
-sleep(0.5)
+time.sleep(0.5)
 move_slow(180, 0, 0.005)              # 더 빠르게 돌아온다`;
 
 const ready = [
@@ -87,6 +83,7 @@ const ready = [
       </tbody>
     </table>
   </div>
+  <p>각도와 듀티 값은 곧은 선처럼 비례해요. 식으로 쓰면 아래와 같아요. 이 계산은 우리가 직접 하지 않고 <strong>라이브러리</strong>가 대신 해 줘요.</p>
   <p class="formula"><strong>duty = 26 + 각도 × 102 ÷ 180</strong></p>
   <Quiz q="서보모터를 45도로 보내려면 duty 값은 약 얼마일까요?" options={['45', '51', '77', '102']} answer={1}>
     26 + 45 × 102 ÷ 180 = 26 + 25.5 = 51.5이고, <code>int()</code>가 소수점 아래를 버려 51이에요. 0도(26)와 90도(77)의 한가운데예요.
@@ -98,7 +95,7 @@ const ready = [
       <tbody>
         <tr><th>LED, 팬 모터</th><td>1000 Hz (그대로)</td><td>밝기, 빠르기 (0~1023 모두 씀)</td></tr>
         <tr><th>버저</th><td><strong>바꾼다</strong> → 음의 높이</td><td>켜고 끄기 (512 또는 0)</td></tr>
-        <tr><th>서보모터</th><td>50 Hz (그대로)</td><td><strong>각도</strong> (26~128의 좁은 범위만 씀)</td></tr>
+        <tr><th>서보모터</th><td>50 Hz (그대로)</td><td><strong>각도</strong> (약 26~128의 좁은 범위만 씀)</td></tr>
       </tbody>
     </table>
   </div>
@@ -123,15 +120,30 @@ const ready = [
     </table>
   </div>
   <p>가운데 선이 빨강(전원)이에요. 거꾸로 꽂아도 가운데는 V에 들어가서 망가지지는 않지만 움직이지 않아요. <strong>주황 선이 S 쪽</strong>인지 확인해요.</p>
+  <p>서보모터도 교과서의 라이브러리를 써요. 팬 모터 때와 같은 방법으로 보드 안에 넣어요.</p>
+  <ol>
+    <li>클래스룸에서 <code>servo_library.py</code>를 내려받아 Thonny로 열어요.</li>
+    <li><strong>파일 → 다른 이름으로 저장 → MicroPython 장치</strong>를 고르고, 같은 이름으로 저장해요.</li>
+  </ol>
+  <p>새 파일에 아래 코드를 적어요.</p>
   <CodeBlock code={first} lang="python" title="학번_servo.py" result="서보모터가 가운데(90도)로 갔다가, 한쪽 끝(0도), 반대쪽 끝(180도)을 거쳐 가운데로 돌아와요." />
-  <p><code>set_angle(angle)</code>은 "각도 → 듀티"의 계산을 함수 하나에 묶은 거예요. 이 함수만 있으면 나머지 코드에서는 듀티를 잊고 각도만 생각하면 돼요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>ServoMotor(signal_pin=25)</code></th><td>신호선을 이은 핀 번호를 알려 주고 서보모터를 다룰 준비를 해요. 이때 50 Hz의 PWM이 만들어져요.</td></tr>
+        <tr><th><code>servo.rotate(90)</code></th><td>90도로 움직여요. 라이브러리가 각도를 듀티 값으로 바꿔 보내요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>라이브러리 덕분에 듀티를 잊고 <strong>각도만</strong> 생각하면 돼요. 그래도 그 안에서 일어나는 일(펄스의 폭이 각도를 정한다)은 알고 있어야, 움직이지 않을 때 까닭을 찾을 수 있어요.</p>
   <Memo id="d22p1-range" label="0, 90, 180도일 때 날개가 실제로 어디를 가리키나요? 끝에서 '드르륵' 소리가 나거나 떨리지는 않나요?" rows={4} placeholder={`0도일 때: \n90도일 때: \n180도일 때: \n끝에서 소리나 떨림: `} />
   <Callout title="끝에서 소리가 나면">
     <p>서보모터마다 조금씩 달라서, 0이나 180을 주면 더 갈 수 없는 곳까지 가려고 힘을 쓰며 소리를 내는 것이 있어요. 그럴 때는 <strong>10~170</strong>처럼 범위를 조금 줄여 써요. 팬 모터에서 "쓸 수 있는 범위"를 찾은 것과 같은 일이에요.</p>
   </Callout>
 
   <h2 id="slow">실습 2: 천천히 움직이기</h2>
-  <p><code>set_angle(180)</code>을 하면 서보모터는 낼 수 있는 가장 빠른 속도로 움직여요. 위에 물건이 올려져 있으면 흔들리거나 떨어져요. 각도를 <strong>1도씩 바꾸며 조금씩 쉬면</strong> 천천히 움직여요. 위 코드의 <code>set_angle(90)</code>부터 아래를 지우고 이어 적어요.</p>
+  <p><code>servo.rotate(180)</code>을 하면 서보모터는 낼 수 있는 가장 빠른 속도로 움직여요. 위에 물건이 올려져 있으면 흔들리거나 떨어져요. 각도를 <strong>1도씩 바꾸며 조금씩 쉬면</strong> 천천히 움직여요. 위 코드에서 첫 <code>servo.rotate(90)</code>부터 아래를 지우고 이어 적어요.</p>
   <CodeBlock code={slow} lang="python" title="천천히 움직이기" result="0도에서 180도까지 천천히 움직이고, 돌아올 때는 더 빠르게 움직여요." />
   <div class="table-wrap">
     <table>
@@ -159,13 +171,13 @@ const ready = [
   </Activity>
 
   <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
-    <p>서보모터를 90도에 두고(<code>set_angle(90)</code>) 정지 단추를 누른 뒤 USB를 뽑아요. <code>학번_servo.py</code>를 구글 클래스룸의 Ⅱ-2-④ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 써요.</p>
+    <p>서보모터를 90도에 두고(셸에 <code>servo.rotate(90)</code>) 정지 단추를 누른 뒤 USB를 뽑아요. <code>학번_servo.py</code>를 구글 클래스룸의 Ⅱ-2-④ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 써요.</p>
   </Callout>
   <Checklist id="d22p1-ready" items={ready} />
 
   <h2 id="wrap">정리</h2>
   <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
-    <p>서보모터는 정한 <Blank answer="각도" label="첫째 빈칸" />까지 움직이고 멈춰요. 서보모터의 신호는 1초에 <Blank answer="50" label="둘째 빈칸" />번 되풀이하고, 켜져 있는 시간의 <Blank answer="길이|폭" label="셋째 빈칸" />가 각도를 정해요. 천천히 움직이게 하려면 각도를 조금씩 바꾸면서 사이에 <code><Blank answer="sleep" label="넷째 빈칸" />()</code>으로 쉬어요.</p>
+    <p>서보모터는 정한 <Blank answer="각도" label="첫째 빈칸" />까지 움직이고 멈춰요. 서보모터의 신호는 1초에 <Blank answer="50" label="둘째 빈칸" />번 되풀이하고, 켜져 있는 시간의 <Blank answer="길이|폭" label="셋째 빈칸" />가 각도를 정해요. 천천히 움직이게 하려면 각도를 조금씩 바꾸면서 사이에 <code><Blank answer="sleep" label="넷째 빈칸" />()</code>으로 쉬어요. 각도를 듀티 값으로 바꾸는 계산은 라이브러리의 <code>rotate()</code>가 대신 해요.</p>
   </Fill>
   <p>다음 시간에는 서보모터 두 개를 써서 위아래와 좌우로 움직이는 받침대를 만들어요.</p>
 </Lesson>

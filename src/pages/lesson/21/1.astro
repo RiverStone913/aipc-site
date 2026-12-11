@@ -11,7 +11,7 @@ import CodeBlock from '../../../components/CodeBlock.astro';
 
 const goals = [
   '두 신호의 조합으로 모터가 도는 방향이 정해지는 원리를 설명할 수 있다.',
-  'PWM의 듀티로 모터의 빠르기를 조절할 수 있다.',
+  '라이브러리로 모터의 방향과 빠르기를 정하고, 빠르기가 PWM의 듀티로 바뀐다는 것을 설명할 수 있다.',
   '모터가 돌기 시작하는 가장 작은 값을 재어 찾을 수 있다.',
 ];
 
@@ -38,29 +38,29 @@ sleep(2)
 
 stop()`;
 
-const speed = `from machine import Pin, PWM
-from time import sleep
+const speed = `from gorillacell_dcmotors import GORILLACELL_DCMOTORS
+import time
 
-ina = PWM(Pin(25), freq=1000)
-inb = Pin(26, Pin.OUT)
-inb.value(0)
+fan = GORILLACELL_DCMOTORS(25, 26)    # INA = 25번, INB = 26번
 
-def fan(speed):                       # speed: 0~100
-    speed = max(0, min(100, speed))   # 0~100을 벗어나지 않게 한다
-    ina.duty(int(speed * 1023 / 100)) # 0~100을 듀티 0~1023으로 바꾼다
-
-for s in [100, 70, 40, 0]:
+for s in [100, 70, 40]:
     print('speed', s)
-    fan(s)
-    sleep(2)`;
+    fan.rotate('cw', speed=s)         # 'cw' 방향으로, 빠르기 s
+    time.sleep(2)
+
+fan.stop()`;
 
 const ask = `while True:
     text = input('빠르기(0~100), 끝내려면 q: ')
     if text == 'q':
         break
-    fan(int(text))
+    speed = max(0, min(100, int(text)))   # 0~100을 벗어나지 않게 한다
+    if speed == 0:
+        fan.stop()
+    else:
+        fan.rotate('cw', speed=speed)
 
-fan(0)
+fan.stop()
 print('끝')`;
 
 const ready = [
@@ -117,25 +117,33 @@ const ready = [
   <p>두 방향에서 바람이 어느 쪽으로 나오는지 손바닥을 대어 느껴 보세요(날개에는 닿지 않게). 날개의 모양 때문에 한쪽 방향에서 바람이 더 세요.</p>
   <Memo id="d21p1-dir" label="INA만 켰을 때와 INB만 켰을 때, 바람이 어느 쪽으로 나왔나요? 어느 쪽이 더 셌나요?" rows={3} />
 
-  <h2 id="speed">실습 2: 빠르기 바꾸기</h2>
-  <p>LED의 밝기를 듀티로 바꿨던 것처럼, 모터의 빠르기도 듀티로 바꿔요. INA에 켜짐과 꺼짐을 빠르게 되풀이해서 보내면, 켜진 시간의 비율만큼만 힘을 받아요. 새 파일에 적어요.</p>
+  <h2 id="speed">실습 2: 라이브러리로 빠르기 바꾸기</h2>
+  <p>실습 1처럼 핀 두 개를 직접 켜고 꺼도 되지만, 방향과 빠르기를 함께 다루려면 코드가 길어져요. 교과서는 이 일을 대신 해 주는 <strong>라이브러리</strong>를 써요. LCD 때처럼 라이브러리 파일을 보드 안에 넣어요.</p>
+  <ol>
+    <li>클래스룸에서 <code>gorillacell_dcmotors.py</code>를 내려받아 Thonny로 열어요.</li>
+    <li><strong>파일 → 다른 이름으로 저장 → MicroPython 장치</strong>를 고르고, 같은 이름으로 저장해요.</li>
+  </ol>
+  <p>이제 새 파일에 아래 코드를 적어요.</p>
   <CodeBlock code={speed} lang="python" title="학번_fan_speed.py" result="팬이 빠르게, 조금 느리게, 더 느리게 2초씩 돌다가 멈춰요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
       <tbody>
-        <tr><th><code>PWM(Pin(25), freq=1000)</code></th><td>INA를 PWM으로 써요. INB는 0으로 두어 한쪽 방향으로만 돌려요.</td></tr>
-        <tr><th><code>max(0, min(100, speed))</code></th><td>값이 0보다 작으면 0, 100보다 크면 100으로 바꿔요. Ⅰ-2-③에서 쓴 것과 같아요.</td></tr>
+        <tr><th><code>GORILLACELL_DCMOTORS(25, 26)</code></th><td>INA와 INB를 이은 핀 번호를 알려 주고 팬을 다룰 준비를 해요.</td></tr>
+        <tr><th><code>fan.rotate('cw')</code></th><td>한쪽 방향(시계 방향)으로 돌려요. <code>'ccw'</code>는 반대 방향이에요.</td></tr>
+        <tr><th><code>fan.rotate('cw', speed=70)</code></th><td>빠르기를 함께 정해요. 숫자가 클수록 빨라요.</td></tr>
+        <tr><th><code>fan.stop()</code></th><td>멈춰요. 실습 1의 INA = 0, INB = 0과 같아요.</td></tr>
       </tbody>
     </table>
   </div>
-  <Quiz q="fan(50)일 때 INA의 듀티 값은 얼마일까요?" options={['50', '500', '511', '1023']} answer={2}>
-    50 × 1023 ÷ 100 = 511.5이고, <code>int()</code>가 소수점 아래를 버려 511이에요. 전체 시간의 절반쯤 켜져 있다는 뜻이에요.
+  <p>라이브러리는 빠르기를 어떻게 바꿀까요? LED의 밝기를 바꿀 때와 똑같이 <strong>PWM의 듀티</strong>를 써요. 켜짐과 꺼짐을 빠르게 되풀이하면서, 켜진 시간의 비율만큼만 모터에 힘을 줘요. <code>speed</code>가 클수록 듀티가 커져요. 우리가 Ⅱ-1-④에서 <code>duty()</code>로 직접 한 일을 라이브러리가 대신 해 주는 거예요.</p>
+  <Quiz q="fan.rotate('ccw', speed=30)을 실행하면 팬은 어떻게 될까요?" options={['한쪽 방향으로 빠르게 돈다', '반대 방향으로 약하게 돈다', '멈춘다']} answer={1}>
+    <code>'ccw'</code>는 <code>'cw'</code>의 반대 방향이고, speed가 30으로 작으므로 약하게 돌아요. 값이 너무 작으면 돌지 못할 수도 있어요. 다음 실습에서 확인해요.
   </Quiz>
 
   <h2 id="min">실습 3: 돌기 시작하는 값 찾기</h2>
   <p>LED는 듀티가 아주 작아도 희미하게 켜져요. 모터는 달라요. 멈춰 있는 날개를 처음 움직이려면 어느 정도 이상의 힘이 필요해서, 값이 너무 작으면 "윙" 소리만 나고 돌지 않아요.</p>
-  <p>위 코드의 <code>for</code> 부분을 지우고 아래를 이어 적어요. <code>input()</code>은 셸에서 글자를 입력받는 함수예요.</p>
+  <p>위 코드의 <code>for</code>부터 아래를 지우고 이어 적어요. <code>input()</code>은 셸에서 글자를 입력받는 함수예요. <code>max(0, min(100, 값))</code>은 값이 0~100을 벗어나지 않게 가두는 것으로, Ⅰ-2-③에서 쓴 것과 같아요.</p>
   <CodeBlock code={ask} lang="python" title="값을 입력해 돌려 보기" result="셸에 숫자를 치고 Enter를 누르면 그 빠르기로 돌아요. q를 치면 멈추고 끝나요." />
   <Memo id="d21p1-min" label="팬을 멈춘 상태(0)에서 값을 10, 20, 30 … 으로 올려 가며 돌기 시작하는 값을 찾아요. 그다음 돌고 있는 상태에서 값을 내려 가며 멈추는 값을 찾아요." rows={4} placeholder={`멈춘 상태에서 돌기 시작한 값: \n돌던 상태에서 멈춘 값: \n두 값이 같은가요, 다른가요? `} />
   <Callout title="값에는 쓸 수 있는 범위가 있어요">
@@ -154,7 +162,7 @@ const ready = [
   </Activity>
 
   <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
-    <p>팬이 멈춘 것을 확인하고 USB를 뽑은 뒤에 선을 정리해요. 오늘 만든 파일을 구글 클래스룸의 Ⅱ-2-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+    <p>팬이 멈춘 것을 확인하고 USB를 뽑은 뒤에 선을 정리해요. 라이브러리 파일은 보드 안에 남아 있어요. 내가 만든 파일을 구글 클래스룸의 Ⅱ-2-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
   </Callout>
   <Checklist id="d21p1-ready" items={ready} />
 

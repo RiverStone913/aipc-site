@@ -83,7 +83,8 @@ const ready = [
     <table>
       <thead><tr><th>무엇</th><th>이 수업에서 쓰는 버전</th><th>확인하는 곳</th></tr></thead>
       <tbody>
-        <tr><th>파이썬</th><td>3.10</td><td>Thonny를 열면 아래쪽 셸의 첫 줄에 <code>Python 3.10.x</code>라고 나와요.</td></tr>
+        <tr><th>Thonny</th><td><strong>4.1.7</strong></td><td>메뉴의 <strong>도움말 → Thonny 정보</strong>에서 봐요.</td></tr>
+        <tr><th>파이썬</th><td>3.10 (Thonny 4.1.7에 들어 있어요)</td><td>Thonny를 열면 아래쪽 셸의 첫 줄에 <code>Python 3.10.x</code>라고 나와요.</td></tr>
         <tr><th>MediaPipe</th><td><strong>0.10.21</strong></td><td>아래 확인 코드로 봐요.</td></tr>
         <tr><th>OpenCV</th><td>패키지 관리에서 설치되는 버전</td><td>아래 확인 코드로 봐요.</td></tr>
       </tbody>
@@ -91,6 +92,7 @@ const ready = [
   </div>
   <p>먼저 설치되어 있는지부터 봐요. Thonny의 편집기에 아래 코드를 적고 초록색 실행 단추(또는 F5)를 눌러요. 처음 실행할 때 파일을 저장하라고 하면 <code>학번_check.py</code>로 저장해요.</p>
   <CodeBlock code={check} lang="python" title="확인 코드" result="셸에 두 라이브러리의 버전이 한 줄씩 나와요. MediaPipe가 0.10.21이면 준비가 된 거예요. 처음 불러올 때는 몇 초 걸려요." />
+  <p>집의 컴퓨터에 설치할 때는 Thonny부터 <strong>학교와 같은 4.1.7</strong>을 받아요. Thonny 누리집 첫 화면의 최신 버전은 들어 있는 파이썬이 달라서 MediaPipe 0.10.21이 설치되지 않을 수 있어요. 4.1.7은 Thonny의 GitHub 배포 쪽(<code>github.com/thonny/thonny/releases</code>)에서 <code>v4.1.7</code>을 찾아 받아요.</p>
   <p><code>No module named 'cv2'</code>나 <code>'mediapipe'</code>라는 오류가 나오거나 MediaPipe의 버전이 다르면 아래 순서로 설치해요. 집의 컴퓨터에 설치할 때도 같은 순서예요.</p>
   <ol>
     <li>Thonny 메뉴에서 <strong>도구 → 패키지 관리</strong>를 열어요.</li>
@@ -105,7 +107,7 @@ const ready = [
   <Callout type="warn" title="설치가 안 될 때">
     <ul>
       <li><strong>실행하면 <code>module 'mediapipe' has no attribute 'solutions'</code>라고 나온다</strong>: MediaPipe의 버전이 0.10.21보다 새것이에요. 새 버전은 쓰는 법이 달라서 이 수업의 코드가 돌지 않아요. 위 순서대로 0.10.21을 다시 설치해요.</li>
-      <li><strong>0.10.21 버전이 목록에 없다</strong>: Thonny에 들어 있는 파이썬의 버전이 교과서와 달라요. 셸 첫 줄의 파이썬 버전을 선생님께 알려요.</li>
+      <li><strong>0.10.21 버전이 목록에 없다</strong>: Thonny의 버전이 4.1.7이 아니어서 들어 있는 파이썬이 달라요. Thonny 4.1.7을 다시 설치해요.</li>
       <li><strong>설치는 됐는데 확인 코드에서 numpy 오류가 난다</strong>: 오류의 마지막 줄을 메모에 적고 선생님께 알려요.</li>
       <li>불러올 때 쓰는 이름(<code>cv2</code>)과 설치할 때 찾는 이름(<code>opencv-python</code>)이 달라요. <code>cv2</code>로 찾으면 나오지 않아요.</li>
     </ul>
