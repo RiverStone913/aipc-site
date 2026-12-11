@@ -1,0 +1,292 @@
+---
+// 기준값과 유지 시간, 상태 변수를 손으로 움직여 보는 시뮬레이션.
+// 시간에 따라 변하는 값(MAR) 그래프 위에서 기준값과 유지 프레임 수를 바꾸면
+// 수업 코드와 같은 규칙으로 COUNT와 YAWN을 다시 세어 보여 준다. 서버 없이 브라우저에서만 돈다.
+const { id = 'thsim' } = Astro.props;
+---
+<div class="widget thsim" data-thsim={id}>
+  <p class="widget__q">시뮬레이션: 기준값과 유지 시간 움직여 보기</p>
+  <div class="thsim__row">
+    <label for={`${id}-sc`}>상황</label>
+    <select id={`${id}-sc`} data-sc>
+      <option value="a">① 보통 사람: 말하기, 하품 3번, 웃음</option>
+      <option value="b">② 입을 작게 벌리는 사람</option>
+      <option value="c">③ 값이 흔들릴 때 (어두운 곳)</option>
+    </select>
+  </div>
+
+  <div class="thsim__canvas">
+    <canvas data-cv aria-label="시간에 따른 MAR 값의 그래프. 기준값 선과 세어진 곳이 표시된다." role="img"></canvas>
+  </div>
+  <p class="thsim__legend">
+    <span><i class="lg lg--line"></i>MAR 값</span>
+    <span><i class="lg lg--th"></i>기준값 (그래프를 눌러 끌어도 돼요)</span>
+    <span><i class="lg lg--open"></i>입이 벌어졌다고 본 구간</span>
+    <span><i class="lg lg--truth"></i>실제로 하품한 구간</span>
+    <span><i class="lg lg--cnt"></i>COUNT가 늘어난 곳</span>
+    <span><i class="lg lg--yawn"></i>YAWN이 늘어난 곳</span>
+  </p>
+
+  <div class="thsim__ctrl">
+    <div>
+      <label for={`${id}-th`}><code>MAR_OPEN</code> 기준값: <b data-th-out>0.50</b></label>
+      <input id={`${id}-th`} type="range" min="0.05" max="0.95" step="0.01" value="0.5" data-th />
+    </div>
+    <div>
+      <label for={`${id}-fr`}><code>YAWN_FRAMES</code> 이어져야 하는 프레임 수: <b data-fr-out>30</b> <span data-fr-sec>(1.0초)</span></label>
+      <input id={`${id}-fr`} type="range" min="1" max="90" step="1" value="30" data-fr />
+    </div>
+    <label class="thsim__check"><input type="checkbox" checked data-once /> 벌어진 <b>순간</b>에만 세기 (<code>mouth_was_open</code>으로 앞 프레임을 기억한다)</label>
+  </div>
+
+  <div class="thsim__out" aria-live="polite">
+    <div><span>COUNT</span><b data-o-count>0</b><small>입을 벌린 횟수</small></div>
+    <div><span>YAWN</span><b data-o-yawn>0</b><small>하품으로 센 횟수</small></div>
+    <div><span>놓침</span><b data-o-miss>0</b><small>실제 하품 <span data-o-total>3</span>번 가운데</small></div>
+    <div><span>헛짚음</span><b data-o-false>0</b><small>하품이 아닌데 센 것</small></div>
+  </div>
+  <p class="fb" data-msg></p>
+
+  <div class="btn-row">
+    <button type="button" class="btn" data-play>처음부터 재생</button>
+    <button type="button" class="btn btn--ghost" data-reset>값 되돌리기</button>
+  </div>
+  <small>가로는 시간(15초, 1초에 30프레임), 세로는 MAR 값이에요. 수업 코드와 같은 규칙으로 세요.</small>
+</div>
+
+<style is:global>
+  .thsim__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .thsim__row select { min-height: 40px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font: inherit; max-width: 100%; }
+  .thsim__canvas { border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; touch-action: none; }
+  .thsim__canvas canvas { display: block; width: 100%; height: 240px; cursor: ns-resize; }
+  .thsim__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 12px; font-size: 0.84rem; color: var(--text-soft); }
+  .thsim__legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .thsim .lg { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
+  .thsim .lg--line { height: 3px; background: var(--teal-2); }
+  .thsim .lg--th { height: 0; border-top: 2px dashed var(--orange-deep); }
+  .thsim .lg--open { background: var(--orange-soft); border: 1px solid #f3c79a; }
+  .thsim .lg--truth { background: var(--green-soft); border: 1px solid #9fd3b6; }
+  .thsim .lg--cnt { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--green); border-radius: 0; }
+  .thsim .lg--yawn { width: 12px; height: 12px; border-radius: 50%; background: #a03fb5; }
+  .thsim__ctrl { display: grid; gap: 12px; margin-bottom: 12px; }
+  .thsim__ctrl label { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+  .thsim__ctrl input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--teal-2); }
+  .thsim__check { display: flex !important; gap: 8px; align-items: flex-start; }
+  .thsim__check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal-2); flex: none; }
+  .thsim__out { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .thsim__out > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; text-align: center; background: var(--bg); }
+  .thsim__out span { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-soft); }
+  .thsim__out b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--teal); }
+  .thsim__out small { display: block; font-size: 0.74rem; color: var(--text-soft); }
+  .thsim__out small span { display: inline; font-weight: 400; }
+  .thsim__out > div[data-bad='1'] { border-color: var(--red); background: var(--red-soft); }
+  .thsim__out > div[data-bad='1'] b { color: var(--red); }
+  .thsim__out > div[data-good='1'] { border-color: var(--green); background: var(--green-soft); }
+  .thsim__out > div[data-good='1'] b { color: var(--green); }
+  @media (max-width: 560px) { .thsim__out { grid-template-columns: repeat(2, 1fr); } }
+  @media print { .thsim__ctrl, .thsim__row { display: none; } }
+</style>
+
+<script>
+  const N = 450; // 15초 × 30프레임
+  const FPS = 30;
+
+  // 늘 같은 그래프가 나오도록 씨앗을 정한 난수
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeSignal(kind) {
+    const r = rng(kind === 'a' ? 11 : kind === 'b' ? 23 : 37);
+    const base = 0.05;
+    const v = new Array(N).fill(base);
+    const bump = (start, len, peak, ramp) => {
+      for (let i = 0; i <= len; i++) {
+        const k = Math.max(0, Math.min(1, i / ramp, (len - i) / ramp));
+        const s = k * k * (3 - 2 * k);
+        const f = start + i;
+        if (f < N) v[f] = Math.max(v[f], base + (peak - base) * s);
+      }
+    };
+    const scale = kind === 'b' ? 0.55 : 1;
+    const yawnPeaks = kind === 'b' ? [0.46, 0.5, 0.43] : kind === 'c' ? [0.85, 0.8, 0.62] : [0.85, 0.8, 0.74];
+    // 말하기: 짧고 작은 봉우리 여러 개
+    [[20, 9, 0.3], [34, 10, 0.45], [50, 11, 0.56], [63, 9, 0.35], [80, 10, 0.52], [96, 9, 0.4]].forEach(([s, l, p]) => bump(s, l, p * scale, 4));
+    [[345, 10, 0.58], [358, 9, 0.4], [372, 10, 0.55]].forEach(([s, l, p]) => bump(s, l, p * scale, 4));
+    // 웃음: 중간 크기, 중간 길이
+    bump(215, 26, 0.62 * scale, 6);
+    // 하품: 크고 길다
+    const yawns = [[130, 58, 8], [268, 62, 9], [395, 50, 8]];
+    yawns.forEach(([s, l, ramp], i) => bump(s, l, yawnPeaks[i], ramp));
+    const noise = kind === 'c' ? 0.14 : 0.02;
+    for (let i = 0; i < N; i++) v[i] = Math.max(0, Math.min(1, v[i] + (r() * 2 - 1) * noise));
+    return { v, truths: yawns.map(([s, l]) => [s, s + l]) };
+  }
+
+  // 수업 코드와 같은 규칙으로 센다
+  function run(sig, th, frames, once, upto) {
+    let was = false, openFrames = 0, count = 0;
+    const cnt = [], yawn = [], spans = [];
+    let spanStart = -1;
+    for (let i = 0; i < upto; i++) {
+      const open = sig.v[i] > th;
+      if (once ? open && !was : open) { count++; if (once) cnt.push(i); }
+      was = open;
+      if (open) {
+        if (spanStart < 0) spanStart = i;
+        openFrames++;
+      } else {
+        if (spanStart >= 0) { spans.push([spanStart, i]); spanStart = -1; }
+        if (openFrames >= frames) yawn.push(i);
+        openFrames = 0;
+      }
+    }
+    if (spanStart >= 0) spans.push([spanStart, upto]);
+    // 실제 하품과 견주기: 하품 구간이 끝난 직후(0.5초)까지를 같은 하품으로 본다
+    const used = new Set();
+    let falses = 0;
+    const flags = yawn.map((t) => {
+      const k = sig.truths.findIndex(([a, b], j) => !used.has(j) && t >= a && t <= b + 15);
+      if (k >= 0) { used.add(k); return true; }
+      falses++;
+      return false;
+    });
+    // 하품이 끝나고 0.5초가 지났는데도(또는 기록이 끝났는데도) 세지 못했으면 놓친 것
+    const over = ([, b]) => Math.min(b + 15, N) <= upto;
+    const due = sig.truths.filter(over).length;
+    const miss = sig.truths.filter((t, j) => over(t) && !used.has(j)).length;
+    return { count, cnt, yawn, flags, spans, falses, miss, due };
+  }
+
+  function css(el, name) { return getComputedStyle(el).getPropertyValue(name).trim(); }
+
+  function setup(root) {
+    const cv = root.querySelector('[data-cv]');
+    const ctx = cv.getContext('2d');
+    const q = (s) => root.querySelector(s);
+    const elTh = q('[data-th]'), elFr = q('[data-fr]'), elOnce = q('[data-once]'), elSc = q('[data-sc]');
+    const C = {
+      line: css(root, '--teal-2') || '#1f4f9c', th: css(root, '--orange-deep') || '#b85c00', open: css(root, '--orange-soft') || '#fdebd9',
+      truth: css(root, '--green-soft') || '#e4f4ea', green: css(root, '--green') || '#1e7d4f', red: css(root, '--red') || '#c0392b',
+      grid: css(root, '--line') || '#d5dcea', soft: css(root, '--text-soft') || '#56627a', yawn: '#a03fb5',
+    };
+    let sig = makeSignal('a');
+    let upto = N, raf = 0;
+    const PAD = { l: 34, r: 10, t: 22, b: 22 };
+
+    function draw() {
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const gw = w - PAD.l - PAD.r, gh = h - PAD.t - PAD.b;
+      const X = (i) => PAD.l + (i / N) * gw, Y = (val) => PAD.t + (1 - val) * gh;
+      const th = Number(elTh.value), fr = Number(elFr.value);
+      const res = run(sig, th, fr, elOnce.checked, upto);
+
+      // 실제 하품 구간 (위쪽 띠)
+      ctx.font = '11px sans-serif'; ctx.textBaseline = 'middle';
+      sig.truths.forEach(([a, b]) => {
+        ctx.fillStyle = C.truth; ctx.fillRect(X(a), 4, X(b) - X(a), 14);
+        ctx.fillStyle = C.green; ctx.textAlign = 'center'; ctx.fillText('하품', (X(a) + X(b)) / 2, 11);
+      });
+      // 벌어졌다고 본 구간
+      ctx.fillStyle = C.open;
+      res.spans.forEach(([a, b]) => ctx.fillRect(X(a), PAD.t, Math.max(1, X(b) - X(a)), gh));
+      // 눈금
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.soft; ctx.textAlign = 'right';
+      [0, 0.25, 0.5, 0.75, 1].forEach((g) => {
+        ctx.beginPath(); ctx.moveTo(PAD.l, Y(g) + 0.5); ctx.lineTo(w - PAD.r, Y(g) + 0.5); ctx.stroke();
+        ctx.fillText(g.toFixed(2), PAD.l - 4, Y(g));
+      });
+      ctx.textAlign = 'center';
+      for (let sec = 0; sec <= 15; sec += 3) ctx.fillText(sec + '초', X(sec * FPS), h - 10);
+      // 값의 선
+      ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i < upto; i++) { const x = X(i), y = Y(sig.v[i]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+      // 기준값 선
+      ctx.strokeStyle = C.th; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(PAD.l, Y(th)); ctx.lineTo(w - PAD.r, Y(th)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = C.th; ctx.textAlign = 'left'; ctx.fillText('MAR_OPEN ' + th.toFixed(2), PAD.l + 4, Y(th) - 8);
+      // COUNT가 늘어난 곳
+      ctx.fillStyle = C.green;
+      res.cnt.forEach((i) => { const x = X(i), y = Y(th) - 4; ctx.beginPath(); ctx.moveTo(x - 5, y - 9); ctx.lineTo(x + 5, y - 9); ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); });
+      // YAWN이 늘어난 곳
+      res.yawn.forEach((i, k) => {
+        const x = X(i), y = PAD.t + gh - 10;
+        ctx.fillStyle = res.flags[k] ? C.yawn : C.red;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+        if (!res.flags[k]) { ctx.textAlign = 'center'; ctx.fillText('헛짚음', x, y - 13); }
+      });
+      // 재생 중일 때의 세로선
+      if (upto < N) { ctx.strokeStyle = C.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(upto), PAD.t); ctx.lineTo(X(upto), PAD.t + gh); ctx.stroke(); }
+
+      q('[data-th-out]').textContent = th.toFixed(2);
+      q('[data-fr-out]').textContent = String(fr);
+      q('[data-fr-sec]').textContent = '(' + (fr / FPS).toFixed(1) + '초)';
+      q('[data-o-count]').textContent = String(res.count);
+      q('[data-o-yawn]').textContent = String(res.yawn.length);
+      q('[data-o-miss]').textContent = String(res.miss);
+      q('[data-o-false]').textContent = String(res.falses);
+      q('[data-o-total]').textContent = String(sig.truths.length);
+      const mark = (sel, bad, good) => { const box = q(sel).parentElement; box.dataset.bad = bad ? '1' : '0'; box.dataset.good = good ? '1' : '0'; };
+      const done = upto >= N;
+      mark('[data-o-miss]', res.miss > 0, done && res.miss === 0);
+      mark('[data-o-false]', res.falses > 0, done && res.falses === 0);
+      const msg = q('[data-msg]');
+      if (!done) { msg.textContent = '재생 중… 값이 기준선을 넘는 순간과 다시 내려오는 순간을 지켜봐요.'; msg.dataset.state = ''; }
+      else if (!elOnce.checked) { msg.textContent = '벌어져 있는 동안 프레임마다 세어서 COUNT가 ' + res.count + '이 됐어요. 한 번 벌린 것을 한 번으로 세려면 앞 프레임의 상태를 기억해야 해요.'; msg.dataset.state = 'no'; }
+      else if (res.miss === 0 && res.falses === 0) { msg.textContent = '하품 ' + sig.truths.length + '번을 모두 찾았고 헛짚음도 없어요. 이 값이 다른 상황에서도 통하는지 상황을 바꿔 봐요.'; msg.dataset.state = 'ok'; }
+      else {
+        const parts = [];
+        if (res.miss > 0) parts.push('놓침 ' + res.miss + '번: 조건이 너무 까다로워요(기준값이 높거나, 이어져야 하는 프레임이 많아요)');
+        if (res.falses > 0) parts.push('헛짚음 ' + res.falses + '번: 조건이 너무 느슨하거나, 값이 흔들려 한 번의 하품이 여러 번으로 끊겼어요');
+        msg.textContent = parts.join(' / '); msg.dataset.state = 'no';
+      }
+    }
+
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; upto = N; q('[data-play]').textContent = '처음부터 재생'; }
+    function play() {
+      if (raf) { stop(); draw(); return; }
+      const t0 = performance.now(), dur = 9000;
+      q('[data-play]').textContent = '멈추기';
+      const step = (now) => {
+        upto = Math.min(N, Math.round(((now - t0) / dur) * N));
+        draw();
+        if (upto < N) raf = requestAnimationFrame(step); else { raf = 0; q('[data-play]').textContent = '처음부터 재생'; }
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    // 그래프를 눌러 끌면 기준값이 바뀐다
+    let drag = false;
+    const setFromPointer = (e) => {
+      const rect = cv.getBoundingClientRect();
+      const gh = rect.height - PAD.t - PAD.b;
+      const val = 1 - (e.clientY - rect.top - PAD.t) / gh;
+      elTh.value = String(Math.max(0.05, Math.min(0.95, Math.round(val * 100) / 100)));
+      draw();
+    };
+    cv.addEventListener('pointerdown', (e) => { drag = true; cv.setPointerCapture(e.pointerId); setFromPointer(e); });
+    cv.addEventListener('pointermove', (e) => { if (drag) setFromPointer(e); });
+    cv.addEventListener('pointerup', () => { drag = false; });
+    cv.addEventListener('pointercancel', () => { drag = false; });
+
+    [elTh, elFr, elOnce].forEach((el) => el.addEventListener('input', draw));
+    elSc.addEventListener('change', () => { stop(); sig = makeSignal(elSc.value); draw(); });
+    q('[data-play]').addEventListener('click', play);
+    q('[data-reset]').addEventListener('click', () => { stop(); elTh.value = '0.5'; elFr.value = '30'; elOnce.checked = true; draw(); });
+    new ResizeObserver(draw).observe(cv);
+    draw();
+  }
+
+  document.querySelectorAll('[data-thsim]').forEach(setup);
+</script>
