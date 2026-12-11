@@ -1,0 +1,147 @@
+---
+// 받은 글자를 값으로 되돌리는 과정(나누기 → 형식 확인 → 숫자로 바꾸기)을 단계별로 보여 주는 시뮬레이션.
+// header: 머리말, names: 값의 이름들(머리말 뒤에 오는 차례), sample: 처음에 넣어 둘 글자
+const {
+  id = 'parsesim',
+  title = '시뮬레이션: 받은 글자를 값으로 되돌리기',
+  header = 'POS',
+  names = ['px', 'py'],
+  sample = 'POS,62,40',
+} = Astro.props;
+const total = names.length + 1;
+const bad = [
+  ['정상', sample],
+  ['값 하나가 빠짐', sample.split(',').slice(0, -1).join(',')],
+  ['숫자 자리에 글자', sample.split(',').map((t, i) => (i === 1 ? 'a' + t : t)).join(',')],
+  ['머리말이 다름', 'XYZ,' + sample.split(',').slice(1).join(',')],
+  ['쉼표 대신 빈칸', sample.split(',').join(' ')],
+  ['두 번이 붙어서 옴', sample + sample],
+  ['아무것도 없음', ''],
+];
+---
+<div class="widget parsesim" data-parsesim={id} data-header={header} data-names={names.join(',')}>
+  <p class="widget__q">{title}</p>
+  <label for={`${id}-in`}>보드가 받은 글자 (직접 고쳐 보세요)</label>
+  <input id={`${id}-in`} type="text" data-in value={sample} autocomplete="off" spellcheck="false" />
+  <div class="parsesim__presets">
+    {bad.map(([label, text]) => <button type="button" class="btn btn--ghost" data-preset={text}>{label}</button>)}
+  </div>
+
+  <label class="parsesim__check"><input type="checkbox" data-guard checked /> 형식 확인을 한다 (<code>if len(parts) == {total} and parts[0] == '{header}':</code>)</label>
+  <label class="parsesim__check"><input type="checkbox" data-try checked /> <code>try … except</code>로 감싼다</label>
+
+  <ol class="parsesim__steps" aria-live="polite">
+    <li data-s="1"><b>① 나누기</b> <code>parts = data.split(',')</code><div data-o1></div></li>
+    <li data-s="2"><b>② 형식 확인</b> 조각이 {total}개이고 첫 조각이 <code>'{header}'</code>인가<div data-o2></div></li>
+    <li data-s="3"><b>③ 숫자로 바꾸기</b> <code>int(parts[…])</code><div data-o3></div></li>
+    <li data-s="4"><b>결과</b><div data-o4></div></li>
+  </ol>
+  <p class="fb" data-msg></p>
+</div>
+
+<style is:global>
+  .parsesim label { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+  .parsesim input[type='text'] { width: 100%; min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 9px; font-family: var(--mono); font-size: 1.05rem; }
+  .parsesim__presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .parsesim__presets .btn { min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }
+  .parsesim__check { display: flex !important; gap: 8px; align-items: flex-start; }
+  .parsesim__check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal-2); flex: none; }
+  .parsesim__steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .parsesim__steps li { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+  .parsesim__steps li[data-st='ok'] { border-color: var(--green); background: var(--green-soft); }
+  .parsesim__steps li[data-st='no'] { border-color: var(--red); background: var(--red-soft); }
+  .parsesim__steps li[data-st='skip'] { opacity: 0.5; }
+  .parsesim__steps div { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 1.6em; font-size: 0.95rem; }
+  .parsesim .chip { font-family: var(--mono); background: #fff; border: 1.5px solid var(--line); border-radius: 7px; padding: 2px 9px; }
+  .parsesim .chip--no { border-color: var(--red); color: var(--red); }
+  .parsesim .chip--ok { border-color: var(--green); color: var(--green); font-weight: 700; }
+</style>
+
+<script>
+  function chip(text, cls = '') {
+    const el = document.createElement('span');
+    el.className = 'chip ' + cls;
+    el.textContent = text;
+    return el;
+  }
+  function pyRepr(t) { return "'" + t + "'"; }
+  // 파이썬의 int()가 받아들이는 글자인지 (앞뒤 빈칸과 부호는 된다)
+  function pyInt(t) { return /^\s*[+-]?\d+\s*$/.test(t) ? parseInt(t.trim(), 10) : null; }
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    const header = root.dataset.header, names = root.dataset.names.split(',');
+    const total = names.length + 1;
+    const elIn = q('[data-in]'), elGuard = q('[data-guard]'), elTry = q('[data-try]');
+
+    function set(n, st, nodes) {
+      const li = q(`[data-s="${n}"]`); li.dataset.st = st;
+      const box = q(`[data-o${n}]`); box.textContent = '';
+      (Array.isArray(nodes) ? nodes : [nodes]).forEach((x) => box.append(typeof x === 'string' ? document.createTextNode(x) : x));
+    }
+
+    function run() {
+      const data = elIn.value;
+      const msg = q('[data-msg]');
+      // 받은 것이 없으면 if data: 에서 걸러진다
+      if (data === '') {
+        set(1, 'skip', '받은 글자가 없어요.'); set(2, 'skip', ''); set(3, 'skip', '');
+        set(4, 'ok', '아무 일도 하지 않고 다음 데이터를 기다려요. (if data: 에서 걸러져요)');
+        msg.textContent = ''; return;
+      }
+      const parts = data.split(',');
+      set(1, 'ok', [...parts.map((p) => chip(pyRepr(p))), ` 조각 ${parts.length}개`]);
+
+      const okForm = parts.length === total && parts[0] === header;
+      if (elGuard.checked) {
+        const why = [];
+        if (parts.length !== total) why.push(`조각이 ${parts.length}개 (${total}개여야 해요)`);
+        if (parts[0] !== header) why.push(`첫 조각이 ${pyRepr(parts[0])} ('${header}'여야 해요)`);
+        if (!okForm) {
+          set(2, 'no', '형식에 맞지 않아요: ' + why.join(', '));
+          set(3, 'skip', '하지 않아요.');
+          set(4, 'ok', '이 데이터는 버리고 다음 데이터를 기다려요. 장치는 움직이지 않아요.');
+          msg.textContent = '형식 확인이 잘못된 데이터를 걸러 냈어요.'; msg.dataset.state = 'ok'; return;
+        }
+        set(2, 'ok', `조각 ${total}개, 첫 조각 '${header}' → 통과`);
+      } else {
+        set(2, 'skip', '확인하지 않고 넘어가요.');
+      }
+
+      // 숫자로 바꾸기: 수업 코드처럼 parts[1]부터 차례로
+      const out = [], nodes = [];
+      let err = '';
+      for (let i = 0; i < names.length; i++) {
+        const k = i + 1;
+        if (k >= parts.length) { err = `IndexError: parts[${k}]가 없어요 (조각이 ${parts.length}개뿐)`; nodes.push(chip(`${names[i]} = int(parts[${k}]) ✗`, 'chip--no')); break; }
+        const val = pyInt(parts[k]);
+        if (val === null) { err = `ValueError: ${pyRepr(parts[k])}는 숫자로 바꿀 수 없어요`; nodes.push(chip(`${names[i]} = int(${pyRepr(parts[k])}) ✗`, 'chip--no')); break; }
+        out.push(val); nodes.push(chip(`${names[i]} = ${val}`, 'chip--ok'));
+      }
+      if (err) {
+        set(3, 'no', [...nodes, ' ' + err]);
+        if (elTry.checked) {
+          set(4, 'ok', "except가 오류를 받아 '처리 못 함'을 찍고, 프로그램은 계속 돌아요. 장치는 움직이지 않아요.");
+          msg.textContent = '오류가 났지만 try … except 덕분에 보드의 프로그램이 멈추지 않았어요.'; msg.dataset.state = 'ok';
+        } else {
+          set(4, 'no', '프로그램이 오류로 멈췄어요. 보드를 다시 켜기 전까지 아무것도 받지 못해요.');
+          msg.textContent = '잘못된 데이터 하나가 장치 전체를 멈췄어요. 통신에서는 이런 데이터가 언제든 올 수 있어요.'; msg.dataset.state = 'no';
+        }
+        return;
+      }
+      set(3, 'ok', nodes);
+      if (!elGuard.checked && !okForm) {
+        set(4, 'no', '형식이 다른 데이터인데도 값으로 받아들여 장치를 움직여요: ' + names.map((n, i) => `${n} = ${out[i]}`).join(', '));
+        msg.textContent = '오류는 나지 않았지만, 약속하지 않은 데이터로 장치가 움직였어요. 형식 확인이 필요한 까닭이에요.'; msg.dataset.state = 'no';
+      } else {
+        set(4, 'ok', '값을 장치에 써요: ' + names.map((n, i) => `${n} = ${out[i]}`).join(', '));
+        msg.textContent = ''; msg.dataset.state = '';
+      }
+    }
+
+    [elIn, elGuard, elTry].forEach((el) => el.addEventListener('input', run));
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { elIn.value = b.dataset.preset; run(); }));
+    run();
+  }
+  document.querySelectorAll('[data-parsesim]').forEach(setup);
+</script>

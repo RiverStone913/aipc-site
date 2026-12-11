@@ -1,0 +1,150 @@
+---
+// 범위를 바꾸는 계산을 손으로 움직여 보는 시뮬레이션.
+// 위 막대(원래 범위)의 값을 끌면 아래 막대(새 범위)의 값이 따라 움직이고, 계산식에 숫자가 들어간 모습을 보여 준다.
+const {
+  id = 'mapsim',
+  title = '시뮬레이션: 범위 바꾸기',
+  inName = '값', outName = '결과',
+  inMin = 0, inMax = 100, outMin = 0, outMax = 180,
+  inUnit = '', outUnit = '',
+  value = null,
+  sliderMin = null, sliderMax = null,   // 원래 범위 밖의 값도 넣어 볼 수 있게 한다
+} = Astro.props;
+const v0 = value ?? (Number(inMin) + Number(inMax)) / 2;
+---
+<div class="widget mapsim" data-mapsim={id} data-smin={sliderMin ?? ''} data-smax={sliderMax ?? ''} data-v0={v0}
+  data-d0={`${inMin},${inMax},${outMin},${outMax}`} data-in={inName} data-out={outName} data-iu={inUnit} data-ou={outUnit}>
+  <p class="widget__q">{title}</p>
+  <div class="mapsim__ranges">
+    <div>
+      <b>원래 범위 ({inName})</b>
+      <label>처음 <input type="number" data-k="a" value={inMin} step="any" /></label>
+      <label>끝 <input type="number" data-k="b" value={inMax} step="any" /></label>
+    </div>
+    <div>
+      <b>새 범위 ({outName})</b>
+      <label>처음 <input type="number" data-k="c" value={outMin} step="any" /></label>
+      <label>끝 <input type="number" data-k="d" value={outMax} step="any" /></label>
+    </div>
+  </div>
+
+  <label class="mapsim__val" for={`${id}-v`}>{inName}: <b data-v-out></b></label>
+  <input id={`${id}-v`} type="range" data-v step="1" />
+
+  <svg class="mapsim__svg" viewBox="0 0 600 170" role="img" aria-label="원래 범위의 막대와 새 범위의 막대. 값의 위치가 선으로 이어져 있다.">
+    <rect x="40" y="30" width="520" height="16" rx="8" class="bar bar--in" />
+    <rect x="40" y="124" width="520" height="16" rx="8" class="bar bar--out" />
+    <line data-link x1="0" y1="46" x2="0" y2="124" class="link" />
+    <circle data-p1 cx="0" cy="38" r="10" class="dot dot--in" />
+    <circle data-p2 cx="0" cy="132" r="10" class="dot dot--out" />
+    <text data-ta x="40" y="20" text-anchor="middle" class="tick"></text>
+    <text data-tb x="560" y="20" text-anchor="middle" class="tick"></text>
+    <text data-tc x="40" y="162" text-anchor="middle" class="tick"></text>
+    <text data-td x="560" y="162" text-anchor="middle" class="tick"></text>
+    <text data-t1 x="0" y="68" text-anchor="middle" class="val val--in"></text>
+    <text data-t2 x="0" y="112" text-anchor="middle" class="val val--out"></text>
+  </svg>
+
+  <div class="mapsim__calc" aria-live="polite">
+    <p><span>① 얼마나 왔나</span> <code data-c1></code></p>
+    <p><span>② 새 범위에서 그만큼</span> <code data-c2></code></p>
+    <p class="mapsim__res"><span>{outName}</span> <b data-res></b></p>
+  </div>
+  <label class="mapsim__check"><input type="checkbox" data-clamp checked /> 범위를 벗어나면 잘라 낸다 (<code>max(처음, min(끝, 결과))</code>)</label>
+  <p class="fb" data-msg></p>
+  <div class="btn-row">
+    <button type="button" class="btn btn--ghost" data-flip>새 범위 뒤집기</button>
+    <button type="button" class="btn btn--ghost" data-reset>값 되돌리기</button>
+  </div>
+</div>
+
+<style is:global>
+  .mapsim__ranges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mapsim__ranges > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .mapsim__ranges b { flex-basis: 100%; font-size: 0.9rem; }
+  .mapsim__ranges label { font-size: 0.9rem; display: inline-flex; gap: 6px; align-items: center; }
+  .mapsim__ranges input { width: 5.2em; min-height: 36px; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; }
+  .mapsim__val { display: block; font-size: 0.95rem; }
+  .mapsim input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--teal-2); }
+  .mapsim__svg { width: 100%; height: auto; display: block; margin: 4px 0 8px; }
+  .mapsim .bar--in { fill: var(--teal-soft); stroke: var(--teal-2); }
+  .mapsim .bar--out { fill: var(--orange-soft); stroke: var(--orange-deep); }
+  .mapsim .dot--in { fill: var(--teal-2); }
+  .mapsim .dot--out { fill: var(--orange-deep); }
+  .mapsim .link { stroke: var(--text-soft); stroke-width: 2; stroke-dasharray: 5 4; }
+  .mapsim .tick { font-size: 13px; fill: var(--text-soft); }
+  .mapsim .val { font-size: 16px; font-weight: 700; }
+  .mapsim .val--in { fill: var(--teal-2); }
+  .mapsim .val--out { fill: var(--orange-deep); }
+  .mapsim__calc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+  .mapsim__calc p { margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+  .mapsim__calc span { font-size: 0.85rem; color: var(--text-soft); min-width: 9.5em; }
+  .mapsim__res b { font-size: 1.4rem; color: var(--orange-deep); }
+  .mapsim__check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 0.95rem; }
+  .mapsim__check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal-2); flex: none; }
+  @media (max-width: 560px) { .mapsim__ranges { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  function fmt(x) { return Number.isInteger(x) ? String(x) : x.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); }
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    const num = (k) => Number(root.querySelector(`[data-k="${k}"]`).value);
+    const elV = q('[data-v]'), elClamp = q('[data-clamp]');
+    const d0 = root.dataset.d0.split(',').map(Number);
+    const iu = root.dataset.iu, ou = root.dataset.ou;
+
+    function limits() {
+      const a = num('a'), b = num('b');
+      const lo = root.dataset.smin !== '' ? Number(root.dataset.smin) : Math.min(a, b);
+      const hi = root.dataset.smax !== '' ? Number(root.dataset.smax) : Math.max(a, b);
+      elV.min = String(lo); elV.max = String(hi);
+      elV.step = hi - lo <= 2 ? '0.01' : '1';
+      return [lo, hi];
+    }
+
+    function draw() {
+      const a = num('a'), b = num('b'), c = num('c'), d = num('d');
+      const [lo, hi] = limits();
+      const v = Number(elV.value);
+      const msg = q('[data-msg]');
+      q('[data-v-out]').textContent = fmt(v) + iu;
+      q('[data-ta]').textContent = fmt(a); q('[data-tb]').textContent = fmt(b);
+      q('[data-tc]').textContent = fmt(c); q('[data-td]').textContent = fmt(d);
+      if (a === b) { msg.textContent = '원래 범위의 처음과 끝이 같으면 나눌 수 없어요.'; msg.dataset.state = 'no'; return; }
+      const ratio = (v - a) / (b - a);
+      let out = c + (d - c) * ratio;
+      const raw = out;
+      const oLo = Math.min(c, d), oHi = Math.max(c, d);
+      if (elClamp.checked) out = Math.max(oLo, Math.min(oHi, out));
+      const X = (r) => 40 + 520 * Math.max(-0.06, Math.min(1.06, r));
+      const x1 = X(ratio), x2 = X(d === c ? 0 : (out - c) / (d - c));
+      q('[data-p1]').setAttribute('cx', x1); q('[data-p2]').setAttribute('cx', x2);
+      const link = q('[data-link]'); link.setAttribute('x1', x1); link.setAttribute('x2', x2);
+      const t1 = q('[data-t1]'), t2 = q('[data-t2]');
+      t1.setAttribute('x', Math.max(50, Math.min(550, x1))); t1.textContent = fmt(v) + iu;
+      t2.setAttribute('x', Math.max(50, Math.min(550, x2))); t2.textContent = fmt(Math.round(out * 100) / 100) + ou;
+      q('[data-c1]').textContent = `(${fmt(v)} − ${fmt(a)}) ÷ (${fmt(b)} − ${fmt(a)}) = ${fmt(Math.round(ratio * 1000) / 1000)}  (${fmt(Math.round(ratio * 100))}%)`;
+      q('[data-c2]').textContent = `${fmt(c)} + (${fmt(d)} − ${fmt(c)}) × ${fmt(Math.round(ratio * 1000) / 1000)} = ${fmt(Math.round(raw * 100) / 100)}`;
+      q('[data-res]').textContent = fmt(Math.round(out * 100) / 100) + ou;
+      if (raw < oLo - 1e-9 || raw > oHi + 1e-9) {
+        if (elClamp.checked) { msg.textContent = `계산한 값(${fmt(Math.round(raw * 100) / 100)})이 새 범위 밖이라 ${fmt(Math.round(out * 100) / 100)}(으)로 잘라 냈어요.`; msg.dataset.state = 'ok'; }
+        else { msg.textContent = `결과가 새 범위(${fmt(oLo)}~${fmt(oHi)}) 밖으로 나갔어요. 장치에 이 값을 그대로 주면 오류가 나거나 걸릴 수 있어요.`; msg.dataset.state = 'no'; }
+      } else if (c > d) { msg.textContent = '새 범위를 거꾸로 적어서, 값이 커질수록 결과는 작아져요. 방향을 뒤집을 때 써요.'; msg.dataset.state = 'ok'; }
+      else { msg.textContent = ''; msg.dataset.state = ''; }
+    }
+
+    root.querySelectorAll('input').forEach((el) => el.addEventListener('input', draw));
+    q('[data-flip]').addEventListener('click', () => {
+      const c = root.querySelector('[data-k="c"]'), d = root.querySelector('[data-k="d"]');
+      [c.value, d.value] = [d.value, c.value]; draw();
+    });
+    q('[data-reset]').addEventListener('click', () => {
+      ['a', 'b', 'c', 'd'].forEach((k, i) => { root.querySelector(`[data-k="${k}"]`).value = String(d0[i]); });
+      elClamp.checked = true; limits(); elV.value = root.dataset.v0; draw();
+    });
+    limits(); elV.value = root.dataset.v0; draw();
+  }
+  document.querySelectorAll('[data-mapsim]').forEach(setup);
+</script>

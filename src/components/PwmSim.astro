@@ -1,0 +1,216 @@
+---
+// PWM의 듀티(켜진 시간의 비율)가 밝기, 빠르기, 각도로 바뀌는 모습을 보는 시뮬레이션.
+// mode: 'led' | 'fan' | 'servo' (처음에 보일 쓰임. 탭으로 바꿀 수 있다)
+const { id = 'pwmsim', mode = 'led', title = '시뮬레이션: 켜진 시간의 비율 바꿔 보기' } = Astro.props;
+---
+<div class="widget pwmsim" data-pwmsim={id} data-mode={mode}>
+  <p class="widget__q">{title}</p>
+  <div class="pwmsim__tabs" role="tablist">
+    <button type="button" role="tab" data-tab="led">LED의 밝기</button>
+    <button type="button" role="tab" data-tab="fan">팬의 빠르기</button>
+    <button type="button" role="tab" data-tab="servo">서보모터의 각도</button>
+  </div>
+
+  <div class="pwmsim__main">
+    <div class="pwmsim__wave"><canvas data-cv role="img" aria-label="켜짐과 꺼짐이 되풀이되는 PWM 신호의 모양"></canvas></div>
+    <div class="pwmsim__dev">
+      <svg viewBox="0 0 120 120" data-dev aria-hidden="true">
+        <g data-g-led>
+          <circle cx="60" cy="60" r="46" fill="#e9edf5" />
+          <circle data-led cx="60" cy="60" r="46" fill="#ff3b30" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#56627a" stroke-width="2" />
+        </g>
+        <g data-g-fan>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#56627a" stroke-width="2" />
+          <g data-blades>
+            <path d="M60 60 C40 40 44 14 60 10 C70 26 68 44 60 60Z" fill="#2f7fd6" />
+            <path d="M60 60 C80 40 106 44 110 60 C94 70 76 68 60 60Z" fill="#2f7fd6" />
+            <path d="M60 60 C80 80 76 106 60 110 C50 94 52 76 60 60Z" fill="#2f7fd6" />
+            <path d="M60 60 C40 80 14 76 10 60 C26 50 44 52 60 60Z" fill="#2f7fd6" />
+          </g>
+          <circle cx="60" cy="60" r="7" fill="#12305e" />
+        </g>
+        <g data-g-servo>
+          <path d="M10 86 A50 50 0 0 1 110 86" fill="none" stroke="#d5dcea" stroke-width="6" />
+          <text x="6" y="104" font-size="11" fill="#56627a">0°</text>
+          <text x="53" y="30" font-size="11" fill="#56627a">90°</text>
+          <text x="96" y="104" font-size="11" fill="#56627a">180°</text>
+          <line data-needle x1="60" y1="86" x2="60" y2="42" stroke="#b85c00" stroke-width="5" stroke-linecap="round" />
+          <circle cx="60" cy="86" r="7" fill="#12305e" />
+        </g>
+      </svg>
+      <p data-dev-txt></p>
+    </div>
+  </div>
+
+  <div class="pwmsim__ctrl">
+    <div data-c-duty>
+      <label for={`${id}-duty`}><code>duty</code> 값 (0~1023): <b data-duty-out></b></label>
+      <input id={`${id}-duty`} type="range" min="0" max="1023" step="1" value="512" data-duty />
+    </div>
+    <div data-c-angle>
+      <label for={`${id}-ang`}>각도: <b data-ang-out></b></label>
+      <input id={`${id}-ang`} type="range" min="0" max="180" step="1" value="90" data-ang />
+    </div>
+    <div data-c-freq>
+      <label for={`${id}-freq`}><code>freq</code> 1초에 되풀이하는 횟수</label>
+      <select id={`${id}-freq`} data-freq>
+        <option value="1">1번 (아주 느리게)</option>
+        <option value="2">2번</option>
+        <option value="3">3번</option>
+        <option value="1000" selected>1000번 (수업 코드)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="pwmsim__out" aria-live="polite">
+    <div><span>켜진 시간</span><b data-o-on></b></div>
+    <div><span>한 번의 길이(주기)</span><b data-o-per></b></div>
+    <div><span>켜진 시간의 비율</span><b data-o-ratio></b></div>
+    <div><span>duty 값</span><b data-o-duty></b></div>
+  </div>
+  <p class="fb" data-msg></p>
+</div>
+
+<style is:global>
+  .pwmsim__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pwmsim__tabs button { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; color: var(--teal); font-weight: 700; }
+  .pwmsim__tabs button[aria-selected='true'] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .pwmsim__main { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; }
+  .pwmsim__wave { border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+  .pwmsim__wave canvas { display: block; width: 100%; height: 150px; }
+  .pwmsim__dev { text-align: center; }
+  .pwmsim__dev svg { width: 120px; height: 120px; }
+  .pwmsim__dev p { margin: 2px 0 0; font-size: 0.85rem; color: var(--text-soft); min-height: 2.6em; }
+  .pwmsim__ctrl { display: grid; gap: 10px; margin: 12px 0; }
+  .pwmsim__ctrl label { display: block; font-size: 0.95rem; }
+  .pwmsim__ctrl input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--teal-2); }
+  .pwmsim__ctrl select { min-height: 40px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; font: inherit; }
+  .pwmsim__out { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pwmsim__out > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; background: var(--bg); }
+  .pwmsim__out span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-soft); }
+  .pwmsim__out b { display: block; font-size: 1.15rem; color: var(--teal); }
+  @media (max-width: 560px) { .pwmsim__main { grid-template-columns: 1fr; } .pwmsim__out { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<script>
+  const STALL = 300; // 팬이 돌기 시작하는 듀티(흉내 낸 값)
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    const cv = q('[data-cv]'), ctx = cv.getContext('2d');
+    const elDuty = q('[data-duty]'), elAng = q('[data-ang]'), elFreq = q('[data-freq]');
+    const st = getComputedStyle(root);
+    const C = { line: st.getPropertyValue('--teal-2').trim() || '#1f4f9c', on: st.getPropertyValue('--orange-soft').trim() || '#fdebd9', grid: st.getPropertyValue('--line').trim() || '#d5dcea', soft: st.getPropertyValue('--text-soft').trim() || '#56627a' };
+    let mode = root.dataset.mode || 'led';
+    let angle = 0, last = performance.now();
+    // 깜박임은 1초에 3번 이하로만 보여 준다(빠른 깜박임은 눈에 해로울 수 있다)
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function state() {
+      if (mode === 'servo') {
+        const ang = Number(elAng.value);
+        const onMs = 0.5 + (ang / 180) * 2;      // 0.5~2.5 ms
+        return { freq: 50, period: 20, onMs, ratio: onMs / 20, duty: Math.round((onMs / 20) * 1023), ang };
+      }
+      const duty = Number(elDuty.value);
+      const freq = Number(elFreq.value);
+      const period = 1000 / freq;
+      return { freq, period, onMs: (duty / 1023) * period, ratio: duty / 1023, duty };
+    }
+
+    function ms(x) { return x >= 100 ? Math.round(x) + ' ms' : x >= 10 ? x.toFixed(1) + ' ms' : x.toFixed(2) + ' ms'; }
+
+    function draw() {
+      const s = state();
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const L = 44, R = 10, top = 26, bot = h - 30, gw = w - L - R;
+      const periods = mode === 'servo' ? 2 : 3;
+      const pw = gw / periods;
+      ctx.font = '11px sans-serif'; ctx.fillStyle = C.soft; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+      ctx.fillText('켜짐', L - 6, top); ctx.fillText('꺼짐', L - 6, bot);
+      // 켜진 구간 칠하기와 신호의 선
+      ctx.strokeStyle = C.line; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(L, bot);
+      for (let k = 0; k < periods; k++) {
+        const x0 = L + k * pw, xon = x0 + pw * s.ratio;
+        if (s.ratio > 0) { ctx.fillStyle = C.on; ctx.fillRect(x0, top, xon - x0, bot - top); }
+        if (s.ratio > 0) { ctx.lineTo(x0, top); ctx.lineTo(xon, top); }
+        if (s.ratio < 1) { ctx.lineTo(xon, bot); ctx.lineTo(x0 + pw, bot); }
+      }
+      ctx.stroke();
+      // 주기 표시
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.fillStyle = C.soft; ctx.textAlign = 'center';
+      for (let k = 0; k <= periods; k++) { const x = L + k * pw + 0.5; ctx.beginPath(); ctx.moveTo(x, top - 8); ctx.lineTo(x, bot + 6); ctx.stroke(); }
+      ctx.fillText('한 번의 길이 ' + ms(s.period), L + pw / 2, h - 12);
+      if (s.ratio > 0.02) { ctx.fillStyle = C.line; ctx.fillText('켜짐 ' + ms(s.onMs), L + Math.max(34, (pw * s.ratio) / 2), top - 14); }
+
+      q('[data-duty-out]').textContent = String(s.duty);
+      q('[data-ang-out]').textContent = (s.ang ?? 0) + '도';
+      q('[data-o-on]').textContent = ms(s.onMs);
+      q('[data-o-per]').textContent = ms(s.period);
+      q('[data-o-ratio]').textContent = (s.ratio * 100).toFixed(1) + '%';
+      q('[data-o-duty]').textContent = String(s.duty);
+
+      const msg = q('[data-msg]'), dev = q('[data-dev-txt]');
+      msg.dataset.state = '';
+      if (mode === 'led') {
+        dev.textContent = s.freq >= 100 ? '밝기 ' + Math.round(s.ratio * 100) + '%로 보여요' : '깜박이는 것이 보여요';
+        msg.textContent = s.freq >= 100
+          ? '1초에 1000번 켜고 끄면 눈이 따라가지 못해, 켜진 시간의 비율만큼 어둡게 켜진 것으로 보여요.'
+          : '되풀이가 느리면 밝기가 바뀌는 것이 아니라 깜박이는 것으로 보여요. 그래서 freq를 크게 해요.';
+      } else if (mode === 'fan') {
+        const turning = s.duty > STALL;
+        dev.textContent = s.duty === 0 ? '멈춤' : turning ? '도는 중' : '윙 소리만 나고 돌지 못해요';
+        msg.textContent = turning || s.duty === 0
+          ? '켜진 시간의 비율이 클수록 모터에 전기가 흐르는 시간이 길어 빨리 돌아요.'
+          : '값이 0이 아닌데도 돌지 않아요. 모터가 돌기 시작하려면 어느 정도 이상의 힘이 필요해요. (이 시뮬레이션에서는 ' + STALL + '쯤. 실제 값은 실습 3에서 재요.)';
+        if (!turning && s.duty > 0) msg.dataset.state = 'no';
+      } else {
+        dev.textContent = '바늘이 ' + s.ang + '도를 가리켜요';
+        msg.textContent = '서보모터는 1초에 50번(20 ms마다) 신호를 받고, 켜진 시간의 길이(0.5~2.5 ms)를 각도로 읽어요. 비율은 2.5~12.5%로 아주 작아요.';
+      }
+    }
+
+    function show() {
+      root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === mode ? 'true' : 'false'));
+      q('[data-g-led]').style.display = mode === 'led' ? '' : 'none';
+      q('[data-g-fan]').style.display = mode === 'fan' ? '' : 'none';
+      q('[data-g-servo]').style.display = mode === 'servo' ? '' : 'none';
+      q('[data-c-duty]').style.display = mode === 'servo' ? 'none' : '';
+      q('[data-c-angle]').style.display = mode === 'servo' ? '' : 'none';
+      q('[data-c-freq]').style.display = mode === 'led' ? '' : 'none';
+      if (mode === 'fan') elFreq.value = '1000';
+      draw();
+    }
+
+    // 장치의 움직임(깜박임, 회전, 바늘)
+    function tick(now) {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const s = state();
+      if (mode === 'led') {
+        const led = q('[data-led]');
+        if (s.freq >= 100) led.style.opacity = String(s.ratio);
+        else if (calm) led.style.opacity = String(s.ratio);   // 움직임을 줄이도록 설정한 기기에서는 깜박이지 않는다
+        else { const phase = ((now / 1000) * s.freq) % 1; led.style.opacity = phase < s.ratio ? '1' : '0'; }
+      } else if (mode === 'fan') {
+        const speed = s.duty > STALL ? 120 + ((s.duty - STALL) / (1023 - STALL)) * 900 : 0; // 도/초
+        angle = (angle + speed * dt) % 360;
+        q('[data-blades]').setAttribute('transform', `rotate(${angle.toFixed(1)} 60 60)`);
+      } else {
+        const rad = ((180 - s.ang) * Math.PI) / 180;
+        const n = q('[data-needle]');
+        n.setAttribute('x2', (60 + 44 * Math.cos(rad)).toFixed(1)); n.setAttribute('y2', (86 - 44 * Math.sin(rad)).toFixed(1));
+      }
+      requestAnimationFrame(tick);
+    }
+
+    root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; show(); }));
+    [elDuty, elAng, elFreq].forEach((el) => el.addEventListener('input', draw));
+    new ResizeObserver(draw).observe(cv);
+    show();
+    requestAnimationFrame(tick);
+  }
+  document.querySelectorAll('[data-pwmsim]').forEach(setup);
+</script>

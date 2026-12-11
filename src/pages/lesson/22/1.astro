@@ -8,6 +8,7 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Checklist from '../../../components/Checklist.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
+import PwmSim from '../../../components/PwmSim.astro';
 
 const goals = [
   '서보모터가 DC 모터와 어떻게 다른지, 펄스의 폭이 각도를 정한다는 것을 설명할 수 있다.',
@@ -99,6 +100,15 @@ const ready = [
       </tbody>
     </table>
   </div>
+
+  <h3 id="sim">시뮬레이션: 켜진 시간의 길이와 각도</h3>
+  <p>각도를 바꾸면 신호의 모양이 어떻게 달라지는지 봐요. LED나 팬 때와 견주어 보세요.</p>
+  <PwmSim id="d22p1-pwm" mode="servo" title="시뮬레이션: 펄스의 폭이 각도를 정해요" />
+  <ol>
+    <li>각도를 0, 90, 180으로 바꿔 봐요. 켜진 시간은 각각 몇 ms인가요? 위 표와 견줘요.</li>
+    <li>"LED의 밝기" 탭에서 duty를 같은 값(예: 77)으로 놓아 봐요. 같은 PWM인데 LED와 서보모터는 무엇을 읽나요?</li>
+  </ol>
+  <Memo id="d22p1-pwm" label="LED·팬이 PWM에서 읽는 것과 서보모터가 읽는 것은 어떻게 다른가요?" rows={3} />
 
   <h2 id="first">실습 1: 각도 정하기</h2>
   <Callout type="warn" title="서보모터를 다룰 때의 약속">

@@ -1,0 +1,167 @@
+---
+// 흔들리는 좌표를 따라가는 커서의 떨림을 줄이는 두 방법(조금씩 다가가기, 작은 움직임 무시하기)을 보는 시뮬레이션.
+// still: STILL(작은 움직임 무시) 조작을 보일지. smooth, stillValue: 처음 값.
+const { id = 'smoothsim', title = '시뮬레이션: 떨림 줄이기', still = true, smooth = 1, stillValue = 0 } = Astro.props;
+---
+<div class="widget smoothsim" data-smoothsim={id} data-s0={smooth} data-t0={stillValue}>
+  <p class="widget__q">{title}</p>
+  <div class="smoothsim__canvas"><canvas data-cv role="img" aria-label="흔들리는 점과 그 점을 따라가는 커서"></canvas></div>
+  <p class="smoothsim__legend">
+    <span><i class="lg lg--true"></i>실제 위치 (네모는 누르려는 단추)</span>
+    <span><i class="lg lg--noisy"></i>인식된 좌표 = 가야 할 곳 (흔들려요)</span>
+    <span><i class="lg lg--cur"></i>커서와 지나온 길</span>
+  </p>
+  <p><small>점은 단추 사이를 스스로 오가요. 그림 위에 마우스(손가락)를 올리면 그 위치를 따라가요.</small></p>
+
+  <div class="smoothsim__ctrl">
+    <div>
+      <label for={`${id}-s`}><code>SMOOTH</code> 한 번에 다가가는 비율: <b data-s-out></b></label>
+      <input id={`${id}-s`} type="range" min="0.05" max="1" step="0.05" data-s />
+    </div>
+    {still && (
+      <div>
+        <label for={`${id}-t`}><code>STILL</code> 이보다 가까우면 움직이지 않는다: <b data-t-out></b></label>
+        <input id={`${id}-t`} type="range" min="0" max="40" step="1" data-t />
+      </div>
+    )}
+    <div>
+      <label for={`${id}-n`}>인식된 좌표가 흔들리는 정도: <b data-n-out></b></label>
+      <input id={`${id}-n`} type="range" min="0" max="20" step="1" value="6" data-n />
+    </div>
+  </div>
+
+  <div class="smoothsim__out" aria-live="off">
+    <div><span>떨림</span><b data-o-jit>0</b><small>가만히 있을 때 커서가 1초에 움직인 거리(픽셀)</small></div>
+    <div><span>늦음</span><b data-o-lag>0</b><small>움직일 때 커서가 뒤처진 거리(픽셀)</small></div>
+    <div><span>단추 안</span><b data-o-in>0%</b><small>가만히 있을 때 커서가 단추 안에 있던 시간</small></div>
+  </div>
+  <p class="fb" data-msg></p>
+  <div class="btn-row"><button type="button" class="btn btn--ghost" data-reset>값 되돌리기</button></div>
+</div>
+
+<style is:global>
+  .smoothsim__canvas { border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; touch-action: none; }
+  .smoothsim__canvas canvas { display: block; width: 100%; height: 260px; }
+  .smoothsim__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 4px; font-size: 0.84rem; color: var(--text-soft); }
+  .smoothsim__legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .smoothsim .lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+  .smoothsim .lg--true { background: none; border: 2px solid var(--text-soft); }
+  .smoothsim .lg--noisy { background: var(--orange); }
+  .smoothsim .lg--cur { background: var(--teal-2); }
+  .smoothsim__ctrl { display: grid; gap: 10px; margin: 10px 0 12px; }
+  .smoothsim__ctrl label { display: block; font-size: 0.95rem; }
+  .smoothsim__ctrl input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--teal-2); }
+  .smoothsim__out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .smoothsim__out > div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px; text-align: center; background: var(--bg); }
+  .smoothsim__out span { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-soft); }
+  .smoothsim__out b { display: block; font-size: 1.5rem; line-height: 1.2; color: var(--teal); }
+  .smoothsim__out small { display: block; font-size: 0.74rem; color: var(--text-soft); }
+  @media (max-width: 560px) { .smoothsim__out { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const FPS = 30, BOX = 44;
+
+  function setup(root) {
+    const q = (s) => root.querySelector(s);
+    const cv = q('[data-cv]'), ctx = cv.getContext('2d');
+    const elS = q('[data-s]'), elT = q('[data-t]'), elN = q('[data-n]');
+    const st = getComputedStyle(root);
+    const C = { cur: st.getPropertyValue('--teal-2').trim() || '#1f4f9c', noisy: st.getPropertyValue('--orange').trim() || '#f28c28', soft: st.getPropertyValue('--text-soft').trim() || '#56627a', line: st.getPropertyValue('--line').trim() || '#d5dcea', ok: st.getPropertyValue('--green-soft').trim() || '#e4f4ea' };
+    elS.value = root.dataset.s0; if (elT) elT.value = root.dataset.t0;
+
+    // 단추의 자리(화면 크기에 대한 비율)
+    const spots = [[0.15, 0.3], [0.8, 0.25], [0.5, 0.7], [0.88, 0.75], [0.2, 0.78]];
+    let W = 600, H = 260;
+    let from = 0, to = 1, phase = 0;           // phase: 0~0.6초 이동, 그 뒤 1.8초 머묾
+    let manual = null;
+    let tx = 0, ty = 0, cx = 0, cy = 0, nx = 0, ny = 0;
+    let trail = [], hist = [];
+    let acc = 0, last = performance.now(), sinceOut = 0, started = false;
+
+    function size() {
+      const dpr = window.devicePixelRatio || 1;
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!started) { tx = cx = spots[0][0] * W; ty = cy = spots[0][1] * H; started = true; }
+    }
+
+    function stepSim() {
+      const smooth = Number(elS.value), still = elT ? Number(elT.value) : 0, noise = Number(elN.value);
+      const px = tx, py = ty;
+      let moving;
+      if (manual) { tx = manual[0]; ty = manual[1]; moving = Math.hypot(tx - px, ty - py) > 1.5; }
+      else {
+        phase += 1 / FPS;
+        const MOVE = 0.6, HOLD = 1.8;
+        if (phase >= MOVE + HOLD) { phase = 0; from = to; to = (to + 1) % spots.length; }
+        const k = Math.min(1, phase / MOVE), e = k * k * (3 - 2 * k);
+        tx = (spots[from][0] + (spots[to][0] - spots[from][0]) * e) * W;
+        ty = (spots[from][1] + (spots[to][1] - spots[from][1]) * e) * H;
+        moving = phase < MOVE + 0.5;           // 도착한 뒤 0.5초까지는 "움직이는 중"으로 본다
+      }
+      nx = tx + (Math.random() * 2 - 1) * noise;
+      ny = ty + (Math.random() * 2 - 1) * noise;
+      const ox = cx, oy = cy;
+      // 수업 코드의 follow()와 같은 규칙
+      if (!(Math.abs(nx - cx) < still && Math.abs(ny - cy) < still)) { cx += (nx - cx) * smooth; cy += (ny - cy) * smooth; }
+      trail.push([cx, cy]); if (trail.length > 40) trail.shift();
+      hist.push({ moving, step: Math.hypot(cx - ox, cy - oy), lag: Math.hypot(cx - tx, cy - ty), inside: Math.abs(cx - tx) <= BOX / 2 && Math.abs(cy - ty) <= BOX / 2 });
+      if (hist.length > FPS * 6) hist.shift();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      // 단추
+      if (!manual) spots.forEach(([a, b]) => { ctx.fillStyle = C.ok; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.fillRect(a * W - BOX / 2, b * H - BOX / 2, BOX, BOX); ctx.strokeRect(a * W - BOX / 2, b * H - BOX / 2, BOX, BOX); });
+      else { ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.strokeRect(tx - BOX / 2, ty - BOX / 2, BOX, BOX); }
+      // 지나온 길
+      ctx.strokeStyle = C.cur; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.45; ctx.beginPath();
+      trail.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.globalAlpha = 1;
+      // 실제 위치, 인식된 좌표, 커서
+      ctx.strokeStyle = C.soft; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = C.noisy; ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.cur; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 5, cy + 15); ctx.lineTo(cx + 9, cy + 10); ctx.lineTo(cx + 15, cy + 9); ctx.closePath(); ctx.fill();
+    }
+
+    function report() {
+      const stillH = hist.filter((x) => !x.moving), moveH = hist.filter((x) => x.moving);
+      const avg = (arr, f) => (arr.length ? arr.reduce((a, x) => a + f(x), 0) / arr.length : 0);
+      const jit = avg(stillH, (x) => x.step) * FPS, lag = avg(moveH, (x) => x.lag), inside = avg(stillH, (x) => (x.inside ? 1 : 0)) * 100;
+      q('[data-o-jit]').textContent = String(Math.round(jit));
+      q('[data-o-lag]').textContent = String(Math.round(lag));
+      q('[data-o-in]').textContent = stillH.length ? Math.round(inside) + '%' : '-';
+      q('[data-s-out]').textContent = Number(elS.value).toFixed(2);
+      if (elT) q('[data-t-out]').textContent = elT.value + '픽셀';
+      q('[data-n-out]').textContent = '±' + elN.value + '픽셀';
+      const msg = q('[data-msg]'), smooth = Number(elS.value), still = elT ? Number(elT.value) : 0;
+      if (jit > 60) { msg.textContent = '가만히 있어도 커서가 많이 떨려요. ' + (elT ? 'SMOOTH를 줄이거나 STILL을 늘려 봐요.' : 'SMOOTH를 줄여 봐요.'); msg.dataset.state = 'no'; }
+      else if (lag > 110) { msg.textContent = '떨림은 줄었지만 커서가 많이 뒤처져요. 얻은 것과 잃은 것을 견주어 값을 정해요.'; msg.dataset.state = 'no'; }
+      else if (still >= 25) { msg.textContent = 'STILL이 커서 커서가 단추의 한가운데까지 가지 못하고 멈춰요. 세밀하게 맞추기 어려워요.'; msg.dataset.state = 'no'; }
+      else if (smooth < 1 || still > 0) { msg.textContent = '떨림과 늦음이 모두 작아요. 흔들리는 정도를 키워도 괜찮은지 봐요.'; msg.dataset.state = 'ok'; }
+      else { msg.textContent = ''; msg.dataset.state = ''; }
+    }
+
+    function loop(now) {
+      acc += Math.min(0.2, (now - last) / 1000); last = now;
+      let n = 0;
+      while (acc >= 1 / FPS && n < 6) { stepSim(); acc -= 1 / FPS; n++; }
+      draw();
+      sinceOut += n;
+      if (sinceOut >= 10) { report(); sinceOut = 0; }
+      requestAnimationFrame(loop);
+    }
+
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointermove', (e) => { manual = pos(e); });
+    cv.addEventListener('pointerdown', (e) => { manual = pos(e); });
+    cv.addEventListener('pointerleave', () => { manual = null; hist = []; });
+    [elS, elT, elN].filter(Boolean).forEach((el) => el.addEventListener('input', () => { hist = []; report(); }));
+    q('[data-reset]').addEventListener('click', () => { elS.value = root.dataset.s0; if (elT) elT.value = root.dataset.t0; elN.value = '6'; hist = []; report(); });
+    new ResizeObserver(size).observe(cv);
+    size(); report();
+    requestAnimationFrame(loop);
+  }
+  document.querySelectorAll('[data-smoothsim]').forEach(setup);
+</script>

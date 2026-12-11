@@ -8,6 +8,7 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Checklist from '../../../components/Checklist.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
+import PwmSim from '../../../components/PwmSim.astro';
 
 const goals = [
   'RGB LED의 세 핀을 켜고 꺼서 여러 색을 만들 수 있다.',
@@ -137,6 +138,16 @@ const ready = [
   <Quiz q="듀티는 그대로 두고 주파수만 1000 Hz에서 2000 Hz로 올리면 LED의 밝기는?" options={['두 배로 밝아진다', '거의 그대로다', '절반으로 어두워진다']} answer={1}>
     밝기를 정하는 것은 켜진 시간의 <strong>비율</strong>인 듀티예요. 주파수는 되풀이하는 빠르기일 뿐이라 비율은 그대로예요.
   </Quiz>
+
+  <h3 id="sim">시뮬레이션: 켜진 시간의 비율 바꿔 보기</h3>
+  <p>보드에 연결하기 전에, duty 값이 신호의 모양과 밝기를 어떻게 바꾸는지 먼저 봐요.</p>
+  <PwmSim id="d18p1-pwm" mode="led" />
+  <ol>
+    <li>duty를 0, 256, 512, 1023으로 바꿔 봐요. 켜진 구간의 폭과 밝기가 어떻게 달라지나요?</li>
+    <li>duty는 512로 두고 freq를 "1번"으로 바꿔 봐요. 밝기가 바뀌나요, 깜박이나요?</li>
+    <li>다시 "1000번"으로 돌려요. 비율은 같은데 왜 다르게 보일까요?</li>
+  </ol>
+  <Memo id="d18p1-pwm" label="freq가 작을 때와 클 때 보이는 모습이 어떻게 달랐나요? 밝기를 바꾸려면 freq가 왜 커야 하는지 적어요." rows={3} />
 
   <h2 id="fade">실습 2: 밝기를 부드럽게 바꾸기</h2>
   <p>새 파일을 만들어 적어요. 색을 0~255로 쓰는 데 익숙하니, 함수 안에서 0~1023으로 바꿔 줘요.</p>

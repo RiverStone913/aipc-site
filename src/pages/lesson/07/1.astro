@@ -8,6 +8,7 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Checklist from '../../../components/Checklist.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
+import MapSim from '../../../components/MapSim.astro';
 
 const goals = [
   '두 랜드마크의 좌표로 그 사이의 거리를 계산할 수 있다.',
@@ -115,6 +116,16 @@ const ready = [
   <p><code>max(0, min(100, level))</code>은 지난 시간에 굵기에서 쓴 것과 같은 방법이에요. d가 최소보다 작아 음수가 나오면 0으로, 최대보다 커서 100을 넘으면 100으로 잘라요.</p>
   <h3>기준값</h3>
   <p><code>if d &lt; 40:</code>의 40처럼, 이쪽과 저쪽을 가르는 값을 <strong>기준값</strong>(임계값)이라고 해요. 기준값은 정답이 있는 것이 아니라 <strong>재 보고 정하는</strong> 값이에요. 너무 작으면 손끝을 붙여도 알아채지 못하고, 너무 크면 붙이지 않았는데도 붙였다고 해요.</p>
+
+  <h2 id="sim">시뮬레이션: 범위 바꾸기</h2>
+  <p>방금 쓴 <code>level</code>을 구하는 식은 <strong>한 범위의 값을 다른 범위의 값으로 옮기는 계산</strong>이에요. "원래 범위에서 얼마나 왔는지"를 비율로 구한 다음, 새 범위에서 그만큼 가요. 위쪽 막대의 값을 끌어 보세요.</p>
+  <MapSim id="d07p1-map" inName="거리 d" outName="단계 level" inMin={30} inMax={200} outMin={0} outMax={100} value={115} sliderMin={0} sliderMax={260} />
+  <ol>
+    <li>d를 30, 115, 200에 놓아 봐요. level은 각각 얼마인가요?</li>
+    <li>d를 30보다 작게, 200보다 크게 해 봐요. "범위를 벗어나면 잘라 낸다"를 껐다 켜며 차이를 봐요.</li>
+    <li>원래 범위의 처음과 끝을 <strong>내가 잰 D_MIN, D_MAX</strong>로 바꿔 봐요.</li>
+  </ol>
+  <Memo id="d07p1-map" label="잘라 내기를 껐을 때 어떤 값이 나왔나요? 그 값을 막대의 길이나 밝기로 그대로 쓰면 어떤 문제가 생길까요?" rows={3} />
 
   <h2 id="activity">활동: 내 기준값 정하기</h2>
   <Activity title="PINCH 기준값을 재어서 정하기" time="약 10분" kind="짝 활동">

@@ -8,6 +8,7 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Checklist from '../../../components/Checklist.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
+import MapSim from '../../../components/MapSim.astro';
 
 const goals = [
   '받은 위치 값(0~100)을 서보모터의 각도로 바꿀 수 있다.',
@@ -100,6 +101,15 @@ const ready = [
   <Quiz q="map(80, 0, 100, 60, 120)의 결과는?" options={['96', '108', '120', '140']} answer={1}>
     새 범위의 폭은 60이에요. 80%만큼 가면 60 × 0.8 = 48이고, 처음 값 60에 더해 108이에요.
   </Quiz>
+
+  <h3 id="sim">시뮬레이션: map 움직여 보기</h3>
+  <p>Ⅰ-2-③에서 손끝의 거리를 0~100으로 바꿀 때 본 것과 같은 계산이에요. 이번에는 0~100을 받침대의 각도로 바꿔요.</p>
+  <MapSim id="d35p1-map" title="시뮬레이션: map(px, 0, 100, 처음, 끝)" inName="px" outName="각도" outUnit="도" inMin={0} inMax={100} outMin={30} outMax={150} value={50} />
+  <ol>
+    <li>px를 0, 25, 50, 100에 놓고 위 표의 결과와 견줘요.</li>
+    <li>"새 범위 뒤집기"를 눌러요. px가 커질 때 각도는 어떻게 되나요?</li>
+    <li>새 범위를 내 받침대의 범위(예: 위아래 60~120)로 바꿔 봐요. 같은 px에서 각도가 얼마나 덜 움직이나요?</li>
+  </ol>
 
   <h2 id="wire">실습 1: 연결하고 함수 확인하기</h2>
   <Callout type="warn" title="USB를 뽑고 연결해요">
