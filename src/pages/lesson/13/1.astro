@@ -1,0 +1,186 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '음성 인식이 말을 글로 바꾸는 과정을 설명할 수 있다.',
+  '마이크로 들은 말을 글로 바꾸는 프로그램을 실행할 수 있다.',
+  '글에서 키워드를 찾아 프로그램의 동작을 바꿀 수 있다.',
+];
+
+const stt = `import speech_recognition as sr
+
+r = sr.Recognizer()
+
+with sr.Microphone() as source:
+    r.adjust_for_ambient_noise(source, duration=1)      # 주변 소음에 맞추기
+    print('말해 보세요. (5초 안에)')
+    audio = r.listen(source, phrase_time_limit=5)
+
+try:
+    text = r.recognize_google(audio, language='ko-KR')
+    print('들은 말:', text)
+except sr.UnknownValueError:
+    print('알아듣지 못했어요.')
+except sr.RequestError:
+    print('인식 서버에 연결하지 못했어요. 인터넷을 확인해요.')`;
+
+const cmd = `import speech_recognition as sr
+
+r = sr.Recognizer()
+light = False              # 조명의 상태 (상태 변수)
+level = 50                 # 밝기 0~100
+
+
+def listen():
+    """마이크로 한 번 듣고 글을 돌려준다. 못 알아들으면 빈 글을 돌려준다."""
+    with sr.Microphone() as source:
+        print('\\n명령을 말해요: 켜 / 꺼 / 밝게 / 어둡게 / 끝')
+        audio = r.listen(source, phrase_time_limit=4)
+    try:
+        return r.recognize_google(audio, language='ko-KR')
+    except (sr.UnknownValueError, sr.RequestError):
+        return ''
+
+
+with sr.Microphone() as source:
+    r.adjust_for_ambient_noise(source, duration=1)
+
+while True:
+    text = listen()
+    print('들은 말:', text if text else '(없음)')
+
+    if '끝' in text:
+        print('프로그램을 끝내요.')
+        break
+    elif '켜' in text:
+        light = True
+    elif '꺼' in text:
+        light = False
+    elif '밝게' in text:
+        level = min(level + 25, 100)
+    elif '어둡게' in text:
+        level = max(level - 25, 0)
+
+    print('조명:', '켜짐' if light else '꺼짐', '/ 밝기:', level)`;
+
+const ready = [
+  { title: '내가 한 말이 글로 셸에 나왔다', desc: '' },
+  { title: '같은 문장을 세 번 말해 결과를 견주어 적었다', desc: '' },
+  { title: '"켜", "꺼", "밝게", "어둡게"로 상태가 바뀌고 "끝"으로 끝난다', desc: '' },
+  { title: '내 키워드를 하나 더했다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_voice.py' },
+];
+---
+<Lesson day={13} period={1} goals={goals}>
+  <h2 id="idea">카메라 말고 마이크</h2>
+  <p>지금까지는 카메라로 들어온 영상을 인식했어요. 인공지능이 알아보는 것은 영상만이 아니에요. 스마트 스피커와 휴대 전화의 음성 비서는 <strong>소리</strong>를 인식해요. 말을 글로 바꾸는 기술을 <strong>음성 인식</strong>(STT, Speech To Text)이라고 해요.</p>
+  <h3>말이 글이 되기까지</h3>
+  <ol>
+    <li>마이크가 공기의 떨림을 전기 신호로 바꾸고, 컴퓨터가 그것을 아주 짧은 간격으로 재어 <strong>숫자의 줄</strong>로 만들어요. 영상이 픽셀 숫자의 표였던 것처럼 소리도 숫자예요.</li>
+    <li>그 숫자에서 소리의 <strong>특징</strong>(어떤 높이의 소리가 얼마나 섞여 있는지)을 뽑아요.</li>
+    <li>학습된 모델이 특징을 보고 가장 그럴듯한 글자의 줄을 골라요.</li>
+  </ol>
+  <p>Ⅰ-1-②에서 본 영상 인식의 흐름(숫자 → 특징 → 판단)과 같아요.</p>
+  <Callout type="warn" title="내 목소리는 어디로 갈까요">
+    <p>오늘 쓰는 방법은 녹음한 소리를 <strong>인터넷으로 구글의 서버에 보내</strong> 글로 바꿔 와요. 그래서 인터넷이 있어야 하고, 내 목소리가 학교 밖의 컴퓨터로 나가요. 이름, 전화번호, 주소 같은 개인 정보는 말하지 않아요. MediaPipe가 내 컴퓨터 안에서만 계산하던 것과 다른 점이에요.</p>
+  </Callout>
+  <Quiz q="인터넷이 끊긴 상태에서 오늘의 프로그램을 실행하면?" options={['느리지만 된다', '말을 글로 바꾸지 못한다', '영어만 알아듣는다']} answer={1}>
+    소리를 서버로 보내야 글로 바꿀 수 있어요. 연결이 안 되면 RequestError가 나요. 그래서 코드에 그 경우를 대비한 줄이 들어 있어요.
+  </Quiz>
+
+  <h2 id="setup">준비: 라이브러리와 마이크</h2>
+  <p>Thonny의 <strong>도구 → 패키지 관리</strong>에서 두 가지를 찾아 설치해요. Ⅰ-1-③에서 한 것과 같은 방법이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>설치할 이름</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>SpeechRecognition</code></th><td>소리를 글로 바꾸는 일을 맡아요. 코드에서는 <code>speech_recognition</code>이라는 이름으로 불러와요.</td></tr>
+        <tr><th><code>PyAudio</code></th><td>마이크에서 소리를 받아 와요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>윈도우의 <strong>설정 → 시스템 → 소리 → 입력</strong>에서 마이크가 잡혀 있는지, 말할 때 막대가 움직이는지 먼저 봐요.</p>
+
+  <h2 id="stt">실습 1: 말을 글로 바꾸기</h2>
+  <p>새 파일에 아래 코드를 적고 <code>학번_voice.py</code>로 저장해 실행해요.</p>
+  <CodeBlock code={stt} lang="python" title="한 번 듣고 글로 바꾸기" result="'말해 보세요.'가 나온 뒤 말하면, 잠시 뒤 셸에 '들은 말: …'이 나와요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>sr.Microphone()</code></th><td>마이크를 열어요. <code>with</code> 안에서만 열려 있고 끝나면 스스로 닫혀요.</td></tr>
+        <tr><th><code>adjust_for_ambient_noise</code></th><td>1초 동안 주변 소음을 듣고, 어느 크기부터 말로 볼지 정해요.</td></tr>
+        <tr><th><code>r.listen(source, phrase_time_limit=5)</code></th><td>말을 듣고 녹음해요. 길어도 5초에서 끊어요.</td></tr>
+        <tr><th><code>recognize_google(audio, language='ko-KR')</code></th><td>녹음을 서버로 보내 한국어 글로 바꿔 와요.</td></tr>
+        <tr><th><code>try</code> … <code>except</code></th><td>잘못될 수 있는 일을 해 보고, 잘못되면 멈추지 않고 정해 둔 일을 해요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>try</code>와 <code>except</code>는 처음 나왔어요. 알아듣지 못하거나 인터넷이 끊기는 것은 프로그램의 잘못이 아니라 <strong>일어날 수 있는 일</strong>이에요. 그럴 때 오류로 멈추지 않도록 미리 대비해 두는 것을 <strong>예외 처리</strong>라고 해요. Ⅲ단원에서 통신이 끊길 때도 써요.</p>
+  <Memo id="d13p1-try" label="같은 문장을 세 번 말하고 결과를 그대로 적어요. 또박또박 / 빠르게 / 작은 소리로." rows={5} placeholder={`말한 문장: \n또박또박: \n빠르게: \n작은 소리로: `} />
+
+  <h2 id="cmd">실습 2: 말로 조작하기</h2>
+  <p>글로 바뀐 말에서 <strong>키워드</strong>를 찾아 프로그램의 상태를 바꿔요. "불 좀 켜 줘"든 "켜"든 글 안에 "켜"가 들어 있으면 같은 명령으로 봐요. 파이썬에서는 <code>'켜' in text</code>로 물어요.</p>
+  <p>새 파일에 아래 코드를 적고 <code>학번_voice2.py</code>로 저장해 실행해요. 진짜 조명은 Ⅱ단원에서 달아요. 지금은 조명의 상태를 변수로 흉내 내요.</p>
+  <CodeBlock code={cmd} lang="python" title="말로 조명 조작하기 (흉내)" result="'켜', '밝게'처럼 말할 때마다 조명의 상태와 밝기가 셸에 나와요. '끝'이라고 말하면 끝나요." />
+  <Quiz q="'불 꺼 줘'라고 말했는데 글이 '불 커 줘'로 바뀌어 왔어요. 프로그램은 어떻게 할까요?" options={['조명을 끈다', '아무 키워드에도 걸리지 않아 상태가 그대로다', '오류로 멈춘다']} answer={1}>
+    글에 "꺼"가 없으니 어느 조건에도 걸리지 않아요. 음성 인식은 비슷한 소리를 다른 글자로 바꿔 올 때가 있어요. 그래서 헷갈리기 쉬운 짧은 말보다 "조명 끄기"처럼 또렷이 구별되는 말을 키워드로 고르는 것이 좋아요.
+  </Quiz>
+  <Quiz q="'켜지 마'라고 말하면 어떻게 될까요?" options={['조명이 켜진다', '조명이 꺼진다', '아무 일도 없다']} answer={0}>
+    글에 "켜"가 들어 있어서 켜져요. 키워드를 찾는 방식은 말의 뜻을 이해하는 것이 아니라 글자가 들어 있는지만 봐요. 이 방식의 한계예요.
+  </Quiz>
+
+  <h2 id="activity">활동: 내 키워드 더하기</h2>
+  <Activity title="명령 하나 더하고 시험하기" time="약 12분" kind="짝 활동">
+    <ol>
+      <li>키워드 하나와 그에 따른 동작을 정해 코드에 더해요. (예: "최대"라고 하면 밝기 100, "상태"라고 하면 지금 상태를 한 번 더 알려 주기)</li>
+      <li>명령 다섯 개를 각각 두 번씩, 모두 열 번 말해요. 뜻한 대로 된 횟수를 세요.</li>
+      <li>잘못 알아들은 말이 있으면 키워드를 다른 말로 바꿔 다시 시험해요.</li>
+    </ol>
+    <Memo id="d13p1-add" label="더한 키워드와 동작, 열 번 가운데 성공한 횟수, 잘못 알아들은 말을 적어요." rows={5} placeholder={`더한 키워드와 동작: \n성공: 10번 가운데 \n잘못 알아들은 말: `} />
+    <Memo id="d13p1-compare" label="손동작으로 조작하는 것과 말로 조작하는 것, 각각 어떤 때에 더 알맞을까요? 한 가지씩 적어요." rows={3} />
+  </Activity>
+
+  <h2 id="unit">Ⅰ단원을 마치며</h2>
+  <p>Ⅰ단원에서 다룬 인식 방법을 한 표에 모았어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>인식</th><th>얻는 것</th><th>그것으로 만든 판단</th></tr></thead>
+      <tbody>
+        <tr><th>핸드 트래킹</th><td>손 랜드마크 21개</td><td>손끝의 위치, 손가락을 폈는지, 두 손끝 사이의 거리</td></tr>
+        <tr><th>페이스 메시</th><td>얼굴 랜드마크 468개</td><td>얼굴의 방향, 입 벌림(MAR), 얼굴의 위치와 크기</td></tr>
+        <tr><th>포즈 트래킹</th><td>몸 랜드마크 33개</td><td>손 들기, 어깨의 기울기</td></tr>
+        <tr><th>음성 인식</th><td>말을 바꾼 글</td><td>키워드가 들어 있는지</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>판단을 만들 때 되풀이해서 쓴 방법도 있어요.</p>
+  <ul>
+    <li><strong>좌표의 비교</strong>: y가 더 작으면 위에 있다.</li>
+    <li><strong>거리와 비율</strong>: 거리 하나보다 두 거리의 비율이 카메라와의 거리에 덜 흔들린다.</li>
+    <li><strong>기준값</strong>: 재 보고 정하고, 근거를 적는다.</li>
+    <li><strong>상태 변수</strong>: 앞의 상태를 기억했다가 바뀐 순간에만 반응한다.</li>
+    <li><strong>이어진 시간</strong>: 충분히 이어질 때만 반응해 헛짚음을 줄인다.</li>
+  </ul>
+  <Callout title="다음 시간은 수행평가 ①">
+    <p>다음 시간에 Ⅰ단원에서 배운 것으로 실기 평가를 봐요. 평가 방법과 준비할 것은 수업 시간에 안내해요. 위의 표와 다섯 가지 방법을 내 코드에서 찾아보며 복습해요.</p>
+  </Callout>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_voice.py</code>와 <code>학번_voice2.py</code>를 구글 클래스룸의 Ⅰ-4-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d13p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>말을 글로 바꾸는 기술을 <Blank answer="음성 인식|음성인식|STT" label="첫째 빈칸" />이라고 해요. 오늘 쓴 방법은 녹음한 소리를 <Blank answer="인터넷|서버|구글 서버" label="둘째 빈칸" />으로 보내 글로 바꿔 와요. 알아듣지 못하거나 연결이 끊겨도 멈추지 않게 <code>try</code>와 <code><Blank answer="except" label="셋째 빈칸" /></code>로 대비하는 것을 예외 처리라고 해요. 글 안에 키워드가 들어 있는지는 <code>'켜' <Blank answer="in" label="넷째 빈칸" /> text</code>로 물어요.</p>
+  </Fill>
+</Lesson>

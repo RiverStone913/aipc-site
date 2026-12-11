@@ -1,0 +1,146 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '포즈 모델로 몸의 랜드마크 33개를 찾아 화면에 표시할 수 있다.',
+  '관절 좌표를 견주어 손을 들었는지 판단할 수 있다.',
+  '내가 정한 동작의 조건을 좌표의 비교로 나타낼 수 있다.',
+];
+
+const pose = `import cv2
+import mediapipe as mp
+
+mp_pose = mp.solutions.pose
+mp_drawing = mp.solutions.drawing_utils
+pose = mp_pose.Pose()
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.pose_landmarks:                       # 몸은 한 사람만 찾는다
+        mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+        lm = result.pose_landmarks.landmark
+
+    cv2.imshow('Pose', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const raise = `        # 손목(15, 16)이 어깨(11, 12)보다 위에 있으면 손을 든 것
+        a_up = lm[15].y < lm[11].y
+        b_up = lm[16].y < lm[12].y
+
+        if a_up and b_up:
+            text = 'BOTH HANDS UP'
+        elif a_up or b_up:
+            text = 'ONE HAND UP'
+        else:
+            text = 'DOWN'
+        cv2.putText(frame, text, (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)`;
+
+const vis = `        seen = lm[15].visibility > 0.5 and lm[11].visibility > 0.5   # 둘 다 보일 때만
+        a_up = seen and lm[15].y < lm[11].y`;
+
+const ready = [
+  { title: '몸 위에 관절 점과 연결선이 그려졌다', desc: '상반신이 화면에 들어오도록 조금 물러나 앉아요.' },
+  { title: '손을 들면 화면의 글자가 바뀐다', desc: '' },
+  { title: '내가 정한 동작 하나를 조건으로 만들어 넣었다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_pose.py' },
+];
+---
+<Lesson day={11} period={1} goals={goals}>
+  <h2 id="idea">손, 얼굴, 그리고 몸</h2>
+  <p>동작으로 조작하는 게임이나 운동 자세를 봐 주는 앱은 몸 전체를 봐요. MediaPipe의 <strong>포즈</strong> 모델은 몸에서 랜드마크 <strong>33개</strong>를 찾아요. 어깨, 팔꿈치, 손목, 엉덩이, 무릎, 발목 같은 관절이에요.</p>
+  <p>코드의 뼈대는 이번에도 같아요. 달라지는 곳만 봐요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>하는 일</th><th>손</th><th>얼굴</th><th>몸</th></tr></thead>
+      <tbody>
+        <tr><th>찾는 도구</th><td><code>Hands()</code></td><td><code>FaceMesh()</code></td><td><code>Pose()</code></td></tr>
+        <tr><th>결과가 든 곳</th><td><code>multi_hand_landmarks</code></td><td><code>multi_face_landmarks</code></td><td><code>pose_landmarks</code></td></tr>
+        <tr><th>랜드마크의 수</th><td>21</td><td>468</td><td>33</td></tr>
+        <tr><th>한 번에 찾는 수</th><td>여러 손</td><td>여러 얼굴</td><td><strong>한 사람</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>포즈는 한 사람만 찾아요. 그래서 결과의 이름에 <code>multi</code>가 없고, <code>[0]</code>으로 첫째를 고를 필요도 없어요.</p>
+
+  <h2 id="pose">실습 1: 몸의 랜드마크 그리기</h2>
+  <p>새 파일에 아래 코드를 적고 <code>학번_pose.py</code>로 저장해 실행해요. 의자를 조금 뒤로 빼서 <strong>상반신이 화면에 다 들어오게</strong> 앉아요.</p>
+  <CodeBlock code={pose} lang="python" title="몸의 랜드마크 33개" result="얼굴, 어깨, 팔, 몸통 위에 점과 연결선이 그려져요." />
+  <h3>자주 쓰는 번호</h3>
+  <p>몸의 랜드마크는 좌우가 한 쌍씩이에요. 홀수 번호와 짝수 번호가 서로 반대쪽이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부위</th><th>번호 (한쪽, 반대쪽)</th></tr></thead>
+      <tbody>
+        <tr><th>코</th><td>0</td></tr>
+        <tr><th>어깨</th><td>11, 12</td></tr>
+        <tr><th>팔꿈치</th><td>13, 14</td></tr>
+        <tr><th>손목</th><td>15, 16</td></tr>
+        <tr><th>엉덩이</th><td>23, 24</td></tr>
+        <tr><th>무릎</th><td>25, 26</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="화면에 상반신만 보여요. 무릎(25, 26번)의 좌표는 어떻게 될까요?" options={['좌표가 없어서 오류가 난다', '보이지 않아도 짐작한 좌표가 들어 있다', '0, 0이 들어 있다']} answer={1}>
+    포즈 모델은 보이지 않는 관절도 어디쯤 있을지 짐작해서 좌표를 줘요. 대신 랜드마크마다 "얼마나 잘 보이는가"를 나타내는 visibility 값이 함께 들어 있어요. 이 값이 낮으면 믿기 어려운 좌표예요.
+  </Quiz>
+
+  <h2 id="raise">실습 2: 손을 들었는지 알아채기</h2>
+  <p>손을 들면 손목이 어깨보다 위로 올라가요. 화면 좌표에서 "위"는 y가 작은 쪽이었어요. Ⅰ-2-②에서 손가락을 폈는지 볼 때와 같은 방법이에요.</p>
+  <p class="formula"><strong>손을 들었다 = 손목의 y &lt; 어깨의 y</strong></p>
+  <p><code>lm = result.pose_landmarks.landmark</code> 아래에 이어서 적어요.</p>
+  <CodeBlock code={raise} lang="python" title="손 들기 판단" result="두 손을 들면 BOTH HANDS UP, 한 손만 들면 ONE HAND UP, 내리면 DOWN이 나와요." />
+  <p><code>and</code>는 둘 다 맞을 때, <code>or</code>는 하나라도 맞을 때 참이에요. 둘 다 든 경우를 먼저 물어봐야 해요.</p>
+  <Quiz q="if의 순서를 바꿔 'a_up or b_up'을 먼저 물어보면 두 손을 들었을 때 무엇이 나올까요?" options={['BOTH HANDS UP', 'ONE HAND UP', 'DOWN']} answer={1}>
+    두 손을 들면 "하나라도 들었다"도 참이에요. 먼저 물어본 조건에 걸려서 ONE HAND UP이 나오고 아래 조건은 보지 않아요. 더 좁은 조건을 먼저 물어봐야 해요.
+  </Quiz>
+  <Callout title="보이지 않는 관절은 믿지 않기">
+    <p>손이 화면 밖에 있을 때 엉뚱한 판단이 나오면 visibility를 조건에 더해요.</p>
+    <CodeBlock code={vis} lang="python" />
+  </Callout>
+
+  <h2 id="activity">활동: 내 동작 만들기</h2>
+  <Activity title="동작 하나를 정해 조건으로 나타내기" time="약 15분" kind="짝 활동">
+    <p>아래에서 하나를 고르거나 새로 정해요. 먼저 <strong>말로 조건을 쓰고</strong>, 그다음 코드로 옮겨요.</p>
+    <ol>
+      <li><strong>만세</strong>: 두 손목이 모두 코보다 위에 있다.</li>
+      <li><strong>팔 벌리기</strong>: 두 손목 사이의 가로 거리가 두 어깨 사이의 가로 거리의 2배보다 크다.</li>
+      <li><strong>한쪽으로 기울이기</strong>: 코의 x가 두 어깨의 한가운데 x에서 많이 벗어났다.</li>
+    </ol>
+    <p>동작을 하면 화면에 영문으로 이름이 나오게 해요. 짝이 10번 해 보고 몇 번 알아채는지 세요.</p>
+    <Memo id="d11p1-rule" label="내가 정한 동작과 조건을 말로 적고, 코드로 옮긴 줄을 붙여 넣어요." rows={6} placeholder={`동작: \n조건(말로): \n코드: `} />
+    <Memo id="d11p1-test" label="10번 가운데 몇 번 알아챘나요? 놓치거나 헛짚은 때는 어떤 때였나요?" rows={3} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_pose.py</code>를 구글 클래스룸의 Ⅰ-4-① 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 써요.</p>
+  </Callout>
+  <Checklist id="d11p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>포즈 모델은 몸에서 랜드마크 <Blank answer="33" label="첫째 빈칸" />개를 찾고, 한 번에 <Blank answer="한|1|한 명" label="둘째 빈칸" /> 사람만 찾아요. 어깨는 11, 12번이고 손목은 <Blank answer="15, 16|15,16|15 16|15와 16" label="셋째 빈칸" />번이에요. 손을 들었는지는 손목의 y가 어깨의 y보다 <Blank answer="작|작은|작다" label="넷째 빈칸" />은지로 판단해요.</p>
+  </Fill>
+  <p>다음 시간에는 두 어깨의 높이를 견주어 자세가 기울었는지 알아내요.</p>
+</Lesson>

@@ -1,0 +1,115 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '두 어깨의 좌표로 어깨의 기울기를 수치로 나타낼 수 있다.',
+  '직접 잰 값을 근거로 바른 자세의 기준을 정할 수 있다.',
+  '판단 결과에 따라 화면의 표시를 다르게 할 수 있다.',
+];
+
+const tilt = `    if result.pose_landmarks:
+        lm = result.pose_landmarks.landmark
+
+        ax, ay = int(lm[11].x * w), int(lm[11].y * h)      # 한쪽 어깨
+        bx, by = int(lm[12].x * w), int(lm[12].y * h)      # 반대쪽 어깨
+
+        diff = abs(ay - by)                                # 두 어깨의 높이 차이
+        width = abs(ax - bx)                               # 두 어깨 사이의 가로 거리
+        tilt = diff / width if width > 0 else 0            # 기울어진 정도 (비율)
+
+        good = tilt < TILT_MAX
+        color = (0, 255, 0) if good else (0, 0, 255)       # 바르면 초록, 기울면 빨강
+
+        cv2.line(frame, (ax, ay), (bx, by), color, 4)
+        cv2.circle(frame, (ax, ay), 8, color, -1)
+        cv2.circle(frame, (bx, by), 8, color, -1)
+        cv2.putText(frame, f'tilt {tilt:.2f}', (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, color, 2)
+        cv2.putText(frame, 'GOOD' if good else 'TILTED', (20, 80),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, color, 2)`;
+
+const ready = [
+  { title: '두 어깨를 잇는 선과 tilt 값이 나온다', desc: '' },
+  { title: '바르게 앉았을 때와 기울였을 때의 tilt 값을 재었다', desc: '' },
+  { title: '내 기준값을 정해 TILT_MAX를 고쳤다', desc: '' },
+  { title: '기울이면 선이 빨갛게 바뀌고 TILTED가 나온다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_posture.py' },
+];
+---
+<Lesson day={12} period={1} goals={goals}>
+  <h2 id="idea">자세를 봐 주는 프로그램</h2>
+  <p>오래 앉아 있으면 한쪽으로 기대거나 턱을 괴게 돼요. 그러면 한쪽 어깨가 내려가요. 오늘과 다음 시간에 걸쳐 <strong>자세가 기울면 알려 주는 프로그램</strong>을 만들어요.</p>
+  <ul>
+    <li>오늘: 어깨가 얼마나 기울었는지 숫자로 나타내고, 기준을 정해 판단해요.</li>
+    <li>다음 시간: 기운 자세가 이어지면 글과 소리로 알려요.</li>
+  </ul>
+  <p>지난 시간에 본 것처럼 어깨는 11번과 12번이에요.</p>
+
+  <h2 id="measure">기울기를 숫자로</h2>
+  <p>바르게 앉으면 두 어깨의 높이가 같아요. 화면 좌표로는 두 어깨의 <strong>y가 같다</strong>는 뜻이에요. 기울수록 두 y의 차이가 커져요.</p>
+  <p>그런데 차이를 픽셀로만 쓰면 카메라와의 거리에 따라 값이 달라져요. Ⅰ-3에서 한 것처럼 비율로 만들어요. 높이 차이를 두 어깨 사이의 가로 거리로 나눠요.</p>
+  <p class="formula"><strong>tilt = 두 어깨의 높이 차이 ÷ 두 어깨 사이의 가로 거리</strong></p>
+  <Quiz q="한쪽 어깨가 (200, 300), 반대쪽 어깨가 (400, 330)에 있어요. tilt는?" options={['0.10', '0.15', '0.30', '30']} answer={1}>
+    높이 차이는 |300 − 330| = 30, 가로 거리는 |200 − 400| = 200이에요. 30 ÷ 200 = 0.15예요.
+  </Quiz>
+  <p><code>abs()</code>는 절댓값이에요. 어느 쪽 어깨가 더 높든 차이를 양수로 만들어 줘요.</p>
+
+  <h2 id="tilt">실습 1: 어깨의 기울기 재기</h2>
+  <p>지난 시간의 <code>학번_pose.py</code>를 열어 <code>학번_posture.py</code>라는 이름으로 새로 저장해요(<strong>파일 → 다른 이름으로 저장</strong>). 준비 부분에 기준값을 더해요.</p>
+  <CodeBlock code={`TILT_MAX = 0.10        # 이보다 작으면 바른 자세로 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄" />
+  <p>몸을 찾았을 때의 부분을 아래처럼 바꿔요.</p>
+  <CodeBlock code={tilt} lang="python" title="어깨의 기울기와 판단" result="두 어깨를 잇는 선이 그려져요. 바르게 앉으면 초록, 한쪽으로 기울이면 빨강으로 바뀌어요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>diff / width if width &gt; 0 else 0</code></th><td>가로 거리가 0이면 나눌 수 없어 오류가 나요. 그때는 0으로 둬요.</td></tr>
+        <tr><th><code>good = tilt &lt; TILT_MAX</code></th><td>판단 결과를 참·거짓으로 변수에 담아요.</td></tr>
+        <tr><th><code>(0, 255, 0) if good else (0, 0, 255)</code></th><td>참이면 앞의 값을, 거짓이면 뒤의 값을 골라요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>판단 결과를 <code>good</code>이라는 변수 하나에 담아 두고, 선의 색과 글자를 모두 그 변수로 정했어요. 이렇게 해 두면 다음 시간에 소리를 더할 때도 <code>good</code>만 보면 돼요.</p>
+
+  <h2 id="th">실습 2: 내 기준 정하기</h2>
+  <p>기준값 0.10은 임시예요. 책상과 의자, 카메라의 위치에 따라 달라지므로 재 보고 정해요.</p>
+  <Memo id="d12p1-measure" label="세 가지 자세에서 tilt 값을 5초쯤 지켜보고 범위로 적어요." rows={4} placeholder={`바르게 앉았을 때: \n한쪽 팔로 턱을 괴었을 때: \n옆 사람 쪽으로 기대었을 때: `} />
+  <Memo id="d12p1-th" label="기준값을 얼마로 정했나요? 근거를 위의 값을 들어 적어요." rows={3} />
+  <Quiz q="바르게 앉아 있는데 TILTED가 자꾸 깜빡여요. 고쳐 볼 것은?" options={['TILT_MAX를 더 작게 한다', 'TILT_MAX를 더 크게 한다', 'abs를 지운다']} answer={1}>
+    바른 자세의 tilt가 기준값을 넘나들고 있다는 뜻이에요. 기준값을 조금 키워요. 랜드마크는 가만히 있어도 조금씩 떨리기 때문에, 바른 자세의 값보다 여유를 두고 정해야 해요.
+  </Quiz>
+
+  <h2 id="activity">활동: 이 기준의 빈틈 찾기</h2>
+  <Activity title="어깨만으로는 알 수 없는 자세" time="약 10분" kind="짝 활동">
+    <p>어깨의 높이만 보는 기준에는 빈틈이 있어요. 짝과 함께 아래를 시험하고, 프로그램이 어떻게 판단하는지 적어요.</p>
+    <ol>
+      <li>두 어깨의 높이는 같게 둔 채, 고개만 앞으로 쭉 내민다(거북목 자세).</li>
+      <li>등을 구부려 몸 전체를 앞으로 숙인다.</li>
+      <li>카메라를 조금 비스듬히 놓고 바르게 앉는다.</li>
+    </ol>
+    <Memo id="d12p1-gap" label="각 경우에 GOOD과 TILTED 가운데 무엇이 나왔나요? 사람이 보기에는 어떤 자세인가요?" rows={4} />
+    <Memo id="d12p1-idea" label="거북목 자세를 알아채려면 어떤 랜드마크를 어떻게 견주면 될까요? 생각을 적어요." rows={3} />
+  </Activity>
+  <Callout title="프로그램이 보는 것과 사람이 보는 것">
+    <p>프로그램은 우리가 정해 준 조건만 봐요. 조건에 들어 있지 않은 것은 아무리 나쁜 자세여도 "좋음"이라고 해요. 인식 프로그램을 만들 때는 <strong>무엇을 놓치는지</strong>를 함께 적어 두는 것이 중요해요.</p>
+  </Callout>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_posture.py</code>를 구글 클래스룸의 Ⅰ-4-② 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 써요.</p>
+  </Callout>
+  <Checklist id="d12p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>어깨의 랜드마크는 11번과 <Blank answer="12" label="첫째 빈칸" />번이에요. 기울기는 두 어깨의 <Blank answer="높이|y|세로" label="둘째 빈칸" /> 차이를 두 어깨 사이의 가로 거리로 나눈 비율로 나타냈어요. 차이를 양수로 만들 때는 <code><Blank answer="abs" label="셋째 빈칸" />()</code>를 써요. 랜드마크는 가만히 있어도 조금씩 떨리므로 기준값에는 <Blank answer="여유" label="넷째 빈칸" />를 둬요.</p>
+  </Fill>
+  <p>다음 시간에는 기운 자세가 이어질 때 글과 소리로 알려 주는 기능을 더해요.</p>
+</Lesson>

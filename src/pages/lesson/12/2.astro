@@ -1,0 +1,143 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '기운 자세가 일정 시간 이어질 때만 알리도록 조건을 만들 수 있다.',
+  '판단 결과를 소리로 알리고, 알림이 너무 잦지 않게 간격을 둘 수 있다.',
+  '화면에 한글을 표시하는 방법을 쓸 수 있다.',
+];
+
+const hold = `        if good:
+            bad_frames = 0
+        else:
+            bad_frames += 1                        # 기운 채로 이어진 프레임 수
+
+        warn = bad_frames >= HOLD_FRAMES           # 충분히 오래 기울었을 때만 경고
+        if warn:
+            cv2.putText(frame, 'SIT UP STRAIGHT!', (20, 130),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)`;
+
+const beep = `        now = time.time()
+        if warn and now - last_beep >= BEEP_GAP:   # 마지막 알림에서 충분히 지났을 때만
+            winsound.Beep(880, 200)                # 880Hz의 소리를 0.2초
+            last_beep = now`;
+
+const hangul = `from PIL import Image, ImageDraw, ImageFont
+
+FONT = ImageFont.truetype('C:/Windows/Fonts/malgun.ttf', 32)     # 맑은 고딕
+
+
+def put_korean(frame, text, pos, color):
+    """frame에 한글을 쓴 새 영상을 돌려준다. color는 (B, G, R)."""
+    img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    ImageDraw.Draw(img).text(pos, text, font=FONT, fill=(color[2], color[1], color[0]))
+    return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)`;
+
+const ready = [
+  { title: '잠깐 기울였을 때는 경고가 나오지 않는다', desc: '' },
+  { title: '기운 채로 2초쯤 있으면 경고 글자가 나온다', desc: '' },
+  { title: '경고 중에 소리가 나고, 정한 간격으로만 되풀이된다', desc: '스피커나 이어폰이 필요해요.' },
+  { title: '내 알림 방식을 정해 고쳤다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
+];
+---
+<Lesson day={12} period={2} goals={goals}>
+  <h2 id="idea">알아챈 것을 알려 주기</h2>
+  <p>지난 시간에 어깨가 기울었는지 판단해 선의 색을 바꿨어요. 그런데 공부하는 동안 화면의 선을 계속 보고 있지는 않아요. 프로그램이 <strong>먼저 알려 줘야</strong> 쓸모가 있어요.</p>
+  <p>Ⅰ-1-①에서 본 에이전트의 흐름으로 보면, 지금까지 만든 것은 "인식"과 "판단"이고 오늘 만드는 것이 "행동"이에요. 알림에는 두 가지를 정해야 해요.</p>
+  <ul class="cards">
+    <li class="card"><span class="tag">언제</span><h3>잠깐은 봐주기</h3><p>물건을 집으려고 잠깐 기울인 것까지 알리면 귀찮아서 꺼 버려요. 기운 자세가 <strong>이어질 때만</strong> 알려요.</p></li>
+    <li class="card"><span class="tag">얼마나 자주</span><h3>한 번 알렸으면 쉬기</h3><p>기운 내내 소리가 울리면 시끄러워요. 한 번 알린 뒤에는 <strong>간격</strong>을 둬요.</p></li>
+  </ul>
+
+  <h2 id="hold">실습 1: 이어질 때만 경고하기</h2>
+  <p>Ⅰ-3-②에서 하품을 가릴 때 쓴 방법이에요. 기운 채로 이어진 프레임의 수를 세어, 그 수가 충분히 클 때만 경고해요.</p>
+  <p><code>학번_posture.py</code>를 열고 준비 부분에 더해요.</p>
+  <CodeBlock code={`HOLD_FRAMES = 60       # 이만큼 넘게 이어져야 경고 (1초에 30프레임쯤이면 2초)
+bad_frames = 0`} lang="python" title="준비 부분에 더할 줄" />
+  <p><code>GOOD</code> / <code>TILTED</code>를 쓰는 줄 아래에 이어서 적어요.</p>
+  <CodeBlock code={hold} lang="python" title="이어진 프레임 수로 경고하기" result="기울인 채로 2초쯤 있으면 빨간 경고 글자가 나오고, 바로 앉으면 사라져요." />
+  <Quiz q="기운 채로 50프레임이 지났을 때 잠깐 바르게 앉았다가 다시 기울였어요. bad_frames는?" options={['50에서 이어서 센다', '0부터 다시 센다', '60이 된다']} answer={1}>
+    바르게 앉은 순간 bad_frames가 0이 돼요. "끊기지 않고 이어진" 프레임만 세는 것이에요.
+  </Quiz>
+
+  <h2 id="beep">실습 2: 소리로 알리기</h2>
+  <p>윈도우에는 간단한 소리를 내는 <code>winsound</code>가 들어 있어 따로 설치하지 않아도 돼요. 맨 위의 불러오기 부분에 두 줄을 더해요.</p>
+  <CodeBlock code={`import time
+import winsound`} lang="python" title="불러오기 부분에 더할 줄" />
+  <p>준비 부분에 더해요.</p>
+  <CodeBlock code={`BEEP_GAP = 5           # 알림 사이의 간격(초)
+last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="준비 부분에 더할 줄" />
+  <p>경고 글자를 쓰는 줄 아래(<code>if warn:</code>의 바깥, 같은 들여쓰기)에 이어서 적어요.</p>
+  <CodeBlock code={beep} lang="python" title="간격을 두고 소리 내기" result="경고가 뜨면 '삑' 소리가 나고, 계속 기울어 있으면 5초마다 한 번씩 다시 나요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>time.time()</code></th><td>지금 시각을 초로 돌려줘요. 두 시각을 빼면 그 사이에 흐른 시간이 나와요.</td></tr>
+        <tr><th><code>now - last_beep &gt;= BEEP_GAP</code></th><td>마지막 알림에서 5초가 넘게 지났는지 물어요.</td></tr>
+        <tr><th><code>winsound.Beep(880, 200)</code></th><td>880Hz의 소리를 200밀리초 동안 내요. 숫자가 클수록 높은 소리예요.</td></tr>
+        <tr><th><code>last_beep = now</code></th><td>방금 알린 시각을 기억해 둬요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Order q="경고 상태가 이어질 때 소리에 관한 일을 순서대로 놓아 보세요." items={[
+    '지금 시각을 잰다',
+    '마지막 알림에서 간격만큼 지났는지 본다',
+    '지났으면 소리를 낸다',
+    '지금 시각을 마지막 알림 시각으로 기억한다',
+  ]}>
+    "앞의 것을 기억했다가 지금과 견준다"는 여기서도 같아요. 이번에 기억하는 것은 위치나 상태가 아니라 시각이에요.
+  </Order>
+  <Callout type="warn" title="소리가 나는 동안 화면이 멈칫해요">
+    <p><code>winsound.Beep</code>은 소리가 끝날 때까지 프로그램을 멈춰 세워요. 그래서 소리의 길이를 0.2초처럼 짧게 해요. 길게 하면 영상이 뚝뚝 끊겨요. 소리가 나지 않으면 스피커나 이어폰이 연결되어 있는지, 소리가 꺼져 있지 않은지 봐요.</p>
+  </Callout>
+  <Callout title="주파수는 Ⅱ단원에서 다시 나와요">
+    <p>880이라는 숫자는 1초에 880번 떨리는 소리라는 뜻이에요. Ⅱ단원에서 보드에 버저를 달아 소리를 낼 때도 이 숫자로 음높이를 정해요.</p>
+  </Callout>
+
+  <h2 id="hangul">더 해 보기: 화면에 한글 쓰기</h2>
+  <p><code>cv2.putText</code>는 한글을 쓰지 못해요. 한글이 필요하면 그림을 다루는 다른 라이브러리(Pillow)에 잠깐 맡겨요. 준비 부분에 아래를 더해요. 맨 위에 <code>import numpy as np</code>도 있어야 해요.</p>
+  <CodeBlock code={hangul} lang="python" title="한글을 쓰는 함수" />
+  <p>쓸 때는 이렇게 해요. 이 함수는 글자를 쓴 <strong>새 영상</strong>을 돌려주므로 <code>frame =</code>으로 받아야 해요.</p>
+  <CodeBlock code={`            frame = put_korean(frame, '허리를 펴세요', (20, 100), (0, 0, 255))`} lang="python" />
+  <p>OpenCV는 BGR, Pillow는 RGB 순서를 써서 오갈 때마다 색 순서를 바꿨어요. Ⅰ-2-①에서 배운 그 변환이에요.</p>
+
+  <h2 id="activity">활동: 내 알림 정하기</h2>
+  <Activity title="쓸 만한 알림으로 다듬기" time="약 12분" kind="혼자 하는 활동">
+    <p>알림은 너무 둔하면 쓸모가 없고, 너무 예민하면 꺼 버리게 돼요. 내가 실제로 공부할 때 쓴다고 생각하고 세 값을 정해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>값</th><th>뜻</th></tr></thead>
+        <tbody>
+          <tr><th><code>TILT_MAX</code></th><td>얼마나 기울어야 기울었다고 볼까</td></tr>
+          <tr><th><code>HOLD_FRAMES</code></th><td>얼마나 이어져야 알릴까</td></tr>
+          <tr><th><code>BEEP_GAP</code></th><td>한 번 알린 뒤 얼마나 쉴까</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>그리고 하나를 더해요. 경고가 이어진 시간에 따라 소리가 달라지게 하거나(예: 10초가 넘으면 더 높은 소리), 바른 자세로 돌아왔을 때 짧은 칭찬 소리를 내는 것 가운데 하나를 골라 만들어요.</p>
+    <Memo id="d12p2-set" label="세 값을 얼마로 정했고 왜 그렇게 했는지 적어요." rows={4} placeholder={`TILT_MAX: \nHOLD_FRAMES: \nBEEP_GAP: \n까닭: `} />
+    <Memo id="d12p2-add" label="더한 기능과 코드 줄을 적어요." rows={4} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_posture.py</code>를 구글 클래스룸의 Ⅰ-4-② 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d12p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>잠깐 기울인 것까지 알리지 않으려고, 기운 채로 <Blank answer="이어진|연속된|이어지는" label="첫째 빈칸" /> 프레임 수를 세어 충분히 클 때만 경고했어요. 알림이 너무 잦지 않게 하려고 마지막으로 알린 <Blank answer="시각|시간" label="둘째 빈칸" />을 기억해 두고 간격을 뒀어요. 지금 시각은 <code>time.<Blank answer="time" label="셋째 빈칸" />()</code>으로 얻어요. <code>winsound.Beep</code>의 첫째 숫자는 소리의 <Blank answer="주파수|높이|음높이" label="넷째 빈칸" />예요.</p>
+  </Fill>
+  <p>다음 시간에는 카메라 대신 마이크를 써요. 말을 글로 바꾸고, 말로 프로그램을 조작해요.</p>
+</Lesson>
