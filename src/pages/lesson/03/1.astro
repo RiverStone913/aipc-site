@@ -1,0 +1,186 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Reveal from '../../../components/Reveal.astro';
+
+const goals = [
+  '컴퓨터가 이미지를 픽셀의 숫자로 받아들이고, 그 숫자에서 특징을 뽑아낸다는 것을 설명할 수 있다.',
+  '합성곱 신경망(CNN)이 단순한 특징에서 복잡한 특징으로 나아가며 이미지를 분석하는 과정을 설명할 수 있다.',
+  'MediaPipe가 주는 랜드마크가 무엇이고 어떤 값으로 되어 있는지 말할 수 있다.',
+];
+
+// 8×8 밝기 격자: 왼쪽은 어둡고 오른쪽은 밝다(세로 경계가 4열과 5열 사이)
+const grid = [
+  [20, 22, 25, 21, 200, 205, 210, 208],
+  [18, 24, 23, 26, 198, 207, 204, 211],
+  [21, 20, 27, 24, 203, 201, 209, 206],
+  [23, 19, 22, 25, 199, 206, 208, 210],
+  [20, 25, 21, 23, 202, 204, 207, 205],
+  [22, 21, 24, 20, 201, 208, 206, 209],
+  [19, 23, 26, 22, 204, 203, 210, 207],
+  [24, 20, 23, 21, 200, 205, 209, 208],
+];
+const C = 44;
+
+const taskItems = [
+  { text: '갤러리의 사진을 "음식", "풍경", "사람"으로 나눈다', answer: 0 },
+  { text: 'CCTV 화면에서 사람이 있는 자리에 네모를 그린다', answer: 1 },
+  { text: '화상 회의에서 사람만 남기고 배경을 흐리게 한다', answer: 2 },
+  { text: '손가락 마디 21곳의 위치를 점으로 찍는다', answer: 3 },
+  { text: '도로 사진에서 차와 신호등을 찾아 위치를 표시한다', answer: 1 },
+  { text: '운동하는 사람의 어깨, 팔꿈치, 무릎 위치를 따라간다', answer: 3 },
+];
+---
+<Lesson day={3} period={1} goals={goals}>
+  <h2 id="start">컴퓨터에게 사진은 숫자표예요</h2>
+  <p>사진을 아주 크게 키우면 작은 네모 칸이 보여요. 이 칸 하나를 <strong>픽셀</strong>이라고 해요. 컴퓨터는 사진을 "픽셀마다 밝기가 얼마인지 적은 표"로 받아들여요. 0은 까만색, 255는 흰색이에요.</p>
+  <p>아래는 가로 8칸, 세로 8칸짜리 아주 작은 흑백 사진과, 컴퓨터가 받아들인 숫자예요.</p>
+
+  <figure>
+    <svg viewBox={`0 0 ${C * 8 + 2} ${C * 8 + 2}`} width="360" role="img" aria-labelledby="px-t px-d">
+      <title id="px-t">8×8 픽셀의 밝기 값</title>
+      <desc id="px-d">왼쪽 네 열은 20 안팎의 어두운 값이고 오른쪽 네 열은 200 안팎의 밝은 값이다. 넷째 열과 다섯째 열 사이에서 값이 크게 바뀐다.</desc>
+      {grid.map((row, y) => row.map((v, x) => (
+        <g>
+          <rect x={x * C + 1} y={y * C + 1} width={C} height={C} fill={`rgb(${v},${v},${v})`} stroke="#7a879c" stroke-width="1" />
+          <text x={x * C + 1 + C / 2} y={y * C + 1 + C / 2 + 5} text-anchor="middle" font-size="14" font-family="monospace" fill={v > 120 ? '#16264a' : '#fff'}>{v}</text>
+        </g>
+      )))}
+    </svg>
+    <figcaption>사람 눈에는 "왼쪽은 어둡고 오른쪽은 밝은 그림"이지만, 컴퓨터에게는 숫자 64개예요.</figcaption>
+  </figure>
+
+  <Callout title="색이 있는 사진은?">
+    <p>색이 있는 사진은 픽셀 하나에 숫자가 세 개 들어 있어요. 빨강(R), 초록(G), 파랑(B)의 세기예요. 가로 640, 세로 480짜리 웹캠 영상 한 장은 640 × 480 × 3 = 921,600개의 숫자예요. 웹캠은 이런 장면을 1초에 30장쯤 보내요.</p>
+  </Callout>
+
+  <Quiz q="위 그림에서 '물체의 경계'가 있을 만한 곳은 어디일까요?" options={['첫째 열과 둘째 열 사이', '넷째 열과 다섯째 열 사이', '일곱째 열과 여덟째 열 사이']} answer={1}>
+    이웃한 픽셀의 값이 20 안팎에서 200 안팎으로 크게 뛰는 곳이에요. 밝기가 갑자기 바뀌는 곳이 물체의 가장자리일 가능성이 커요.
+  </Quiz>
+
+  <h2 id="feature">특징 추출: 숫자에서 쓸모 있는 것 골라내기</h2>
+  <p>숫자 90만 개를 그대로 보고 "손이다"라고 말할 수는 없어요. 먼저 숫자들 사이에서 <strong>의미 있는 모양</strong>을 뽑아내야 해요. 이것을 <strong>특징 추출</strong>이라고 해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>무엇을 보나</th><th>찾아내는 것</th><th>쓰이는 곳</th></tr></thead>
+      <tbody>
+        <tr><th>밝기가 갑자기 바뀌는 곳</th><td>경계선</td><td>얼굴에서 눈, 코, 입의 가장자리</td></tr>
+        <tr><th>되풀이되는 무늬</th><td>질감, 결</td><td>지문의 곡선 무늬</td></tr>
+        <tr><th>곧은 선과 모서리</th><td>윤곽, 형태</td><td>도로의 차선</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>필터로 훑기</h3>
+  <p>경계를 찾는 방법은 생각보다 단순해요. <strong>이웃한 두 픽셀의 차</strong>를 구하면 돼요. 위 그림의 첫 줄로 해 봐요.</p>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>밝기</th><td>20</td><td>22</td><td>25</td><td>21</td><td>200</td><td>205</td><td>210</td><td>208</td></tr>
+        <tr><th>오른쪽 값 − 내 값</th><td>2</td><td>3</td><td>−4</td><td><strong>179</strong></td><td>5</td><td>5</td><td>−2</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>차가 큰 곳이 한 군데 뚜렷하게 드러나요. "오른쪽 값에서 내 값을 뺀다"는 작은 계산 규칙을 <strong>필터</strong>라고 하고, 필터를 사진 전체에 한 칸씩 옮겨 가며 계산하는 일을 <strong>합성곱</strong>이라고 해요. 필터를 바꾸면 가로 경계, 비스듬한 선, 점 같은 다른 특징이 드러나요.</p>
+
+  <Quiz q="밝기가 100, 102, 99, 101, 100으로 이어지는 줄에 같은 필터를 쓰면 어떻게 될까요?" options={['큰 값이 한 군데 나온다', '모두 0에 가까운 작은 값만 나온다', '모두 100 안팎의 값이 나온다']} answer={1}>
+    이웃한 값의 차가 2, −3, 2, −1이에요. 밝기가 고른 곳에는 경계가 없어서 필터의 결과도 작아요.
+  </Quiz>
+
+  <h2 id="cnn">합성곱 신경망(CNN): 필터를 스스로 배우는 모델</h2>
+  <p>예전에는 "어떤 필터를 쓸지"를 사람이 정해 주었어요. <strong>합성곱 신경망(CNN)</strong>은 사진을 아주 많이 보면서 <strong>쓸모 있는 필터를 스스로 익혀요.</strong> 그리고 필터를 여러 겹으로 쌓아요.</p>
+  <ol class="flow">
+    <li><b>앞쪽 층</b>선, 모서리, 굽은 선처럼 단순한 특징을 찾아요.</li>
+    <li><b>가운데 층</b>앞에서 찾은 것을 묶어 무늬, 둥근 모양, 마디 같은 것을 찾아요.</li>
+    <li><b>뒤쪽 층</b>그것을 다시 묶어 손가락, 눈, 귀 같은 덩어리를 알아봐요.</li>
+    <li><b>결과</b>"손이다", "검지 끝은 여기다" 같은 답을 내요.</li>
+  </ol>
+  <p>사람이 물체를 볼 때 선과 색을 먼저 느끼고 그것을 모아 전체를 알아보는 것과 닮았어요.</p>
+
+  <Order q="CNN이 고양이 사진을 알아보는 과정을 순서대로 놓아 보세요." items={[
+    '사진을 픽셀의 숫자로 받는다',
+    '선과 모서리 같은 단순한 특징을 찾는다',
+    '귀, 눈, 수염 같은 복잡한 특징을 알아본다',
+    '"고양이"라고 답한다',
+  ]}>
+    단순한 특징에서 복잡한 특징으로 나아가요. 앞 층의 결과가 다음 층의 입력이 돼요.
+  </Order>
+
+  <h2 id="tasks">영상 인식이 하는 일 네 가지</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>하는 일</th><th>내놓는 답</th></tr></thead>
+      <tbody>
+        <tr><th>이미지 분류</th><td>사진 한 장에 이름표 하나 ("고양이")</td></tr>
+        <tr><th>객체 감지</th><td>물체마다 네모 상자와 이름표 ("여기에 사람, 저기에 자전거")</td></tr>
+        <tr><th>이미지 분할</th><td>픽셀마다 어느 물체에 속하는지 (사람 모양대로 오려 내기)</td></tr>
+        <tr><th>랜드마크 감지</th><td>몸의 정해진 지점들의 좌표 (손가락 마디, 눈꼬리, 어깨)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Classify q="어떤 일에 해당할까요?" bins={['이미지 분류', '객체 감지', '이미지 분할', '랜드마크 감지']} items={taskItems}>
+    이름표만 붙이면 분류, 어디에 있는지 상자로 알려 주면 감지, 모양대로 오려 내면 분할, 정해진 지점의 좌표를 주면 랜드마크 감지예요. 이 수업에서는 주로 랜드마크 감지를 써요.
+  </Classify>
+
+  <h2 id="mediapipe">MediaPipe와 랜드마크</h2>
+  <p><strong>MediaPipe</strong>는 구글이 공개한 영상 인식 도구 묶음이에요. 손, 얼굴, 자세를 알아보도록 <strong>이미 학습을 마친 모델</strong>이 들어 있어서, 우리는 모델을 훈련하지 않고 가져다 쓰기만 하면 돼요. 가볍게 만들어져서 학교 PC에서도 실시간으로 돌아가요.</p>
+  <p>MediaPipe가 돌려주는 답이 <strong>랜드마크</strong>예요. 몸의 정해진 지점마다 번호가 붙어 있고, 지점마다 좌표가 나와요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>모델</th><th>랜드마크 수</th><th>예</th><th>배우는 곳</th></tr></thead>
+      <tbody>
+        <tr><th>손</th><td>21개</td><td>0번 손목, 4번 엄지 끝, 8번 검지 끝</td><td>Ⅰ-2</td></tr>
+        <tr><th>얼굴</th><td>478개</td><td>눈꺼풀, 입술, 코끝, 얼굴 윤곽</td><td>Ⅰ-3, Ⅳ</td></tr>
+        <tr><th>자세</th><td>33개</td><td>어깨, 팔꿈치, 손목, 골반, 무릎</td><td>Ⅰ-4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 420 250" width="460" role="img" aria-labelledby="lm-t lm-d">
+      <title id="lm-t">랜드마크의 좌표</title>
+      <desc id="lm-d">화면의 왼쪽 위가 (0, 0)이고 오른쪽 아래가 (1, 1)이다. 화면 가운데에서 조금 왼쪽 위에 있는 점의 좌표는 x 0.40, y 0.30이다.</desc>
+      <rect x="60" y="30" width="320" height="180" fill="#edf2fb" stroke="#1f4f9c" stroke-width="2" />
+      <text x="56" y="24" text-anchor="end" font-size="14" fill="#16264a">(0, 0)</text>
+      <text x="384" y="228" font-size="14" fill="#16264a">(1, 1)</text>
+      <text x="220" y="20" text-anchor="middle" font-size="13" fill="#4d5b75">x가 커지는 쪽 →</text>
+      <text x="44" y="124" text-anchor="middle" font-size="13" fill="#4d5b75" transform="rotate(-90 44 124)">y가 커지는 쪽 →</text>
+      <line x1="60" y1="84" x2="188" y2="84" stroke="#c9641a" stroke-width="1.5" stroke-dasharray="4 4" />
+      <line x1="188" y1="30" x2="188" y2="84" stroke="#c9641a" stroke-width="1.5" stroke-dasharray="4 4" />
+      <circle cx="188" cy="84" r="7" fill="#c9641a" />
+      <text x="200" y="80" font-size="15" font-weight="700" fill="#16264a">검지 끝 (0.40, 0.30)</text>
+    </svg>
+    <figcaption>랜드마크의 x, y는 화면에서의 <strong>비율</strong>이에요. 왼쪽 위가 (0, 0), 오른쪽 아래가 (1, 1)이에요.</figcaption>
+  </figure>
+
+  <Callout type="warn" title="수학 시간의 좌표와 다른 점">
+    <p><strong>y는 아래로 갈수록 커져요.</strong> 손을 위로 올리면 y 값이 작아져요. 앞으로 "더 위에 있다"를 코드로 쓸 때마다 헷갈리는 곳이에요.</p>
+  </Callout>
+
+  <Quiz q="가로 640, 세로 480짜리 화면에서 랜드마크의 좌표가 (0.5, 0.25)예요. 픽셀 위치는?" options={['(320, 120)', '(320, 240)', '(160, 240)']} answer={0}>
+    비율에 화면의 크기를 곱해요. x는 0.5 × 640 = 320, y는 0.25 × 480 = 120이에요. 화면에 점을 그리려면 늘 이 계산을 해요.
+  </Quiz>
+
+  <h2 id="activity">활동: 랜드마크로 무엇을 알 수 있을까</h2>
+  <Activity title="좌표로 상태 말하기" time="약 12분" kind="짝 활동">
+    <p>랜드마크는 점의 좌표일 뿐이에요. "손을 폈다", "입을 벌렸다" 같은 <strong>상태</strong>는 좌표를 견주어 우리가 판단해야 해요. 짝과 함께 생각해 봐요.</p>
+    <Memo id="d03p1-finger" label="'검지를 폈다'와 '검지를 접었다'를 좌표로 가르려면, 어느 지점과 어느 지점의 무엇을 견주면 될까요? (손을 세워 손바닥을 카메라 쪽으로 편 상태라고 생각해요.)" rows={3} />
+    <Reveal label="한 가지 방법 보기">
+      <p>검지 끝(8번)과 검지 가운데 마디(6번)의 y 값을 견줘요. 손을 세운 상태에서 끝의 y가 마디의 y보다 <strong>작으면</strong>(더 위에 있으면) 편 것이에요. Ⅰ-2-②에서 실제로 써요.</p>
+    </Reveal>
+    <Memo id="d03p1-idea" label="손, 얼굴, 자세 랜드마크 가운데 하나를 골라, 그것으로 알아낼 수 있는 상태와 그 상태를 어디에 쓰면 좋을지 적어요." rows={4} placeholder="쓸 랜드마크: &#10;알아낼 상태: &#10;쓸 곳: " />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>컴퓨터는 이미지를 <Blank answer="픽셀" label="첫째 빈칸" />의 숫자로 받아들여요. 그 숫자에서 경계선이나 무늬 같은 의미 있는 모양을 뽑아내는 일을 <Blank answer="특징 추출|특징추출" label="둘째 빈칸" />이라고 해요. 필터를 스스로 익혀 여러 겹으로 쌓은 모델은 합성곱 신경망, 줄여서 <Blank answer="CNN" label="셋째 빈칸" />이에요. MediaPipe는 몸의 정해진 지점의 좌표인 <Blank answer="랜드마크" label="넷째 빈칸" />를 돌려주고, 손에는 이것이 <Blank answer="21" label="다섯째 빈칸" />개 있어요.</p>
+  </Fill>
+  <p>다음 시간에는 이 모델을 내 PC에서 돌릴 준비를 해요. Thonny를 열고, 필요한 라이브러리를 확인하고, 웹캠 영상을 화면에 띄워요.</p>
+</Lesson>

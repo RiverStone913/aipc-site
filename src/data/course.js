@@ -71,6 +71,10 @@ const list = [
     month: '시작', code: '시작', title: '수업을 시작하며', hours: 1, textbook: '',
     topics: ['과목과 평가 안내', '이 사이트 쓰는 법', '실습 환경 확인: 파이썬, Thonny, 웹캠', '첫 시간 설문'],
     kit: PC,
+    ready: true,
+    periods: [
+      { n: 1, title: '수업을 시작하며', desc: '한 학기 동안 만드는 것과 평가, 이 사이트 쓰는 법, 웹캠을 쓰는 수업의 약속, 내 자리 확인' },
+    ],
   },
 
   // Ⅰ 영상 처리 인공지능
@@ -87,11 +91,19 @@ const list = [
     month: 'Ⅰ-1', code: 'Ⅰ-1-②', std: ['12인피01-01'], title: '인공지능 영상 인식 기술의 원리', hours: 1, textbook: '13~18쪽',
     topics: ['영상 인식의 원리와 과정', '합성곱 신경망이 이미지를 분석하는 과정', 'MediaPipe의 구조와 쓰임'],
     kit: ['PC'],
+    ready: true,
+    periods: [
+      { n: 1, title: '인공지능 영상 인식 기술의 원리', desc: '픽셀과 특징 추출, 필터와 합성곱 신경망, MediaPipe와 랜드마크의 좌표' },
+    ],
   },
   {
     month: 'Ⅰ-1', code: 'Ⅰ-1-③', std: ['12인피01-01'], title: '인공지능 인식 개발 환경', hours: 1, textbook: '19~24쪽',
     topics: ['개발 환경의 특징', 'Thonny와 라이브러리 설치', '웹캠과 마이크 확인'],
     kit: PC,
+    ready: true,
+    periods: [
+      { n: 1, title: '인공지능 인식 개발 환경', desc: 'Thonny와 라이브러리, OpenCV와 MediaPipe 확인하기, 웹캠 영상을 화면에 띄우기' },
+    ],
   },
   {
     month: 'Ⅰ-2', code: 'Ⅰ-2-①', std: ['12인피01-02'], title: '컴퓨터의 눈, 인간을 바라보다', hours: 2, textbook: '25~32쪽',

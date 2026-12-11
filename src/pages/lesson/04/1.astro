@@ -1,0 +1,160 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '통합 개발 환경과 라이브러리가 무엇이고 왜 쓰는지 설명할 수 있다.',
+  'Thonny에서 OpenCV와 MediaPipe가 설치되어 있는지 확인하고, 없으면 설치할 수 있다.',
+  '웹캠 영상을 화면에 띄우는 프로그램을 실행하고, 코드의 각 부분이 하는 일을 말할 수 있다.',
+];
+
+const check = `import cv2
+import mediapipe as mp
+
+print('OpenCV', cv2.__version__)
+print('MediaPipe', mp.__version__)`;
+
+const cam = `# 1. 라이브러리 불러오기
+import cv2
+
+# 2. 준비: 0번 카메라와 연결하기
+cap = cv2.VideoCapture(0)
+
+# 3. 되풀이: 한 장 읽고, 한 장 보여 주기
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        print('카메라에서 영상을 읽지 못했어요.')
+        break
+
+    cv2.imshow('Camera', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+# 4. 마무리: 카메라와 창 돌려주기
+cap.release()
+cv2.destroyAllWindows()`;
+
+const ready = [
+  { title: 'Thonny를 열었다', desc: '위쪽은 코드를 쓰는 편집기, 아래쪽은 결과가 나오는 셸이에요.' },
+  { title: '확인 코드를 실행해 OpenCV와 MediaPipe의 버전이 셸에 나왔다', desc: '오류가 나면 아래 "설치하기"를 따라 해요.' },
+  { title: '웹캠 영상이 창에 나왔다', desc: '' },
+  { title: 'q 키로 프로그램을 끝냈다', desc: '영상 창을 한 번 누른 뒤에 q를 눌러요.' },
+  { title: '코드 파일을 저장해 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_camera.py' },
+];
+---
+<Lesson day={4} period={1} goals={goals}>
+  <h2 id="tools">도구 두 가지: 개발 환경과 라이브러리</h2>
+  <p>손을 알아보는 프로그램을 밑바닥부터 만들려면 수학과 프로그래밍을 아주 많이 알아야 해요. 우리는 이미 만들어진 도구를 가져다 써요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>도구</th><th>무엇인가</th><th>이 수업에서 쓰는 것</th></tr></thead>
+      <tbody>
+        <tr><th>통합 개발 환경(IDE)</th><td>코드를 쓰고, 실행하고, 오류를 찾는 일을 한 화면에서 하게 해 주는 프로그램</td><td><strong>Thonny</strong></td></tr>
+        <tr><th>라이브러리</th><td>남이 만들어 둔 기능의 묶음. <code>import</code>로 불러와 쓴다</td><td><strong>OpenCV</strong>, <strong>MediaPipe</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>두 라이브러리는 맡은 일이 달라요.</p>
+  <ul class="cards">
+    <li class="card"><span class="tag">OpenCV</span><h3>영상을 다루는 손</h3><p>웹캠에서 영상을 읽고, 뒤집고, 색을 바꾸고, 선과 글자를 그리고, 창에 띄워요. 코드에서는 <code>cv2</code>라는 이름으로 써요.</p></li>
+    <li class="card"><span class="tag">MediaPipe</span><h3>영상을 알아보는 눈</h3><p>영상 속에서 손, 얼굴, 몸의 랜드마크를 찾아 좌표로 돌려줘요.</p></li>
+  </ul>
+  <p>Thonny는 Ⅱ단원에서 ESP32 보드에 프로그램을 올릴 때도 그대로 써요. 한 학기 내내 쓰는 도구예요.</p>
+
+  <Quiz q="'웹캠 영상 위에 초록색 원을 그린다'는 누구의 일일까요?" options={['OpenCV', 'MediaPipe', 'Thonny']} answer={0}>
+    영상을 읽고, 그 위에 그리고, 화면에 띄우는 일은 OpenCV가 해요. MediaPipe는 "원을 어디에 그릴지"를 알려 주는 쪽이에요.
+  </Quiz>
+
+  <h2 id="check">실습 1: 라이브러리가 있는지 확인하기</h2>
+  <p>Thonny를 열고 편집기에 아래 코드를 적어요. 그리고 초록색 실행 단추(또는 F5)를 눌러요. 처음 실행할 때 파일을 저장하라고 하면 <code>학번_check.py</code>로 저장해요.</p>
+  <CodeBlock code={check} lang="python" title="확인 코드" result="셸에 두 라이브러리의 버전이 한 줄씩 나오면 준비가 된 거예요. MediaPipe를 처음 불러올 때는 몇 초 걸려요." />
+
+  <Callout type="warn" title="ModuleNotFoundError가 나왔다면: 설치하기">
+    <p><code>No module named 'cv2'</code> 또는 <code>'mediapipe'</code>라고 나오면 그 라이브러리가 없는 거예요.</p>
+    <ol>
+      <li>Thonny 메뉴에서 <strong>도구 → 패키지 관리</strong>를 열어요.</li>
+      <li>검색 칸에 <code>opencv-python</code>을 넣고 찾은 뒤 <strong>설치</strong>를 눌러요.</li>
+      <li>같은 방법으로 <code>mediapipe</code>를 설치해요. 크기가 커서 몇 분 걸릴 수 있어요.</li>
+      <li>확인 코드를 다시 실행해요.</li>
+    </ol>
+    <p>불러올 때 쓰는 이름(<code>cv2</code>)과 설치할 때 찾는 이름(<code>opencv-python</code>)이 달라요.</p>
+  </Callout>
+  <Memo id="d04p1-ver" label="셸에 나온 두 버전을 그대로 적어요. 오류가 났다면 오류의 마지막 줄을 적어요." rows={2} placeholder="OpenCV &#10;MediaPipe " />
+
+  <h2 id="cam">실습 2: 웹캠 영상 띄우기</h2>
+  <p>새 파일을 만들고(<strong>파일 → 새 파일</strong>) 아래 코드를 적어 <code>학번_camera.py</code>로 저장한 뒤 실행해요.</p>
+  <CodeBlock code={cam} lang="python" title="웹캠 영상 띄우기" result="'Camera'라는 창이 뜨고 웹캠 영상이 보여요. 영상 창을 한 번 누른 뒤 q 키를 누르면 끝나요." />
+
+  <h3>코드 읽기</h3>
+  <p>앞으로 만드는 프로그램은 거의 모두 이 네 부분으로 되어 있어요. 손을 알아보는 코드도, 얼굴을 알아보는 코드도 3번 안에 몇 줄이 더 들어갈 뿐이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>cv2.VideoCapture(0)</code></th><td>0번 카메라와 연결해요. 카메라가 여러 대면 1, 2로 바꿔요.</td></tr>
+        <tr><th><code>ok, frame = cap.read()</code></th><td>영상 한 장(<strong>프레임</strong>)을 읽어요. <code>ok</code>에는 읽기에 성공했는지(True/False)가, <code>frame</code>에는 그 한 장의 픽셀 숫자가 들어가요.</td></tr>
+        <tr><th><code>cv2.imshow('Camera', frame)</code></th><td>'Camera'라는 이름의 창에 그 한 장을 보여 줘요.</td></tr>
+        <tr><th><code>cv2.waitKey(1)</code></th><td>1밀리초 동안 키 입력을 기다려요. 이 줄이 있어야 창이 그려져요.</td></tr>
+        <tr><th><code>== ord('q')</code></th><td>눌린 키가 q이면 되풀이를 끝내요.</td></tr>
+        <tr><th><code>cap.release()</code></th><td>카메라를 돌려줘요. 이것을 하지 않으면 다른 프로그램이 카메라를 쓰지 못해요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>동영상은 사진을 빠르게 넘기는 것이에요. <code>while True:</code> 안에서 "한 장 읽고, 한 장 보여 주기"를 1초에 수십 번 되풀이해서 움직이는 영상처럼 보여요.</p>
+
+  <Order q="프로그램이 하는 일을 순서대로 놓아 보세요." items={[
+    'cv2 라이브러리를 불러온다',
+    '카메라와 연결한다',
+    '프레임 한 장을 읽어 창에 보여 준다 (q를 누를 때까지 되풀이)',
+    '카메라와 창을 돌려준다',
+  ]}>
+    불러오기 → 준비 → 되풀이 → 마무리예요.
+  </Order>
+
+  <h2 id="trouble">안 될 때 살펴볼 곳</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>증상</th><th>살펴볼 곳</th></tr></thead>
+      <tbody>
+        <tr><th>"카메라에서 영상을 읽지 못했어요."가 나오고 바로 끝난다</th><td>웹캠 선이 꽂혀 있는지 봐요. 윈도우의 카메라 앱이나 다른 Thonny 창이 카메라를 쓰고 있으면 닫아요. 그래도 안 되면 <code>VideoCapture(0)</code>의 0을 1로 바꿔 봐요.</td></tr>
+        <tr><th>q를 눌러도 끝나지 않는다</th><td>영상 창을 마우스로 한 번 누른 뒤 q를 눌러요. 한글 입력 상태이면 한/영 키를 눌러 영문으로 바꿔요. 그래도 안 되면 Thonny의 빨간 정지 단추를 눌러요.</td></tr>
+        <tr><th>창은 뜨는데 까맣다</th><td>웹캠의 렌즈 덮개가 닫혀 있지 않은지 봐요.</td></tr>
+        <tr><th><code>IndentationError</code></th><td>들여쓰기가 어긋났어요. <code>while</code>과 <code>if</code> 아래 줄은 네 칸씩 들여 써요.</td></tr>
+        <tr><th>다시 실행하니 카메라가 안 열린다</th><td>앞의 프로그램이 아직 돌고 있어요. 정지 단추를 누른 뒤 다시 실행해요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="activity">활동: 바꿔 보기</h2>
+  <Activity title="한 줄씩 바꿔 보고 무슨 일이 생기는지 적기" time="약 12분" kind="혼자 하는 활동">
+    <p>코드를 이해하는 가장 빠른 방법은 바꿔 보는 거예요. 아래에서 <strong>두 가지 이상</strong>을 해 보고, 바꾼 것과 일어난 일을 적어요. 한 번에 한 군데만 바꿔요.</p>
+    <ol>
+      <li>창의 이름 <code>'Camera'</code>를 내 학번으로 바꾼다.</li>
+      <li>끝내는 키를 q가 아닌 다른 키로 바꾼다.</li>
+      <li><code>cv2.waitKey(1)</code>의 1을 200으로 바꾼다.</li>
+      <li><code>cv2.imshow(...)</code> 바로 위에 <code>frame = cv2.flip(frame, 1)</code>을 넣는다.</li>
+    </ol>
+    <Memo id="d04p1-try" label="바꾼 것과 일어난 일을 적어요. 왜 그렇게 됐는지 짐작도 함께 적어요." rows={5} placeholder="바꾼 것: &#10;일어난 일: &#10;왜 그럴까: " />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p>학교 PC는 다시 켜면 저장한 파일이 사라져요. <code>학번_camera.py</code>를 구글 클래스룸의 Ⅰ-1-③ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에는 이 파일을 내려받아 이어서 써요.</p>
+  </Callout>
+  <Checklist id="d04p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>코드를 쓰고 실행하고 오류를 찾는 일을 한 화면에서 하게 해 주는 프로그램을 통합 개발 환경이라고 하고, 이 수업에서는 <Blank answer="Thonny|토니" label="첫째 빈칸" />를 써요. 영상을 읽고 그리고 띄우는 라이브러리는 <Blank answer="OpenCV|cv2|opencv-python" label="둘째 빈칸" />이고, 랜드마크를 찾아 주는 라이브러리는 <Blank answer="MediaPipe|미디어파이프" label="셋째 빈칸" />예요. 웹캠에서 읽은 영상 한 장을 <Blank answer="프레임|frame" label="넷째 빈칸" />이라고 해요.</p>
+  </Fill>
+  <p>다음 시간부터 Ⅰ-2 핸드 트래킹이에요. 오늘 띄운 영상 위에 손의 랜드마크 21개를 그려요.</p>
+</Lesson>

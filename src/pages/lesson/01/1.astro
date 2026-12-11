@@ -1,0 +1,101 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Memo from '../../../components/Memo.astro';
+import Checklist from '../../../components/Checklist.astro';
+import FormButton from '../../../components/FormButton.astro';
+import { assessments, TOTAL_HOURS, WEEKS, course } from '../../../data/course.js';
+import { u } from '../../../lib/url.js';
+
+const goals = [
+  '한 학기 동안 무엇을 만들고 어떻게 평가받는지 말할 수 있다.',
+  '이 사이트에서 수업 쪽을 읽고, 문제를 풀고, 기록을 저장해 낼 수 있다.',
+  '내 자리의 PC, 웹캠, Thonny가 쓸 수 있는 상태인지 확인할 수 있다.',
+];
+
+const seat = [
+  { title: '웹캠이 PC에 연결되어 있다', desc: 'USB 웹캠이면 선이 꽂혀 있는지 봐요.' },
+  { title: '윈도우의 "카메라" 앱을 열면 내 모습이 보인다', desc: '시작 단추 옆 검색 칸에 "카메라"라고 쳐요. 확인한 뒤에는 앱을 꼭 닫아요.' },
+  { title: 'Thonny가 열린다', desc: '바탕 화면이나 시작 메뉴에서 찾아요. 없으면 선생님께 알려요. 설치는 Ⅰ-1-③에서 함께 해요.' },
+  { title: '구글 클래스룸의 이 과목 수업에 들어가 있다', desc: '수업 코드는 선생님이 알려 줘요.' },
+];
+---
+<Lesson day={1} period={1} goals={goals}>
+  <h2 id="what">한 학기 동안 만드는 것</h2>
+  <p>이 수업은 두 가지를 이어 붙이는 수업이에요.</p>
+  <ul class="cards">
+    <li class="card"><span class="tag">인공지능</span><h3>보는 쪽</h3><p>PC가 웹캠 영상에서 손, 얼굴, 몸의 위치를 알아봐요. 파이썬으로 만들어요.</p></li>
+    <li class="card"><span class="tag">피지컬 컴퓨팅</span><h3>움직이는 쪽</h3><p>ESP32 보드가 화면에 글자를 띄우고, 빛을 내고, 소리를 내고, 모터를 돌려요. 마이크로파이썬으로 만들어요.</p></li>
+  </ul>
+  <p>학기 끝에는 둘을 이어서 <strong>얼굴을 움직이면 마우스 커서가 따라오고, 눈을 깜빡이면 클릭이 되고, 그 신호에 맞춰 보드의 모터와 빛이 반응하는 장치</strong>를 만들어요. 손을 쓰기 어려운 사람을 돕는 기술(보조공학)의 한 가지예요.</p>
+
+  <ol class="flow flow--plain">
+    <li><b>Ⅰ 영상 처리 인공지능</b>손으로 그림 그리기, 얼굴 방향 알아채기, 자세 살피기</li>
+    <li><b>Ⅱ 피지컬 컴퓨팅</b>화면, 빛, 소리, 모터 다루기</li>
+    <li><b>Ⅲ 인공지능과 피지컬 컴퓨팅</b>PC가 알아본 결과를 선(USB)과 블루투스로 보드에 보내기</li>
+    <li><b>Ⅳ 지능화 사물 개발 프로젝트</b>얼굴로 움직이는 마우스와 반응하는 장치 만들기</li>
+  </ol>
+  <p>모두 {TOTAL_HOURS}차시, {WEEKS}주예요. 한 주에 {course.perWeek}시간이에요. <a href={u('guide/schedule/')}>진도 계획</a>에서 주마다 무엇을 하는지 볼 수 있어요.</p>
+
+  <h2 id="assess">평가</h2>
+  <p>지필평가는 없어요. 수행평가 네 번이 25%씩이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>영역</th><th>평가 이름</th><th>유형</th><th>시기</th></tr></thead>
+      <tbody>
+        {Object.values(assessments).map((a) => (
+          <tr><th>{a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.when}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <Callout title="평가는 수업에서 한 것으로 봐요">
+    <p>실기 평가는 수업에서 만든 프로그램을 바탕으로 해요. 수업 시간에 직접 만들어 보고, 값을 바꿔 보고, 막힌 곳을 스스로 고쳐 본 경험이 그대로 준비가 돼요. 자세한 방법은 평가 1~2주 전에 안내해요.</p>
+  </Callout>
+
+  <h2 id="site">이 사이트 쓰는 법</h2>
+  <p>수업 쪽은 읽다가 문제를 풀고, 따라 만들고, 적는 차례로 되어 있어요. 아래 세 가지를 지금 한 번씩 해 봐요.</p>
+
+  <h3>① 문제 풀기</h3>
+  <p>보기를 누르면 바로 채점되고 풀이가 나와요. 틀려도 점수에 들어가지 않아요. 다시 풀 수 있어요.</p>
+  <Quiz q="이 사이트에 들어올 때 입력하는 것은?" options={['이름과 비밀번호', '학번', '구글 계정']} answer={1}>
+    학번만 넣어요. 문제를 푼 결과는 선생님 화면에 학번으로 보여서, 선생님이 어느 문제가 어려웠는지 알 수 있어요.
+  </Quiz>
+
+  <h3>② 메모 쓰기</h3>
+  <p>메모 칸에 쓴 글은 저절로 저장돼요. 다만 <strong>이 PC에만</strong> 저장돼요.</p>
+  <Memo id="d01p1-hope" label="이 수업에서 가장 해 보고 싶은 것을 한 줄로 적어 보세요." rows={2} />
+
+  <h3>③ 기록을 PDF로 저장해 올리기</h3>
+  <Callout type="warn" title="학교 PC는 다시 켜면 처음으로 돌아가요">
+    <p>메모, 활동지, 그리고 PC에 저장한 코드 파일은 PC를 끄면 모두 사라져요. 그래서 <strong>그 시간에 쓴 것은 그 시간에</strong> 저장해서 구글 클래스룸에 올려요.</p>
+  </Callout>
+  <Order q="수업을 마칠 때 하는 일을 순서대로 놓아 보세요." items={[
+    '쪽 끝의 "기록 PDF로 저장" 단추를 누른다',
+    '인쇄 창의 대상(프린터)에서 "PDF로 저장"을 고른다',
+    '저장한 PDF와 코드 파일(.py)을 구글 클래스룸 게시물에 올린다',
+    '"이 PC에서 내 기록 지우기" 단추를 누른다',
+  ]}>
+    올린 것을 확인한 다음에 지워요. 지운 기록은 되살릴 수 없어요.
+  </Order>
+
+  <h2 id="camera">웹캠을 쓰는 수업의 약속</h2>
+  <ul>
+    <li>웹캠은 <strong>내 얼굴과 손</strong>을 비추는 데만 써요. 다른 사람을 허락 없이 찍거나 화면에 담지 않아요.</li>
+    <li>수업에서 만드는 프로그램은 영상을 내 PC 안에서만 처리해요. 인터넷으로 보내지 않아요.</li>
+    <li>화면을 찍어 올릴 때는 다른 사람의 얼굴이 나오지 않게 해요.</li>
+    <li>얼굴이 화면에 나오는 것이 불편하면 선생님께 말해 주세요. 손이나 인형, 사진으로 시험할 수 있어요.</li>
+  </ul>
+
+  <h2 id="seat">내 자리 확인하기</h2>
+  <Checklist id="d01p1-seat" items={seat} />
+  <Memo id="d01p1-seat-note" label="안 되는 것이 있었다면 무엇이 어떻게 안 됐는지 적어요. 다 됐다면 '이상 없음'이라고 적어요." rows={2} />
+
+  <h2 id="survey">첫 시간 설문</h2>
+  <p>한 학기 수업을 준비하는 데 쓰는 설문이에요. 점수와 관계없고 선생님만 봐요.</p>
+  <FormButton id="survey" label="첫 시간 설문 쓰기" />
+
+  <p>다음 시간부터 교과서 Ⅰ단원을 시작해요. 수업이 어떻게 진행되는지는 <a href={u('guide/')}>수업 안내</a>에 모아 두었어요.</p>
+</Lesson>

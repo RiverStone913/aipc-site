@@ -10,7 +10,7 @@ const first = days.find((d) => d.ready);
     <span class="eyebrow">{course.term} · {course.school}</span>
     <h1>{course.title}</h1>
     <p>웹캠으로 손과 얼굴을 알아보는 인공지능 프로그램을 만들고, 그 결과로 화면과 빛과 모터를 움직여 보는 수업이에요. 한 주에 세 시간씩, 한 학기 동안 함께해요.</p>
-    {first && <a class="btn" href={periodUrl(first.n, 1)}>{first.code}부터 시작하기</a>}
+    {first && <a class="btn" href={periodUrl(first.n, 1)}>{first.code === '시작' ? '첫 시간부터 시작하기' : `${first.code}부터 시작하기`}</a>}
   </section>
 
   <h2 id="how">이 사이트 사용법</h2>
