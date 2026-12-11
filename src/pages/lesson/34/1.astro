@@ -1,0 +1,167 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '커서의 위치와 클릭 신호를 하나의 형식으로 묶어 블루투스로 보낼 수 있다.',
+  '계속 바뀌는 값과 한 번 일어나는 사건을 보내는 방법이 달라야 하는 까닭을 설명할 수 있다.',
+  '블루투스가 연결되지 않아도 마우스는 움직이도록 프로그램을 만들 수 있다.',
+];
+
+const esp = `import ESP32BLE
+from machine import Pin, SoftI2C
+from i2c_lcd import I2cLcd
+from time import sleep
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21), freq=400000)
+lcd = I2cLcd(i2c, 0x20, 2, 16)        # 내 LCD의 주소로 고친다 (0x20, 0x27, 0x3F)
+ble = ESP32BLE.init("ESP32")
+
+lcd.clear()
+lcd.putstr('BLE waiting...')
+clicks = 0                            # 받은 클릭의 수
+
+while True:
+    data = ble.read()
+    if data:
+        try:
+            parts = data.split(',')                     # 'DATA,62,40,0,1'
+            if len(parts) == 5 and parts[0] == 'DATA':
+                px = int(parts[1])                      # 커서의 가로 위치 0~100
+                py = int(parts[2])                      # 커서의 세로 위치 0~100
+                d_click = int(parts[3])                 # 더블 클릭이면 1
+                r_click = int(parts[4])                 # 오른쪽 클릭이면 1
+
+                if d_click or r_click:
+                    clicks += 1
+                    print('클릭:', data)
+
+                lcd.setcursor(0, 0)
+                lcd.putstr('X:' + str(px) + ' Y:' + str(py) + '    ')
+                lcd.setcursor(0, 1)
+                lcd.putstr('D:' + str(d_click) + ' R:' + str(r_click) + ' N:' + str(clicks) + '  ')
+        except Exception as e:
+            print('처리 못 함:', data, e)
+    sleep(0.01)`;
+
+const add1 = `import bluetooth
+
+ADDR = '00:00:00:00:00:00'            # 내 보드의 블루투스 주소
+SEND_GAP = 0.1                        # 위치를 보내는 간격(초)
+
+ble = None
+try:
+    ble = bluetooth.init(ADDR)        # 연결을 시도한다
+except Exception as e:
+    print('블루투스를 쓸 수 없어요:', e)
+
+
+def send_state(px, py, d_click, r_click):
+    """연결되어 있을 때만, 정한 형식의 글자로 보낸다."""
+    if ble and ble.connected:
+        ble.send(f'DATA,{px},{py},{d_click},{r_click}')`;
+
+const add2 = `last_send = 0                         # 마지막으로 보낸 시각`;
+
+const add3 = `            px = int(cx / sw * 100)                  # 커서의 위치를 0~100으로
+            py = int(cy / sh * 100)
+            if d_click or r_click or now - last_send >= SEND_GAP:
+                last_send = now
+                send_state(px, py, d_click, r_click)`;
+
+const add4 = `if ble and ble.connected:
+    ble.disconnect()`;
+
+const ready = [
+  { title: 'LCD를 실드의 I2C 자리에 꽂고, 받는 프로그램을 main.py로 저장했다', desc: '' },
+  { title: '얼굴을 움직이면 LCD의 X, Y 값이 바뀐다', desc: '' },
+  { title: '눈을 감아 클릭하면 LCD의 N(클릭 수)이 1씩 올라간다', desc: '' },
+  { title: '보드의 전원을 끈 채로 실행해도 마우스는 움직인다', desc: '' },
+  { title: '두 코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_facemouse4.py, 학번_recv_lcd.py' },
+];
+---
+<Lesson day={34} period={1} goals={goals}>
+  <h2 id="plan">마우스의 상태를 보드에 알리기</h2>
+  <p>얼굴로 움직이는 마우스가 됐어요. 이제 구성도의 뒤쪽 절반을 시작해요. 노트북이 알고 있는 것(<strong>커서가 어디에 있는지, 방금 클릭했는지</strong>)을 보드로 보내요. 오늘은 받은 값을 LCD에 보여 주는 데까지 하고, 다음 시간부터 서보모터와 불빛을 붙여요.</p>
+  <p>보낼 형식은 Ⅳ-1-①의 구성도에서 정한 그대로예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>차례</th><th>값</th><th>범위</th><th>예</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>머리말</td><td><code>DATA</code></td><td rowspan="5"><code>DATA,62,40,0,1</code><br />커서가 가로 62%, 세로 40%에 있고 방금 오른쪽 클릭을 했다</td></tr>
+        <tr><th>2</th><td>커서의 가로 위치</td><td>0~100</td></tr>
+        <tr><th>3</th><td>커서의 세로 위치</td><td>0~100</td></tr>
+        <tr><th>4</th><td>더블 클릭</td><td>했으면 1, 아니면 0</td></tr>
+        <tr><th>5</th><td>오른쪽 클릭</td><td>했으면 1, 아니면 0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="받는 쪽에 'DATA,62,40,1'이 도착했어요. 어떻게 처리해야 할까요?" options={['오른쪽 클릭을 0으로 보고 처리한다', '조각이 5개가 아니므로 버린다', '프로그램을 멈춘다']} answer={1}>
+    형식에 맞지 않는 데이터는 버려요. 빠진 값을 짐작해 채우면 장치가 엉뚱하게 움직일 수 있어요.
+  </Quiz>
+
+  <h2 id="event">계속 바뀌는 값과 한 번 일어나는 사건</h2>
+  <p>보내는 것 가운데 성격이 다른 둘이 섞여 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>커서의 위치</th><th>클릭</th></tr></thead>
+      <tbody>
+        <tr><th>성격</th><td>계속 바뀌는 <strong>값</strong></td><td>한 번 일어나는 <strong>사건</strong></td></tr>
+        <tr><th>한 번 놓치면</th><td>괜찮다. 0.1초 뒤에 새 값이 간다.</td><td>안 된다. 그 클릭은 영영 전해지지 않는다.</td></tr>
+        <tr><th>보내는 때</th><td>정한 간격마다(Ⅲ-1-③)</td><td>일어난 <strong>바로 그때</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>클릭은 한 프레임 동안만 1이에요. 위치처럼 0.1초마다만 보내면, 클릭이 일어난 프레임이 보내는 때와 어긋나 <strong>사라질 수 있어요.</strong> 그래서 조건을 이렇게 써요. "클릭이 일어났거나, 보낼 때가 됐으면 보낸다."</p>
+
+  <h2 id="esp">실습 1: 보드 — 받아서 LCD에 보여 주기</h2>
+  <p>USB를 뽑고 LCD를 실드의 <strong>I2C 자리</strong>에 꽂아요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고, 보드 안에 <code>ESP32BLE.py</code>와 <code>i2c_lcd.py</code>가 있는지 확인해요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_recv_lcd.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 셸에 나온 블루투스 주소를 확인해요." />
+  <p>Ⅲ-1-③ 2차시의 코드와 뼈대가 같아요. <strong>나누기 → 형식 확인 → 숫자로 바꾸기</strong>이고, 조각의 수만 3에서 5로 늘었어요. <strong>이 컴퓨터</strong>에 저장하고, <strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장한 뒤 EN 단추를 눌러요.</p>
+
+  <h2 id="pc">실습 2: 노트북 — 마우스에 블루투스 더하기</h2>
+  <p>인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔요. <code>학번_facemouse3.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_facemouse4.py</code>)하고, <code>bluetooth.py</code>를 같은 폴더에 둬요. 더할 곳은 네 군데예요.</p>
+  <p><strong>① 맨 위</strong>, 다른 <code>import</code>와 상수 아래에 더해요.</p>
+  <CodeBlock code={add1} lang="python" title="더할 것 ①: 연결과 보내는 함수" />
+  <p><strong>② <code>while</code> 앞</strong>, 상태 변수들 아래에 더해요.</p>
+  <CodeBlock code={add2} lang="python" title="더할 것 ②" />
+  <p><strong>③ 커서를 움직이는 부분의 바로 아래</strong>(<code>if state == 'open':</code> 덩어리가 끝난 뒤, 같은 깊이)에 더해요.</p>
+  <CodeBlock code={add3} lang="python" title="더할 것 ③: 보내기" result="얼굴을 움직이면 LCD의 X, Y가 바뀌고, 눈을 감아 클릭하면 N이 올라가요." />
+  <p><strong>④ 맨 아래</strong>, <code>cap.release()</code> 앞에 더해요.</p>
+  <CodeBlock code={add4} lang="python" title="더할 것 ④: 끝낼 때 연결 끊기" />
+  <Callout title="왜 연결을 확인하고 보낼까">
+    <p><code>if ble and ble.connected:</code>가 없으면 어떻게 될까요? 보드가 꺼져 있을 때 <code>send</code>는 연결을 10초씩 기다려요. 그동안 영상도 커서도 멈춰요. <strong>보드가 없다고 마우스까지 못 쓰게 되면 안 돼요.</strong> 시스템의 한 부분이 고장 나도 나머지는 제 일을 하도록 만드는 것이 좋은 설계예요.</p>
+  </Callout>
+  <Quiz q="클릭이 일어났을 때 SEND_GAP을 기다리지 않고 바로 보내는 까닭은?" options={['클릭은 한 프레임에만 1이라서, 보내는 때와 어긋나면 사라지므로', '클릭이 위치보다 중요해서 먼저 보내려고', '블루투스가 숫자 1을 더 빨리 보내서']} answer={0}>
+    위치는 놓쳐도 곧 새 값이 가지만, 클릭은 그 순간에 보내지 않으면 다시 보낼 기회가 없어요.
+  </Quiz>
+
+  <h2 id="test">실습 3: 한 부분이 고장 났을 때</h2>
+  <p>일부러 고장을 내 보고 시스템이 어떻게 되는지 살펴봐요.</p>
+  <Memo id="d34p1-fault" label="아래를 해 보고 어떻게 되는지 적어요." rows={5} placeholder={`보드의 USB를 뽑은 채로 노트북 프로그램을 실행하면: \n실행하는 중에 보드의 USB를 뽑으면: \nADDR의 글자 하나를 틀리게 적으면: \n얼굴을 카메라 밖으로 빼면 LCD는: `} />
+  <p>첫 번째 경우에 프로그램이 시작될 때까지 오래 걸렸을 거예요. 연결을 시도하며 기다리기 때문이에요. 기다린 뒤에는 마우스가 정상으로 움직여야 해요.</p>
+
+  <h2 id="activity">활동: 구성도에 실제 값 적어 넣기</h2>
+  <Activity title="데이터가 지나가는 길 따라가기" time="약 8분" kind="짝 활동">
+    <p>커서를 화면의 오른쪽 위에 두고 윙크로 더블 클릭을 했어요. 이때 각 부분에서 값이 어떤 모습인지 구성도를 따라 적어요. 실제로 해 보고, 셸과 LCD에 나온 값을 옮겨 적어요.</p>
+    <Memo id="d34p1-trace" label="각 부분에서의 값을 적어요." rows={6} placeholder={`입력(카메라): \n처리(콧등 좌표, EAR, 상태): \n출력 1(커서, 클릭): \n통신(보낸 글자): \n출력 2(LCD에 나온 것): `} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_facemouse4.py</code>와 <code>학번_recv_lcd.py</code>를 구글 클래스룸의 Ⅳ-1-④ 게시물(또는 내 구글 드라이브)에 올려요. 노트북 쪽 프로그램은 이것으로 거의 완성이에요. 다음 시간부터는 보드 쪽을 키워요.</p>
+  </Callout>
+  <Checklist id="d34p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>우리가 정한 형식은 머리말 <code><Blank answer="DATA" label="첫째 빈칸" /></code> 뒤에 값 네 개가 쉼표로 이어져, 나누면 조각이 <Blank answer="5|다섯" label="둘째 빈칸" />개예요. 계속 바뀌는 위치는 정한 간격마다 보내고, 한 번 일어나는 <Blank answer="클릭|사건" label="셋째 빈칸" />은 일어난 바로 그때 보내요. 보드가 꺼져 있어도 마우스가 멈추지 않도록, 보내기 전에 <Blank answer="연결" label="넷째 빈칸" />되어 있는지 확인해요.</p>
+  </Fill>
+  <p>다음 시간에는 받은 위치로 서보모터 두 개를 움직여요.</p>
+</Lesson>

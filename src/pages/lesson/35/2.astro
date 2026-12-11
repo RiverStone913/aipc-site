@@ -7,90 +7,156 @@ import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
 
 const goals = [
-  '찾은 문제를 고치고 같은 방법으로 다시 시험해 나아진 정도를 수치로 제시할 수 있다.',
-  '인공지능 장치를 만드는 사람이 져야 할 책임을 개인 정보, 안전, 공정성의 눈으로 설명할 수 있다.',
-  '만든 시스템의 쓸모와 한계를 다른 사람에게 정직하게 설명할 수 있다.',
+  '각도의 변화가 작을 때 서보모터를 움직이지 않게 해 떨림을 줄일 수 있다.',
+  '시간이 걸리는 일(LCD 고치기)을 가끔만 해서 반응이 늦어지는 것을 막을 수 있다.',
+  '신호가 끊겼을 때 장치가 안전한 상태로 돌아가게 만들 수 있다.',
 ];
 
+const esp = `import ESP32BLE
+from machine import Pin, SoftI2C
+from i2c_lcd import I2cLcd
+from mg90s_servo import MG90S_SERVO, map
+from time import sleep, ticks_ms, ticks_diff
+
+PAN_MIN, PAN_MAX = 30, 150            # 내가 잰 값으로
+TILT_MIN, TILT_MAX = 60, 120
+STEP_MIN = 2                          # 각도가 이만큼보다 적게 바뀌면 움직이지 않는다
+LCD_GAP = 500                         # LCD를 고치는 간격 (밀리초)
+LOST = 2000                           # 이 시간(밀리초) 동안 받은 것이 없으면 "끊김"
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21), freq=400000)
+lcd = I2cLcd(i2c, 0x20, 2, 16)
+servo_x = MG90S_SERVO(signal_pin=25)
+servo_y = MG90S_SERVO(signal_pin=26)
+ble = ESP32BLE.init("ESP32")
+
+angle_x, angle_y = 90, 90             # 지금 서보모터의 각도
+servo_x.rotate(angle_x)
+servo_y.rotate(angle_y)
+lcd.clear()
+lcd.putstr('BLE waiting...')
+
+last_data = ticks_ms()                # 마지막으로 데이터를 받은 때
+last_lcd = ticks_ms()                 # 마지막으로 LCD를 고친 때
+lost = True                           # 신호가 끊긴 상태인가
+
+while True:
+    now = ticks_ms()
+    data = ble.read()
+    if data:
+        try:
+            parts = data.split(',')
+            if len(parts) == 5 and parts[0] == 'DATA':
+                px = int(parts[1])
+                py = int(parts[2])
+                last_data = now
+                lost = False
+
+                new_x = map(px, 0, 100, PAN_MIN, PAN_MAX)
+                new_y = map(py, 0, 100, TILT_MIN, TILT_MAX)
+                if abs(new_x - angle_x) >= STEP_MIN:          # ① 충분히 바뀌었을 때만 움직인다
+                    angle_x = new_x
+                    servo_x.rotate(angle_x)
+                if abs(new_y - angle_y) >= STEP_MIN:
+                    angle_y = new_y
+                    servo_y.rotate(angle_y)
+
+                if ticks_diff(now, last_lcd) >= LCD_GAP:      # ② LCD는 0.5초에 한 번만 고친다
+                    last_lcd = now
+                    lcd.setcursor(0, 0)
+                    lcd.putstr('X:' + str(px) + ' Y:' + str(py) + '    ')
+                    lcd.setcursor(0, 1)
+                    lcd.putstr('A:' + str(angle_x) + ' B:' + str(angle_y) + '    ')
+        except Exception as e:
+            print('처리 못 함:', data, e)
+    elif not lost and ticks_diff(now, last_data) > LOST:      # ③ 신호가 끊기면 가운데로
+        lost = True
+        angle_x, angle_y = 90, 90
+        servo_x.rotate(angle_x)
+        servo_y.rotate(angle_y)
+        lcd.clear()
+        lcd.putstr('No signal')
+    sleep(0.01)`;
+
 const ready = [
-  { title: '지난 시간에 고른 문제를 고쳤다', desc: '한 번에 하나만 고쳐요.' },
-  { title: '같은 조건, 같은 방법으로 다시 시험해 수치를 견주었다', desc: '' },
-  { title: '내 시스템이 개인 정보, 안전, 공정성에서 걱정되는 점을 적었다', desc: '' },
-  { title: '시스템의 쓸모와 한계를 짝(모둠)에게 설명했다', desc: '' },
-  { title: '고친 코드 파일과 기록을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
+  { title: '고개를 가만히 두면 서보모터가 떨지 않는다', desc: '' },
+  { title: 'LCD를 가끔만 고치도록 바꾸고 반응이 달라졌는지 견주었다', desc: '' },
+  { title: '노트북 프로그램을 끝내면 2초 뒤 받침대가 가운데로 돌아가고 LCD에 No signal이 나온다', desc: '' },
+  { title: '지난 시간의 기록과 견주어 적었다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_follow2.py' },
 ];
 ---
 <Lesson day={35} period={2} goals={goals}>
-  <h2 id="fix">고치고, 다시 재기</h2>
-  <p>지난 시간에 가장 큰 문제 하나를 골라 원인과 고칠 방법을 적었어요. 오늘은 실제로 고쳐요. 순서는 정해져 있어요.</p>
-  <ol>
-    <li><strong>하나만 고친다.</strong> 여러 곳을 한꺼번에 바꾸면 무엇이 효과가 있었는지 알 수 없어요.</li>
-    <li><strong>같은 조건, 같은 방법으로 다시 잰다.</strong> 조건이 달라지면 견줄 수 없어요.</li>
-    <li><strong>나아진 것과 잃은 것을 함께 적는다.</strong> 고친 것 때문에 다른 수치가 나빠질 수 있어요.</li>
-  </ol>
+  <h2 id="problem">지난 시간에 본 세 가지 문제</h2>
+  <p>지난 시간의 끝에 받침대를 살펴보고 기록했어요. 대개 이런 문제가 보였을 거예요.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>자주 보이는 문제</th><th>고쳐 볼 것</th><th>함께 살펴야 할 것(잃을 수 있는 것)</th></tr></thead>
+      <thead><tr><th>보인 문제</th><th>원인</th><th>오늘 고칠 방법</th></tr></thead>
       <tbody>
-        <tr><th>윙크가 잘 안 먹힌다</th><td><code>EAR_CLOSE</code>를 조금 올린다, <code>LONG</code>을 줄인다</td><td>원하지 않은 클릭이 늘어나는지</td></tr>
-        <tr><th>원하지 않은 클릭이 많다</th><td><code>LONG</code>을 늘린다, <code>EAR_CLOSE</code>를 내린다</td><td>클릭 성공률이 떨어지는지, 눈이 더 피로한지</td></tr>
-        <tr><th>작은 단추를 가리키기 어렵다</th><td><code>RANGE_X</code>·<code>RANGE_Y</code>를 늘린다, <code>SMOOTH</code>를 줄인다</td><td>목을 더 많이 움직여야 하는지, 커서가 늦는지</td></tr>
-        <tr><th>자세가 바뀌면 커서가 쏠린다</th><td>r 키로 다시 보정한다, 오래 감은 눈 같은 동작으로 다시 보정하게 만든다</td><td>손을 쓰지 않고 다시 보정할 수 있는지</td></tr>
-        <tr><th>받침대가 늦게 따라온다</th><td><code>SEND_GAP</code>을 늘린다, <code>LCD_GAP</code>을 늘린다</td><td>움직임이 끊겨 보이는지</td></tr>
-        <tr><th>어두우면 인식이 안 된다</th><td>화면이나 조명으로 얼굴을 밝힌다(환경을 고친다), 안 될 때 사용자에게 알린다</td><td>코드로는 못 고치는 한계임을 밝혀야 하는지</td></tr>
+        <tr><th>가만히 있어도 서보모터가 떨고 소리를 낸다</th><td>커서가 1~2픽셀만 움직여도 각도가 1도 바뀌어 명령이 계속 간다</td><td>① 각도가 충분히 바뀌었을 때만 움직인다</td></tr>
+        <tr><th>빠르게 움직이면 늦게 따라온다</th><td>데이터를 받을 때마다 LCD를 고치느라 시간을 쓴다</td><td>② LCD는 가끔만 고친다</td></tr>
+        <tr><th>프로그램을 끝내도 받침대가 마지막 자리에 그대로 있다</th><td>신호가 끊겼을 때 무엇을 할지 정하지 않았다</td><td>③ 끊기면 가운데로 돌아간다</td></tr>
       </tbody>
     </table>
   </div>
-  <Activity title="개선하고 다시 시험하기" time="약 15분" kind="짝 활동">
-    <Memo id="d35p2-change" label="고친 것을 적어요. 어느 파일의 어느 값(또는 줄)을 무엇에서 무엇으로 바꿨나요?" rows={3} />
-    <Memo id="d35p2-retest" label="지난 시간과 같은 조건, 같은 방법으로 다시 잰 결과를 고치기 전의 수치와 나란히 적어요." rows={5} placeholder={`고치려던 수치: 고치기 전 → 고친 뒤 \n함께 살핀 수치 1: 고치기 전 → 고친 뒤 \n함께 살핀 수치 2: 고치기 전 → 고친 뒤 `} />
-    <Memo id="d35p2-judge" label="이 개선은 받아들일 만한가요? 얻은 것과 잃은 것을 견주어 판단하고, 아직 남은 문제를 적어요." rows={4} />
-  </Activity>
-  <Quiz q="LONG을 0.4에서 0.8로 늘렸더니 원하지 않은 클릭이 6번에서 0번으로 줄었어요. 이 개선을 평가하려면 무엇을 더 봐야 할까요?" options={['더 볼 것이 없다. 목표를 이뤘다', '클릭 성공률과 눈의 피로도가 나빠지지 않았는지', '서보모터의 각도']} answer={1}>
-    0.8초씩 눈을 감아야 하면 클릭이 힘들어지고 눈이 피로해질 수 있어요. 고친 수치만 보지 말고, 그 때문에 달라질 수 있는 수치를 함께 봐요.
-  </Quiz>
+  <p>문제를 고칠 때는 이 표처럼 <strong>보인 것 → 원인 → 방법</strong>의 순서로 생각해요. 원인을 모른 채 값을 이리저리 바꾸면 우연히 나아져도 왜 나아졌는지 모르게 돼요.</p>
 
-  <h2 id="ethics">만드는 사람의 책임</h2>
-  <p>이 장치는 사람의 <strong>얼굴을 계속 찍고</strong>, 사람 대신 <strong>컴퓨터를 조작하고</strong>, <strong>모터와 레이저를 움직여요.</strong> 만드는 사람이 생각해야 할 것이 세 가지 있어요.</p>
-  <ul class="cards cards--3">
-    <li class="card"><span class="tag">개인 정보</span><h3>얼굴 영상은 어디로 가나</h3><p>우리 프로그램은 영상을 저장하지도 보내지도 않아요. 프레임을 계산에 쓰고 버려요. 보드로 가는 것은 숫자 네 개뿐이에요.</p><p>이 사실을 쓰는 사람에게 알려야 해요. 기능을 더하다가 영상을 저장하게 된다면 먼저 동의를 구해야 해요.</p></li>
-    <li class="card"><span class="tag">안전</span><h3>잘못 움직이면 어떤 일이</h3><p>원하지 않은 클릭 한 번이 파일을 지우거나 결제를 할 수 있어요. 레이저가 사람의 눈을 향할 수 있어요.</p><p>그래서 끊기면 안전한 상태로 돌아가게 했고, 범위를 가뒀어요. 위험한 동작에는 한 번 더 확인하는 단계를 둘 수 있어요.</p></li>
-    <li class="card"><span class="tag">공정성</span><h3>누구에게나 똑같이 되나</h3><p>인식 모델은 학습한 데이터와 비슷한 얼굴과 환경에서 잘 돼요. 안경, 눈의 모양, 피부색, 조명, 한쪽 눈을 감기 어려운 사람에 따라 성능이 달라질 수 있어요.</p><p>여러 사람과 조건에서 시험하고, 값을 사용자에 맞게 조정할 수 있게 해야 해요.</p></li>
-  </ul>
-  <Quiz q="'내 얼굴로 시험했더니 잘 됐다'는 것만으로 이 장치를 다른 사람에게 권하기 어려운 까닭은?" options={['다른 사람은 컴퓨터를 쓰지 않아서', '얼굴, 안경, 조명, 몸의 조건이 다른 사람에게는 성능이 다를 수 있는데 그것을 확인하지 않아서', '블루투스 주소가 달라서']} answer={1}>
-    만든 사람에게 맞춘 값이 다른 사람에게는 맞지 않을 수 있어요. 특히 보조공학 기기는 쓰는 사람의 몸의 조건이 저마다 달라요.
+  <h2 id="time">보드에서 시간 재기</h2>
+  <p>②와 ③은 "얼마나 지났는가"를 알아야 해요. 노트북에서는 <code>time.time()</code>을 썼어요. 보드에서는 전원이 켜진 뒤로 흐른 시간을 밀리초(1000분의 1초)로 알려 주는 <code>ticks_ms()</code>를 쓰고, 두 시각의 차이는 <code>ticks_diff(나중, 먼저)</code>로 구해요.</p>
+  <Quiz q="LCD_GAP이 500일 때, if ticks_diff(now, last_lcd) >= LCD_GAP: 은 LCD를 1초에 몇 번 고치게 할까요?" options={['2번', '10번', '500번']} answer={0}>
+    500밀리초는 0.5초예요. 0.5초가 지났을 때만 고치므로 1초에 2번이에요. 사람이 숫자를 읽기에는 충분해요.
   </Quiz>
-  <Callout title="한계를 숨기지 않는 것이 책임이에요">
-    <p>모든 문제를 고칠 수는 없어요. 고치지 못한 것은 <strong>"이런 조건에서는 잘 되지 않는다"</strong>고 분명히 알려야 해요. 한계를 아는 사용자는 대비할 수 있지만, 모르는 사용자는 다쳐요. 시험 기록이 있어야 한계를 정직하게 말할 수 있어요.</p>
+  <Callout title="왜 LCD가 반응을 늦출까">
+    <p>LCD에 글자를 쓰는 일은 서보모터에 각도를 주는 일보다 훨씬 오래 걸려요. 글자 하나마다 I2C로 신호를 여러 번 보내야 하기 때문이에요. 1초에 10번 오는 데이터마다 두 줄을 다시 쓰면, 그동안 다음 데이터를 읽지 못하고 밀려요. <strong>오래 걸리는 일은 꼭 필요한 만큼만</strong> 해요.</p>
   </Callout>
-  <Activity title="내 시스템을 책임의 눈으로 보기" time="약 8분" kind="개인 활동">
-    <Memo id="d35p2-ethics" label="내 시스템에서 걱정되는 점을 세 가지 눈으로 하나씩 적고, 줄일 방법을 적어요." rows={6} placeholder={`개인 정보: \n→ 줄일 방법: \n안전: \n→ 줄일 방법: \n공정성: \n→ 줄일 방법: `} />
+
+  <h2 id="code">실습 1: 세 가지를 고친 코드</h2>
+  <p>지난 시간의 <code>학번_follow1.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_follow2.py</code>)하고 고쳐요. 방향을 뒤집었던 사람은 <code>map</code>의 범위를 그대로 유지해요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_follow2.py → 보드에는 main.py로" result="받침대가 차분하게 따라와요. 노트북 프로그램을 끝내면 2초 뒤 가운데로 돌아가요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>angle_x, angle_y</code></th><td>서보모터가 지금 있는 각도를 기억해요. 새 각도와 견주려면 필요해요.</td></tr>
+        <tr><th><code>abs(new_x - angle_x) &gt;= STEP_MIN</code></th><td>새 각도와 지금 각도의 차이가 2도 이상일 때만 참이에요.</td></tr>
+        <tr><th><code>lost</code></th><td>끊김을 이미 처리했는지 기억해요. 없으면 끊긴 동안 가운데로 가라는 명령을 계속 되풀이해요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>①은 Ⅳ-1-②에서 커서의 작은 움직임을 무시한 것(<code>STILL</code>)과 같은 방법이에요. 같은 문제(작은 흔들림)에는 같은 해결이 통해요.</p>
+
+  <h2 id="tune">실습 2: 값을 재어 정하기</h2>
+  <Memo id="d35p2-tune" label="값을 하나씩 바꿔 가며 받침대의 움직임을 살펴보고 적어요." rows={6} placeholder={`STEP_MIN 1: \nSTEP_MIN 2: \nSTEP_MIN 6: \nLCD_GAP 0 (받을 때마다 고침): \nLCD_GAP 500: \n내가 고른 값과 까닭: `} />
+  <Quiz q="STEP_MIN을 10으로 크게 하면?" options={['떨림은 없지만 받침대가 뚝뚝 끊겨 움직이고 가리키는 곳이 부정확해진다', '더 부드럽게 움직인다', 'LCD가 꺼진다']} answer={0}>
+    10도보다 작은 변화는 모두 무시돼요. 떨림과 정밀함은 서로 당기는 관계예요. 커서의 STILL 때와 같아요.
+  </Quiz>
+
+  <h2 id="safe">신호가 끊겼을 때</h2>
+  <p>블루투스는 끊길 수 있어요. 노트북이 꺼질 수도 있고, 사용자가 자리를 뜰 수도 있어요. 그때 장치가 <strong>마지막 명령을 붙든 채 그대로</strong> 있으면 곤란해요. 조명이 엉뚱한 곳을 계속 비추거나, 모터가 계속 돌거나, 레이저가 켜진 채로 남을 수 있어요.</p>
+  <p>그래서 통신으로 움직이는 장치에는 <strong>"얼마 동안 아무것도 받지 못하면 안전한 상태로 돌아간다"</strong>는 규칙을 넣어요. 우리 장치의 안전한 상태는 가운데를 보는 거예요.</p>
+  <Memo id="d35p2-lost" label="아래를 해 보고 받침대와 LCD가 어떻게 되는지 적어요." rows={4} placeholder={`노트북 프로그램을 q로 끝냈을 때: \n얼굴을 카메라 밖으로 3초 뺐다가 다시 넣었을 때: \n노트북을 들고 멀리 갔을 때: `} />
+  <Quiz q="'얼굴을 카메라 밖으로 뺐을 때' 받침대가 가운데로 돌아가는 까닭은?" options={['노트북이 가운데로 가라는 명령을 보내서', '얼굴이 없으면 노트북이 아무것도 보내지 않고, 보드가 2초 동안 받은 것이 없어 스스로 돌아가서', '서보모터의 힘이 빠져서']} answer={1}>
+    노트북 프로그램은 얼굴을 찾았을 때만 데이터를 보내요. 보드는 "받은 것이 없다"는 사실로 끊김을 알아채요.
+  </Quiz>
+
+  <h2 id="activity">활동: 고치기 전과 후</h2>
+  <Activity title="같은 방법으로 다시 살펴보기" time="약 8분" kind="짝 활동">
+    <p>지난 시간에 기록한 세 가지를 같은 방법으로 다시 살펴봐요.</p>
+    <Memo id="d35p2-after" label="세 가지를 다시 살펴본 결과를 적어요." rows={4} placeholder={`가만히 있을 때: \n빠르게 움직일 때: \n신호가 끊겼을 때: `} />
+    <Memo id="d35p2-left" label="아직 남은 문제를 하나 골라, 보인 것 → 원인(짐작) → 고칠 방법의 순서로 적어요." rows={4} />
   </Activity>
 
-  <h2 id="share">활동: 쓸모와 한계 설명하기</h2>
-  <Activity title="2분 설명" time="약 12분" kind="모둠 활동">
-    <p>짝(또는 모둠)에게 내 시스템을 2분 동안 설명해요. 장치를 직접 보여 주면서 아래 차례로 말해요. 듣는 사람은 물음을 하나씩 해요.</p>
-    <ol>
-      <li><strong>누구를 위한 무엇인가</strong> (한 문장)</li>
-      <li><strong>어떻게 움직이는가</strong> (구성도의 흐름: 입력 → 처리 → 통신 → 출력)</li>
-      <li><strong>얼마나 잘 되는가</strong> (시험 기록의 수치 두세 개)</li>
-      <li><strong>무엇을 고쳤고 얼마나 나아졌는가</strong></li>
-      <li><strong>아직 안 되는 것은 무엇인가</strong> (한계)</li>
-    </ol>
-    <Memo id="d35p2-talk" label="설명할 내용을 차례대로 짧게 적어요." rows={6} placeholder={`1. \n2. \n3. \n4. \n5. `} />
-    <Memo id="d35p2-question" label="들은 물음과 내 답을 적어요. 답하지 못한 물음이 있었다면 그것도 적어요." rows={3} />
-  </Activity>
-
-  <Callout title="끝내기 전에: 기록과 코드 올리기, 장치 정리">
-    <p>고친 코드 파일을 클래스룸의 Ⅳ-2-③ 게시물(또는 내 구글 드라이브)에 올리고, "기록을 모아 PDF로 저장"으로 오늘의 기록을 저장해요. 지난 시간의 시험 기록지와 오늘의 기록은 수행평가 ④에서 써요. 선을 정리하고, 보드 안의 <code>main.py</code>는 선생님의 안내에 따라요.</p>
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_follow2.py</code>를 구글 클래스룸의 Ⅳ-2-① 게시물(또는 내 구글 드라이브)에 올려요.</p>
   </Callout>
   <Checklist id="d35p2-ready" items={ready} />
 
   <h2 id="wrap">정리</h2>
   <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
-    <p>문제를 고칠 때는 한 번에 <Blank answer="하나|한 가지|1" label="첫째 빈칸" />만 바꾸고, 같은 조건과 방법으로 다시 재요. 고친 수치만이 아니라 그 때문에 <Blank answer="나빠질|잃을|달라질" label="둘째 빈칸" /> 수 있는 수치도 함께 봐요. 만드는 사람은 개인 정보, <Blank answer="안전" label="셋째 빈칸" />, 공정성을 생각해야 하고, 고치지 못한 <Blank answer="한계|문제" label="넷째 빈칸" />는 쓰는 사람에게 분명히 알려야 해요.</p>
+    <p>문제를 고칠 때는 보인 것, <Blank answer="원인" label="첫째 빈칸" />, 방법의 순서로 생각해요. 서보모터의 떨림은 각도의 변화가 <Blank answer="작을|적을" label="둘째 빈칸" /> 때 움직이지 않게 해서 줄였어요. 보드에서 흐른 시간은 <code><Blank answer="ticks_ms" label="셋째 빈칸" />()</code>로 알아내요. 신호가 끊기면 장치가 <Blank answer="안전|안전한" label="넷째 빈칸" /> 상태로 돌아가게 해요.</p>
   </Fill>
-  <p>인식하고, 통신하고, 움직이고, 시험하고, 고치는 데까지 했어요. 한 학기에 배운 것이 이 장치 하나에 모두 들어 있어요.</p>
+  <p>다음 시간에는 클릭했을 때 불빛과 소리로 알려 주는 기능을 더해 장치를 완성해요.</p>
 </Lesson>

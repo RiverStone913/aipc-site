@@ -20,6 +20,7 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
 
   <h2 id="manage">수업 운영</h2>
   <ul>
+    <li><a href={u('teacher/prep/')}><strong>학기 전 준비</strong></a> — 실물로 확인할 것, 핀 번호, 라이브러리 파일, 클래스룸 게시물, Ⅳ단원 기준 코드를 모았어요.</li>
     <li><a href={u('teacher/forms/')}>설문지 연결</a> — 첫 시간 설문과 활동 기록(구글 설문지)의 주소와 문항을 봐요.</li>
     <li><a href={u('guide/schedule/')}>진도 계획</a> — 주당 시수와 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
   </ul>

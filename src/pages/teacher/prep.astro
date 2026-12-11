@@ -1,0 +1,171 @@
+---
+// 학기 전에 교사가 확인하고 준비할 것. 실물 확인 결과는 이 쪽의 메모에 적어 둔다(이 기기에만 저장).
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import Memo from '../../components/Memo.astro';
+import Checklist from '../../components/Checklist.astro';
+import { days } from '../../data/course.js';
+import { noteDays } from '../../data/teacherNotes.js';
+import { u, pad } from '../../lib/url.js';
+
+// 소단원(차례 번호)마다 클래스룸 게시물에 함께 올려 둘 파일
+const attach = {
+  10: ['sticker.png (투명 배경 그림)'],
+  16: ['i2c_lcd.py'],
+  17: ['ssd1306.py'],
+  21: ['gorillacell_dcmotors.py'],
+  22: ['servo_library.py'],
+  25: ['(필요하면) USB-시리얼 변환기 드라이버 설치 파일'],
+  26: ['ESP32BLE.py', 'bluetooth.py', 'i2c_lcd.py'],
+  34: ['bluetooth.py', 'ESP32BLE.py', 'i2c_lcd.py'],
+  35: ['mg90s_servo.py'],
+};
+const posts = days.filter((d) => !d.exam && d.n > 1 && d.code !== '마무리');
+
+const libs = [
+  ['i2c_lcd.py', '보드', 'LCD에 글자 쓰기', 'Ⅱ-1-②, Ⅲ-1-③, Ⅳ-1-④~Ⅳ-2-②', '2026 제작 소스'],
+  ['ssd1306.py', '보드', 'OLED에 글자와 도형 그리기', 'Ⅱ-1-③', '2026 제작 소스'],
+  ['gorillacell_dcmotors.py', '보드', '팬 모터의 방향과 빠르기', 'Ⅱ-2-③', '수업 자료 폴더'],
+  ['servo_library.py', '보드', '서보모터의 각도 (ServoMotor)', 'Ⅱ-2-④', '수업 자료 폴더'],
+  ['mg90s_servo.py', '보드', '서보모터의 각도와 범위 바꾸기 (MG90S_SERVO, map)', 'Ⅳ-2-①, Ⅳ-2-②', '2026 제작 소스'],
+  ['ESP32BLE.py', '보드', '블루투스로 받기', 'Ⅲ-1-③, Ⅳ-1-④~Ⅳ-2-②, 수행평가 ③', '2026 제작 소스'],
+  ['bluetooth.py', '노트북 (코드 파일과 같은 폴더)', '블루투스로 보내기', 'Ⅲ-1-③, Ⅳ-1-④~Ⅳ-2-②, 수행평가 ③', '2026 제작 소스'],
+];
+
+const pkgs = [
+  ['opencv-python', 'cv2', 'Ⅰ-2-①부터'],
+  ['mediapipe (0.10.21)', 'mediapipe', 'Ⅰ-2-①부터. 버전을 꼭 맞춘다'],
+  ['SpeechRecognition, PyAudio', 'speech_recognition', 'Ⅰ-4-③'],
+  ['pyserial', 'serial', 'Ⅲ-1-②'],
+  ['bleak', '(bluetooth.py가 쓴다)', 'Ⅲ-1-③, Ⅳ단원'],
+  ['pyautogui', 'pyautogui', 'Ⅲ-1-④, Ⅳ단원'],
+];
+
+const pins = [
+  ['LCD, OLED (I2C)', 'SDA D21, SCL D22 (실드의 I2C 자리)'],
+  ['RGB LED', 'R D27, G D32, B D33'],
+  ['레이저 모듈', 'D18'],
+  ['네오픽셀 LED 링 (12개)', 'D14'],
+  ['버저', 'D15'],
+  ['팬 모터', 'INA D25, INB D26'],
+  ['서보모터', '좌우 D25, 위아래 D26'],
+  ['USB-시리얼 변환기', '변환기 RX – D16, 변환기 TX – D17, GND – G'],
+  ['블루투스 연결 표시 LED (없어도 됨)', 'D12'],
+];
+
+const check = [
+  { title: 'LCD의 실제 주소', desc: '수업 쪽 코드는 0x20. Ⅱ-1-②의 주소 찾기(scan)로 확인한다. 흔한 값은 0x27, 0x3F.' },
+  { title: 'RGB LED가 공통 음극(−)형인가', desc: '공통 양극(+)형이면 켜고 끄는 값이 반대가 된다(Ⅱ-1-④, Ⅳ-2-②).' },
+  { title: '실드 I2C 자리의 VCC 전압', desc: 'LCD는 5V가 필요하다. 글자가 흐리면 전압과 뒷면의 가변 저항을 본다.' },
+  { title: '부품별 노란 점퍼의 위치(3.3V / 5V)', desc: '네오픽셀, 서보모터, 팬, LCD는 5V. 한 가지로 정해 학생에게 안내한다.' },
+  { title: 'USB-시리얼 변환기의 신호 전압이 3.3V인가', desc: '5V 신호라면 변환기의 점퍼나 스위치를 3.3V로 옮긴다(Ⅲ-1-②).' },
+  { title: '변환기의 5V(VCC) 선을 이을지', desc: '변환기가 USB로 전원을 받으면 잇지 않는 쪽이 안전하다. 교사용 보드로 확인해 한 가지로 안내한다.' },
+  { title: '변환기의 드라이버가 노트북에 깔려 있는가', desc: '장치 관리자의 "포트"에 COM 번호로 보이면 된다. 다시 켤 때 지워지는지도 본다.' },
+  { title: '서보모터 두 개를 함께 움직여도 보드가 다시 시작되지 않는가', desc: 'USB 전원이 모자라면 보조 전원이 필요하다(Ⅱ-2-④, Ⅳ-2).' },
+  { title: '받침대가 움직여도 되는 범위', desc: '좌우, 위아래의 각도 범위. 수업 쪽의 예는 30~150, 60~120.' },
+  { title: '블루투스 연결에 걸리는 시간과 보드별 주소', desc: '보드에 번호 딱지를 붙이고 주소를 적어 두면 수업과 수행평가 ③이 쉬워진다.' },
+  { title: 'ESP32BLE.py가 연결 상태를 D12의 LED로 알리는가', desc: '수업 쪽(Ⅲ-1-③)에 그렇게 적었다. 다르면 말로 바로잡는다.' },
+  { title: '노트북에서 실습 코드가 실제로 도는가', desc: '수업 쪽의 코드는 문법만 검사했다. 수행평가 ①·③의 답안 코드와 Ⅳ단원 기준 코드부터 돌려 본다.' },
+  { title: '노트북의 마이크, 스피커, 블루투스가 켜져 있는가', desc: 'Ⅰ-4-②(소리), Ⅰ-4-③(음성 인식), Ⅲ-1-③(블루투스).' },
+];
+---
+<Base title="교사용 · 학기 전 준비" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '학기 전 준비' }]}>
+  <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
+  <h1>학기 전 준비</h1>
+  <Callout type="teacher" title="이 쪽에 대하여">
+    <p>학기가 시작되기 전에 한 번 확인하고 준비할 것을 모았어요. 차시마다 할 일은 <a href={u('teacher/')}>소단원별 교사 안내</a>에 있어요. 아래의 점검표와 메모는 <strong>이 기기에만</strong> 저장돼요. 학교 노트북이 다시 켤 때 초기화된다면 개인 기기에서 열어 적어요.</p>
+  </Callout>
+
+  <h2 id="real">1. 실물로 확인할 것</h2>
+  <p>만드는 동안 실물이 없어 확인하지 못한 것들이에요. 교사용 보드와 부품으로 하나씩 확인하고, 결과를 아래 메모에 적어 두세요. 수업 쪽의 값과 다르면 학생에게 고칠 값을 알려 줘야 해요.</p>
+  <Checklist id="teacher-prep-real" items={check} />
+  <Memo id="teacher-prep-real-memo" label="확인한 결과를 적어요." rows={12} placeholder={`LCD 주소: \nRGB LED(공통 음극 / 양극): \nI2C 자리의 전압: \n점퍼 위치(부품별): \n변환기 신호 전압: \n변환기 5V 선(잇는다 / 잇지 않는다): \n변환기 드라이버: \n서보 두 개 전원: \n받침대 범위: 좌우 ~ , 위아래 ~ \n블루투스 연결 시간: \nD12 연결 표시: \n돌려 본 코드와 고칠 곳: `} />
+
+  <h3 id="pins">핀 번호 (수업 쪽과 수행평가 문서가 쓰는 값)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부품</th><th>실드의 핀</th></tr></thead>
+      <tbody>
+        {pins.map((r) => <tr><th>{r[0]}</th><td>{r[1]}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>2026년 수업에서 쓴 코드의 핀을 따랐어요. 출판사가 준 소스는 네오픽셀에 23번, 레이저에 21번을 써요. 팬 모터와 서보모터는 같은 핀(D25, D26)을 쓰므로 함께 꽂지 않아요.</p>
+
+  <h2 id="libs">2. 라이브러리 파일</h2>
+  <p>아래 파일은 <strong>공개 사이트에 올리지 않아요.</strong> 구글 클래스룸의 해당 게시물에 첨부해 학생이 내려받게 해요. 보드용 파일은 Thonny에서 열어 <strong>MicroPython 장치</strong>에 같은 이름으로 저장하고, 노트북용 파일은 코드 파일과 같은 폴더에 둬요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>파일</th><th>두는 곳</th><th>하는 일</th><th>쓰는 소단원</th><th>파일이 있는 곳</th></tr></thead>
+      <tbody>
+        {libs.map((r) => <tr><th><code>{r[0]}</code></th><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>보드가 자리마다 정해져 있으면, 보드용 파일 다섯 개를 학기 전에 <strong>모든 보드에 미리 넣어 두는 것</strong>이 가장 편해요. 학생이 지워도 클래스룸에서 다시 받을 수 있어요.</li>
+    <li><code>gorillacell_dcmotors.py</code>는 빠르기를 0~100으로 받아요(100을 넘는 값은 100으로 가둬요). <code>servo_library.py</code>에는 수업 쪽이 쓰는 <code>ServoMotor(signal_pin=핀).rotate(각도)</code>가 들어 있어요. 두 파일 모두 "수업 자료" 폴더의 것을 써야 수업 쪽 코드와 맞아요.</li>
+    <li>보드에 저장한 <code>main.py</code>는 전원을 넣을 때마다 실행돼요. 여러 반이 보드를 함께 쓴다면 수업 끝에 지우게 할지, 다음 반이 덮어쓰게 할지 정해 둬요.</li>
+  </ul>
+
+  <h2 id="pkgs">3. 노트북에 있어야 하는 파이썬 패키지</h2>
+  <p>Thonny 4.1.7의 <strong>도구 → 패키지 관리</strong>에서 확인해요. 없는 것은 그 소단원의 첫머리에 학생과 함께 설치해요. 설치 방법은 Ⅰ-2-①의 수업 쪽에 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>설치할 때 찾는 이름</th><th>코드에서 부르는 이름</th><th>쓰는 곳</th></tr></thead>
+      <tbody>
+        {pkgs.map((r) => <tr><th><code>{r[0]}</code></th><td><code>{r[1]}</code></td><td>{r[2]}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <Memo id="teacher-prep-pkgs" label="노트북에서 확인한 결과(없는 패키지, 설치에 걸린 시간, 다시 켜면 지워지는지)를 적어요." rows={4} />
+
+  <h2 id="posts">4. 구글 클래스룸 게시물</h2>
+  <p>소단원마다 <strong>코드 파일과 기록(PDF)을 낼 과제 게시물</strong>을 하나씩 만들어요. 게시물의 이름은 수업 쪽이 부르는 대로 소단원 번호로 해요(예: "Ⅲ-1-②"). 아래 표의 파일을 게시물에 함께 첨부해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>게시물 이름</th><th>소단원</th><th>차시</th><th>첨부할 파일</th><th>교사 안내</th></tr></thead>
+      <tbody>
+        {posts.map((d) => (
+          <tr>
+            <th>{d.code}</th>
+            <td>{d.title}</td>
+            <td>{d.hours}</td>
+            <td>{(attach[d.n] || []).length ? attach[d.n].map((f) => <div><code>{f}</code></div>) : '—'}</td>
+            <td>{noteDays.includes(d.n) ? <a href={u(`teacher/${pad(d.n)}/`)}>열기</a> : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>Ⅰ-1의 세 소단원처럼 코드 파일이 없는 차시는 기록(PDF)만 받아요.</li>
+    <li>Ⅳ-2-③(1)의 게시물로는 <strong>시험 기록지(PDF)</strong>를 받아요. 바로 다음 차시의 수행평가 ④에서 학생이 자기 기록을 써요.</li>
+    <li>수행평가 네 차시의 게시물(문제 파일 배부, 답안 제출)은 평가 당일에 열어요. 문항과 채점 기준은 이 사이트에 올리지 않아요.</li>
+    <li>학생이 지난 차시의 파일을 이어서 쓰는 일이 많아요(특히 Ⅳ단원). 노트북이 다시 켜질 때 파일이 사라지므로, 학생이 낸 파일을 <strong>자기 것으로 다시 내려받을 수 있게</strong> 과제 형식으로 만들어요.</li>
+  </ul>
+
+  <h2 id="base">5. Ⅳ단원 기준 코드</h2>
+  <p>Ⅳ단원은 파일 하나를 여러 차시에 걸쳐 키워요. 한 차시를 놓치거나 끝내지 못한 학생은 다음 차시를 시작할 수 없어요. 그런 학생에게 나눠 줄 <strong>차시별 기준 코드</strong>가 "수업 자료 / Ⅳ단원 기준 코드" 폴더에 있어요(공개 사이트에는 올리지 않아요).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>차시</th><th>그 차시를 마쳤을 때의 파일</th><th>도는 곳</th></tr></thead>
+      <tbody>
+        <tr><th>Ⅳ-1-①</th><td><code>facepoints</code></td><td>노트북</td></tr>
+        <tr><th>Ⅳ-1-② 1차시</th><td><code>facemouse1</code></td><td>노트북</td></tr>
+        <tr><th>Ⅳ-1-② 2차시</th><td><code>facemouse2</code></td><td>노트북</td></tr>
+        <tr><th>Ⅳ-1-③</th><td><code>facemouse3</code></td><td>노트북</td></tr>
+        <tr><th>Ⅳ-1-④</th><td><code>facemouse4</code> (노트북 쪽의 최종. <code>final_pc</code>와 같음), <code>recv_lcd</code></td><td>노트북, 보드</td></tr>
+        <tr><th>Ⅳ-2-① 1차시</th><td><code>follow1</code></td><td>보드</td></tr>
+        <tr><th>Ⅳ-2-① 2차시</th><td><code>follow2</code></td><td>보드</td></tr>
+        <tr><th>Ⅳ-2-②</th><td><code>final_esp</code> (보드 쪽의 최종)</td><td>보드</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>다음 차시가 시작될 때, 지난 차시의 파일이 없는 학생에게만 줘요. 미리 모두에게 주면 직접 고쳐 보는 활동이 사라져요.</li>
+    <li>기준 코드의 값(RANGE_X, EAR_CLOSE, 블루투스 주소, LCD 주소, 서보모터 범위)은 수업 쪽의 시작값이에요. 받은 학생이 자기 값으로 고쳐야 해요.</li>
+    <li>이 코드도 문법만 검사했어요. 학기 전에 교사용 노트북과 보드에서 <code>facemouse4</code>와 <code>final_esp</code>를 함께 돌려 보세요.</li>
+  </ul>
+  <Memo id="teacher-prep-base" label="기준 코드를 돌려 본 결과와 고친 곳을 적어요." rows={4} />
+</Base>
