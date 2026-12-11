@@ -89,7 +89,8 @@ const ready = [
     </ol>
     <p>불러올 때 쓰는 이름(<code>cv2</code>)과 설치할 때 찾는 이름(<code>opencv-python</code>)이 달라요.</p>
   </Callout>
-  <Memo id="d04p1-ver" label="셸에 나온 두 버전을 그대로 적어요. 오류가 났다면 오류의 마지막 줄을 적어요." rows={2} placeholder="OpenCV &#10;MediaPipe " />
+  <Memo id="d04p1-ver" label="셸에 나온 두 버전을 그대로 적어요. 오류가 났다면 오류의 마지막 줄을 적어요." rows={2} placeholder={`OpenCV 
+MediaPipe `} />
 
   <h2 id="cam">실습 2: 웹캠 영상 띄우기</h2>
   <p>새 파일을 만들고(<strong>파일 → 새 파일</strong>) 아래 코드를 적어 <code>학번_camera.py</code>로 저장한 뒤 실행해요.</p>
@@ -144,7 +145,9 @@ const ready = [
       <li><code>cv2.waitKey(1)</code>의 1을 200으로 바꾼다.</li>
       <li><code>cv2.imshow(...)</code> 바로 위에 <code>frame = cv2.flip(frame, 1)</code>을 넣는다.</li>
     </ol>
-    <Memo id="d04p1-try" label="바꾼 것과 일어난 일을 적어요. 왜 그렇게 됐는지 짐작도 함께 적어요." rows={5} placeholder="바꾼 것: &#10;일어난 일: &#10;왜 그럴까: " />
+    <Memo id="d04p1-try" label="바꾼 것과 일어난 일을 적어요. 왜 그렇게 됐는지 짐작도 함께 적어요." rows={5} placeholder={`바꾼 것: 
+일어난 일: 
+왜 그럴까: `} />
   </Activity>
 
   <Callout title="끝내기 전에: 코드 파일 올리기">

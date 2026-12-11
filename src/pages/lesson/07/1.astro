@@ -1,0 +1,146 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '두 랜드마크의 좌표로 그 사이의 거리를 계산할 수 있다.',
+  '거리 값으로 도형의 크기를 바꾸는 프로그램을 만들 수 있다.',
+  '거리를 0~100의 값으로 바꾸고, 기준값을 정해 동작을 판단할 수 있다.',
+];
+
+const dist = `import math
+import cv2
+import mediapipe as mp
+
+mp_hands = mp.solutions.hands
+mp_drawing = mp.solutions.drawing_utils
+hands = mp_hands.Hands(max_num_hands=1)
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.multi_hand_landmarks:
+        hand = result.multi_hand_landmarks[0]
+        mp_drawing.draw_landmarks(frame, hand, mp_hands.HAND_CONNECTIONS)
+        lm = hand.landmark
+
+        x1, y1 = int(lm[4].x * w), int(lm[4].y * h)     # 엄지 끝
+        x2, y2 = int(lm[8].x * w), int(lm[8].y * h)     # 검지 끝
+        d = int(math.hypot(x2 - x1, y2 - y1))           # 두 점 사이의 거리
+
+        cv2.line(frame, (x1, y1), (x2, y2), (0, 255, 255), 3)
+        cv2.putText(frame, f'd = {d}', (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
+
+    cv2.imshow('Distance', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const circle = `        cv2.circle(frame, (w // 2, h // 2), d, (0, 255, 0), 3)`;
+
+const level = `        D_MIN, D_MAX = 30, 200                          # 내가 잰 값으로 바꾼다
+        level = int((d - D_MIN) / (D_MAX - D_MIN) * 100)
+        level = max(0, min(100, level))                 # 0~100을 벗어나면 잘라 낸다
+
+        cv2.rectangle(frame, (20, 60), (20 + level * 3, 90), (0, 255, 0), -1)
+        cv2.rectangle(frame, (20, 60), (320, 90), (255, 255, 255), 2)
+        cv2.putText(frame, f'{level}', (330, 85),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+
+        if d < 40:                                      # 기준값: 두 손끝이 붙었다고 볼 거리
+            cv2.putText(frame, 'PINCH', (20, 140),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)`;
+
+const ready = [
+  { title: '엄지 끝과 검지 끝 사이에 선과 거리 값이 나왔다', desc: '' },
+  { title: '두 손가락을 벌리면 원이 커지고 모으면 작아졌다', desc: '' },
+  { title: '내 손의 최소·최대 거리를 재어 D_MIN, D_MAX를 고쳤다', desc: '' },
+  { title: '막대가 0에서 100까지 움직이고, 손끝을 붙이면 PINCH가 나왔다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_distance.py' },
+];
+---
+<Lesson day={7} period={1} goals={goals}>
+  <h2 id="idea">위치에서 거리로</h2>
+  <p>지금까지는 랜드마크 <strong>하나</strong>의 위치를 썼어요. 랜드마크 <strong>둘</strong>을 함께 보면 새로운 정보가 생겨요. 두 점 사이의 거리예요.</p>
+  <p>스마트폰에서 두 손가락을 벌려 사진을 키우는 동작을 떠올려 봐요. 그 동작을 화면을 만지지 않고 카메라 앞에서 해요. 엄지 끝(4번)과 검지 끝(8번) 사이의 거리를 재서, 그 값으로 무언가의 크기를 바꿔요.</p>
+
+  <h2 id="math">두 점 사이의 거리</h2>
+  <p>두 점 (x1, y1)과 (x2, y2)가 있어요. 가로로 떨어진 만큼과 세로로 떨어진 만큼을 두 변으로 하는 직각삼각형을 그리면, 두 점 사이의 거리는 그 삼각형의 빗변이에요. 피타고라스 정리를 써요.</p>
+  <p class="formula"><strong>거리 = √( (x2 − x1)² + (y2 − y1)² )</strong></p>
+  <p>파이썬에서는 <code>math.hypot(가로 차이, 세로 차이)</code>가 이 계산을 해 줘요.</p>
+  <Quiz q="엄지 끝이 (100, 200), 검지 끝이 (130, 160)이면 거리는?" options={['30', '40', '50', '70']} answer={2}>
+    가로 차이는 30, 세로 차이는 40이에요. 30² + 40² = 900 + 1600 = 2500이고, 그 제곱근은 50이에요.
+  </Quiz>
+
+  <h2 id="dist">실습 1: 거리 재기</h2>
+  <p>새 파일에 아래 코드를 적고 <code>학번_distance.py</code>로 저장해 실행해요.</p>
+  <CodeBlock code={dist} lang="python" title="엄지 끝과 검지 끝 사이의 거리" result="두 손끝을 잇는 노란 선과 d 값이 나와요. 벌리고 모으며 숫자가 어떻게 변하는지 봐요." />
+  <Callout type="warn" title="픽셀로 바꾼 다음에 거리를 재요">
+    <p>랜드마크의 x, y는 0~1의 비율이에요. 비율 그대로 거리를 재면 화면의 가로와 세로 길이가 다르기 때문에 같은 간격이 방향에 따라 다른 값으로 나와요. 가로와 세로 크기를 곱해 픽셀로 바꾼 뒤에 재요.</p>
+  </Callout>
+  <Memo id="d07p1-range" label="팔을 뻗은 거리에서, 두 손끝을 붙였을 때와 한껏 벌렸을 때의 d 값을 적어요." rows={2} placeholder={`붙였을 때: 
+한껏 벌렸을 때: `} />
+
+  <h2 id="circle">실습 2: 거리로 원의 크기 바꾸기</h2>
+  <p>거리를 원의 반지름으로 써요. <code>cv2.putText(...)</code> 아래에 한 줄을 더해요.</p>
+  <CodeBlock code={circle} lang="python" title="더할 줄" result="화면 가운데의 원이 두 손끝 사이의 거리만큼 커지고 작아져요." />
+  <p>입력(손끝의 거리)이 숫자가 되었고, 그 숫자가 출력(원의 크기)을 바꿨어요. Ⅰ-1-①에서 본 "인식 → 판단 → 행동"의 가장 작은 모양이에요. Ⅲ단원에서는 이 숫자를 보드로 보내 LED의 밝기나 모터의 각도를 바꿔요.</p>
+
+  <h2 id="level">실습 3: 0~100으로 바꾸고, 기준값으로 판단하기</h2>
+  <p>d 값은 사람마다, 카메라와의 거리마다 달라요. 다른 장치에 넘겨주려면 "0에서 100 사이"처럼 범위를 맞춰 두는 것이 편해요. 가장 작을 때를 0, 가장 클 때를 100으로 삼아요.</p>
+  <p class="formula"><strong>단계 = (d − 최소) ÷ (최대 − 최소) × 100</strong></p>
+  <p>원을 그리는 줄 아래에 이어서 적어요. <code>D_MIN</code>과 <code>D_MAX</code>에는 위에서 내가 잰 값을 넣어요.</p>
+  <CodeBlock code={level} lang="python" title="단계 막대와 PINCH 판단" result="막대가 손끝의 거리에 따라 늘었다 줄었다 해요. 두 손끝을 붙이면 PINCH가 나와요." />
+  <Quiz q="D_MIN이 30, D_MAX가 200일 때 d가 115이면 단계는?" options={['25', '50', '58', '115']} answer={1}>
+    (115 − 30) ÷ (200 − 30) × 100 = 85 ÷ 170 × 100 = 50이에요. 최소와 최대의 한가운데라서 50이 나와요.
+  </Quiz>
+  <p><code>max(0, min(100, level))</code>은 지난 시간에 굵기에서 쓴 것과 같은 방법이에요. d가 최소보다 작아 음수가 나오면 0으로, 최대보다 커서 100을 넘으면 100으로 잘라요.</p>
+  <h3>기준값</h3>
+  <p><code>if d &lt; 40:</code>의 40처럼, 이쪽과 저쪽을 가르는 값을 <strong>기준값</strong>(임계값)이라고 해요. 기준값은 정답이 있는 것이 아니라 <strong>재 보고 정하는</strong> 값이에요. 너무 작으면 손끝을 붙여도 알아채지 못하고, 너무 크면 붙이지 않았는데도 붙였다고 해요.</p>
+
+  <h2 id="activity">활동: 내 기준값 정하기</h2>
+  <Activity title="PINCH 기준값을 재어서 정하기" time="약 10분" kind="짝 활동">
+    <ol>
+      <li>두 손끝을 붙인 채로 5초 동안 d 값을 보고, 가장 클 때의 값을 적어요.</li>
+      <li>두 손끝을 살짝(1cm쯤) 뗀 채로 5초 동안 보고, 가장 작을 때의 값을 적어요.</li>
+      <li>두 값 사이에서 기준값을 정해 코드의 40을 고쳐요.</li>
+      <li>짝이 내 프로그램을 써 보게 하고, 붙이기 10번 가운데 몇 번 PINCH가 나오는지 세어요.</li>
+    </ol>
+    <Memo id="d07p1-th" label="잰 값과 정한 기준값, 그렇게 정한 까닭을 적어요." rows={4} placeholder={`붙였을 때 가장 큰 값: 
+살짝 뗐을 때 가장 작은 값: 
+정한 기준값과 까닭: `} />
+    <Memo id="d07p1-pair" label="짝이 썼을 때 10번 가운데 몇 번 성공했나요? 나와 다르다면 왜 그럴까요?" rows={3} />
+  </Activity>
+  <Callout title="카메라에서 멀어지면 값이 달라져요">
+    <p>같은 손 모양이어도 카메라에서 멀어지면 손이 작게 찍혀 d가 작아져요. 그래서 거리 하나만으로 판단하면 앉은 자리에 따라 결과가 달라져요. Ⅰ-3에서는 이것을 줄이는 방법으로, 거리 두 개의 <strong>비율</strong>을 쓰는 것을 배워요.</p>
+  </Callout>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_distance.py</code>를 구글 클래스룸의 Ⅰ-2-③ 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d07p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>두 점 사이의 거리는 <code>math.<Blank answer="hypot" label="첫째 빈칸" />(가로 차이, 세로 차이)</code>로 구해요. 거리를 재기 전에 랜드마크의 비율 좌표를 <Blank answer="픽셀" label="둘째 빈칸" /> 좌표로 바꿔요. 엄지 끝은 <Blank answer="4" label="셋째 빈칸" />번, 검지 끝은 8번이에요. 이쪽과 저쪽을 가르는 값을 <Blank answer="기준값|임계값" label="넷째 빈칸" />이라고 하고, 직접 재 보고 정해요.</p>
+  </Fill>
+  <p>Ⅰ-2 핸드 트래킹을 마쳤어요. 다음 시간부터는 Ⅰ-3 페이스 메시예요. 얼굴에서 랜드마크 468개를 찾아 얼굴의 방향을 알아내요.</p>
+</Lesson>

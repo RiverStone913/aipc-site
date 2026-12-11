@@ -1,0 +1,168 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '웹캠 영상을 좌우로 뒤집고, 왜 뒤집는지 설명할 수 있다.',
+  '영상의 색 순서(BGR, RGB)와 흑백 변환을 코드로 바꿔 볼 수 있다.',
+  '화면 좌표를 써서 영상 위에 원, 사각형, 글자를 그릴 수 있다.',
+];
+
+const flip = `import cv2
+
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    mirror = cv2.flip(frame, 1)        # 1: 좌우로 뒤집기
+
+    cv2.imshow('Original', frame)
+    cv2.imshow('Mirror', mirror)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const color = `    mirror = cv2.flip(frame, 1)
+    gray = cv2.cvtColor(mirror, cv2.COLOR_BGR2GRAY)   # 흑백으로
+    rgb = cv2.cvtColor(mirror, cv2.COLOR_BGR2RGB)     # 색 순서를 RGB로
+
+    cv2.imshow('Mirror', mirror)
+    cv2.imshow('Gray', gray)
+    cv2.imshow('RGB', rgb)`;
+
+const draw = `import cv2
+
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape              # 세로 크기, 가로 크기, 색의 개수
+
+    # 영상 위에 그리기: (가로 x, 세로 y) 순서, 색은 (B, G, R) 순서
+    cv2.circle(frame, (w // 2, h // 2), 40, (0, 255, 0), 3)
+    cv2.rectangle(frame, (20, 20), (220, 80), (255, 0, 0), 2)
+    cv2.putText(frame, f'{w} x {h}', (30, 60),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+
+    cv2.imshow('Draw', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const ready = [
+  { title: '좌우로 뒤집은 영상과 원래 영상을 나란히 띄워 보았다', desc: '' },
+  { title: '흑백 영상과, 색 순서를 바꾼 영상을 띄워 보았다', desc: '' },
+  { title: '화면 가운데에 원이, 왼쪽 위에 화면 크기가 나왔다', desc: '' },
+  { title: '내 도장을 만들어 영상 위에 그렸다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_draw.py' },
+];
+---
+<Lesson day={5} period={1} goals={goals}>
+  <h2 id="start">지난 시간의 코드에서 시작해요</h2>
+  <p>지난 시간에 웹캠 영상을 창에 띄웠어요. 그 프로그램은 "불러오기 → 준비 → 되풀이 → 마무리"의 네 부분이었어요. 오늘은 <strong>되풀이 안</strong>에서, 읽은 프레임을 화면에 보여 주기 전에 손을 대 봐요. 뒤집고, 색을 바꾸고, 그 위에 그려요.</p>
+  <p>다음 시간에 손의 랜드마크를 찾을 때 오늘 배우는 세 가지를 모두 써요.</p>
+
+  <h2 id="flip">실습 1: 거울처럼 뒤집기</h2>
+  <p>웹캠 영상은 남이 나를 보는 모습이에요. 내가 오른손을 들면 화면에서는 왼쪽에서 손이 올라가요. 손으로 화면 속 무언가를 가리키려면 헷갈려요. 그래서 좌우를 뒤집어 거울처럼 만들어요.</p>
+  <CodeBlock code={flip} lang="python" title="원래 영상과 뒤집은 영상" result="창이 두 개 떠요. 오른손을 들어 보고, 두 창에서 손이 어느 쪽에 나오는지 비교해요." />
+  <p><code>cv2.flip(영상, 숫자)</code>의 숫자에 따라 뒤집는 방향이 달라요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>숫자</th><th>뒤집는 방향</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>좌우 (거울)</td></tr>
+        <tr><th>0</th><td>상하</td></tr>
+        <tr><th>-1</th><td>좌우와 상하 모두</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="뒤집은 영상(Mirror)에서 내가 오른손을 들면 손은 화면의 어느 쪽에 보일까요?" options={['화면의 오른쪽', '화면의 왼쪽', '위아래가 바뀌어 아래쪽']} answer={0}>
+    거울을 볼 때처럼 내 오른손이 화면의 오른쪽에 보여요. 그래서 손을 움직이는 방향과 화면 속 손이 움직이는 방향이 같아져요.
+  </Quiz>
+
+  <h2 id="color">실습 2: 색 바꾸기</h2>
+  <p>Ⅰ-1-②에서 컬러 영상의 픽셀 하나는 숫자 세 개라고 했어요. OpenCV는 그 세 숫자를 <strong>파랑(B), 초록(G), 빨강(R)</strong> 순서로 담아요. 흔히 말하는 RGB와 순서가 거꾸로예요.</p>
+  <p>실습 1의 코드에서 <code>mirror = ...</code> 줄부터 <code>imshow</code> 줄까지를 아래처럼 바꿔요.</p>
+  <CodeBlock code={color} lang="python" title="되풀이 안에서 바꿀 부분" result="Gray 창은 흑백이에요. RGB 창은 얼굴이 푸르스름하게 보여요." />
+  <p>RGB 창의 색이 이상한 것은 고장이 아니에요. 숫자의 순서를 R, G, B로 바꿨는데 <code>imshow</code>는 여전히 B, G, R 순서라고 생각하고 그리기 때문이에요. 빨강과 파랑이 서로 바뀌어 보여요.</p>
+  <Callout title="왜 굳이 RGB로 바꿀까요">
+    <p>MediaPipe는 영상을 <strong>RGB 순서</strong>로 받아요. 그래서 다음 시간부터는 "화면에 보여 줄 때는 BGR 그대로, MediaPipe에 건넬 때는 RGB로 바꾼 것"을 써요. 이 한 줄을 빼먹으면 인식이 잘되지 않아요.</p>
+  </Callout>
+  <Quiz q="빨간 물건을 RGB 창에 비추면 무슨 색으로 보일까요?" options={['빨간색 그대로', '파란색', '초록색']} answer={1}>
+    빨강과 파랑의 자리가 서로 바뀌어서 빨간 물건이 파랗게 보여요. 초록은 가운데 자리라 그대로예요. 직접 비춰 보세요.
+  </Quiz>
+  <Memo id="d05p1-color" label="흑백 영상의 픽셀 하나는 숫자가 몇 개일까요? 컬러 영상과 견주어 적어요." rows={2} />
+
+  <h2 id="draw">실습 3: 영상 위에 그리기</h2>
+  <p>프레임은 픽셀 숫자가 가로세로로 놓인 표예요. 그 표의 숫자를 고치면 그림이 그려져요. OpenCV에는 그 일을 해 주는 함수가 있어요.</p>
+  <CodeBlock code={draw} lang="python" title="원, 사각형, 글자 그리기" result="화면 가운데에 초록 원, 왼쪽 위에 파란 사각형과 화면 크기(예: 640 x 480)가 나와요." />
+
+  <h3>화면 좌표</h3>
+  <p>그리기 함수에 넣는 위치는 <strong>(x, y)</strong> 한 쌍이에요. 수학 시간의 좌표와 한 가지가 달라요.</p>
+  <ul>
+    <li>원점 (0, 0)은 화면의 <strong>왼쪽 위</strong> 모서리예요.</li>
+    <li>x는 오른쪽으로 갈수록 커져요.</li>
+    <li>y는 <strong>아래로 갈수록</strong> 커져요.</li>
+  </ul>
+  <p><code>frame.shape</code>는 (세로 크기, 가로 크기, 색의 개수)를 돌려줘요. 세로가 먼저라는 점을 눈여겨봐요. 화면이 640 × 480이라면 가운데는 (320, 240), 오른쪽 아래 모서리는 (639, 479)예요.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>함수</th><th>넣는 값</th></tr></thead>
+      <tbody>
+        <tr><th><code>cv2.circle</code></th><td>영상, 중심 (x, y), 반지름, 색 (B, G, R), 선 굵기. 굵기에 -1을 넣으면 속을 채워요.</td></tr>
+        <tr><th><code>cv2.rectangle</code></th><td>영상, 왼쪽 위 (x, y), 오른쪽 아래 (x, y), 색, 선 굵기</td></tr>
+        <tr><th><code>cv2.line</code></th><td>영상, 시작 (x, y), 끝 (x, y), 색, 선 굵기</td></tr>
+        <tr><th><code>cv2.putText</code></th><td>영상, 글자, 글자의 왼쪽 아래 (x, y), 글꼴, 크기, 색, 굵기. 한글은 깨지므로 영문과 숫자만 써요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="640 × 480 화면에서 (600, 30)은 어디쯤일까요?" options={['왼쪽 아래', '오른쪽 위', '오른쪽 아래', '가운데']} answer={1}>
+    x가 600이면 오른쪽 끝에 가깝고, y가 30이면 위쪽 끝에 가까워요. y는 아래로 갈수록 커진다는 것을 기억해요.
+  </Quiz>
+  <Callout type="warn" title="그리기는 뒤집은 다음에">
+    <p>글자를 먼저 쓰고 영상을 뒤집으면 글자도 함께 뒤집혀요. <code>cv2.flip</code>을 먼저 하고 그 뒤에 그려요.</p>
+  </Callout>
+
+  <h2 id="activity">활동: 내 도장 만들기</h2>
+  <Activity title="영상 위에 나만의 도장 그리기" time="약 12분" kind="혼자 하는 활동">
+    <p>실습 3의 코드를 고쳐서 영상의 <strong>오른쪽 아래</strong>에 나만의 도장을 그려요. 조건은 세 가지예요.</p>
+    <ol>
+      <li>도형을 두 가지 이상 쓴다(원, 사각형, 선 가운데).</li>
+      <li>내 학번을 글자로 넣는다.</li>
+      <li>위치를 숫자로 직접 쓰지 말고 <code>w</code>와 <code>h</code>로 계산한다. (예: <code>(w - 100, h - 60)</code>) 그래야 화면 크기가 달라져도 오른쪽 아래에 그려져요.</li>
+    </ol>
+    <Memo id="d05p1-stamp" label="도장을 그리는 코드 줄을 붙여 넣고, 위치를 어떻게 계산했는지 한 줄로 적어요." rows={6} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p>도장을 그린 파일을 <code>학번_draw.py</code>로 저장해 구글 클래스룸의 Ⅰ-2-① 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d05p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>영상을 거울처럼 좌우로 뒤집으려면 <code>cv2.flip(frame, <Blank answer="1" label="첫째 빈칸" />)</code>을 써요. OpenCV는 색을 <Blank answer="BGR|B, G, R|B G R" label="둘째 빈칸" /> 순서로 담고, MediaPipe는 <Blank answer="RGB|R, G, B|R G B" label="셋째 빈칸" /> 순서로 받아요. 화면 좌표의 원점은 왼쪽 <Blank answer="위" label="넷째 빈칸" />이고, y는 <Blank answer="아래|아래쪽" label="다섯째 빈칸" />로 갈수록 커져요.</p>
+  </Fill>
+  <p>다음 시간에는 MediaPipe로 손의 랜드마크 21개를 찾아 영상 위에 그려요.</p>
+</Lesson>

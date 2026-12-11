@@ -1,0 +1,148 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '랜드마크의 좌표를 비교해 손가락을 폈는지 접었는지 판단할 수 있다.',
+  '손 모양을 조건으로 써서 그리기를 켜고 끌 수 있다.',
+  '색과 굵기를 바꾸고 그림을 파일로 저장하는 기능을 넣을 수 있다.',
+];
+
+const up = `def is_up(lm, tip):
+    """손끝(tip)이 두 마디 아래 관절보다 위에 있으면 편 것으로 본다."""
+    return lm[tip].y < lm[tip - 2].y`;
+
+const count = `    if result.multi_hand_landmarks:
+        lm = result.multi_hand_landmarks[0].landmark
+
+        index_up = is_up(lm, 8)                # 검지
+        middle_up = is_up(lm, 12)              # 중지
+        drawing = index_up and not middle_up   # 검지만 폈을 때 그린다
+
+        now = (int(lm[8].x * w), int(lm[8].y * h))
+        if drawing and prev is not None:
+            cv2.line(canvas, prev, now, color, thick)
+        prev = now if drawing else None
+    else:
+        prev = None`;
+
+const keys = `    key = cv2.waitKey(1)
+    if key == ord('q'):
+        break
+    elif key == ord('c'):
+        canvas = np.zeros_like(frame)
+    elif key == ord('1'):
+        color = (0, 255, 0)        # 초록
+    elif key == ord('2'):
+        color = (0, 0, 255)        # 빨강
+    elif key == ord('3'):
+        color = (255, 0, 0)        # 파랑
+    elif key == ord('+'):
+        thick = min(thick + 2, 20)
+    elif key == ord('-'):
+        thick = max(thick - 2, 2)
+    elif key == ord('s'):
+        cv2.imwrite('my_sketch.png', output)
+        print('저장했어요: my_sketch.png')`;
+
+const ready = [
+  { title: '검지만 펴면 그려지고, 검지와 중지를 함께 펴면 그려지지 않는다', desc: '' },
+  { title: '숫자 키로 색이, +와 - 키로 굵기가 바뀐다', desc: '' },
+  { title: 's 키로 그림 파일이 저장된다', desc: '코드 파일과 같은 폴더에 my_sketch.png가 생겨요.' },
+  { title: '내가 정한 기능을 하나 더했다', desc: '' },
+  { title: '코드 파일과 그림 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
+];
+---
+<Lesson day={6} period={2} goals={goals}>
+  <h2 id="why">키보드에서 손을 떼고 싶어요</h2>
+  <p>지난 시간에 d 키로 펜을 올리고 내렸어요. 한 손은 허공에, 한 손은 키보드에 있어야 해서 불편했어요. 오늘은 <strong>손 모양</strong>이 그 일을 하게 해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>손 모양</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>검지만 편다</th><td>펜을 내린다 (그린다)</td></tr>
+        <tr><th>검지와 중지를 함께 편다</th><td>펜을 든다 (움직이기만 한다)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>그러려면 컴퓨터가 "이 손가락이 펴져 있는가"를 알아야 해요.</p>
+
+  <h2 id="up">손가락을 폈는지 어떻게 알까</h2>
+  <p>손을 세워 카메라에 비춘 모습을 떠올려 봐요. 손가락을 펴면 손끝이 관절보다 <strong>위</strong>에 있어요. 손가락을 접으면 손끝이 관절보다 아래로 내려와요.</p>
+  <p>화면 좌표에서 "위에 있다"는 <strong>y가 더 작다</strong>는 뜻이에요. 그래서 손끝의 y와, 끝에서 두 마디 아래 관절의 y를 견줘요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>손가락</th><th>손끝</th><th>견줄 관절 (끝 − 2)</th><th>폈다고 보는 조건</th></tr></thead>
+      <tbody>
+        <tr><th>검지</th><td>8</td><td>6</td><td><code>lm[8].y &lt; lm[6].y</code></td></tr>
+        <tr><th>중지</th><td>12</td><td>10</td><td><code>lm[12].y &lt; lm[10].y</code></td></tr>
+        <tr><th>약지</th><td>16</td><td>14</td><td><code>lm[16].y &lt; lm[14].y</code></td></tr>
+        <tr><th>새끼</th><td>20</td><td>18</td><td><code>lm[20].y &lt; lm[18].y</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>네 줄이 번호만 다르고 모양이 같아요. 이럴 때는 함수로 만들어 두면 좋아요. 준비 부분(<code>while</code>보다 위)에 넣어요.</p>
+  <CodeBlock code={up} lang="python" title="손가락을 폈는지 알려 주는 함수" />
+  <Quiz q="검지를 폈을 때 lm[8].y가 0.30이었어요. lm[6].y로 알맞은 값은?" options={['0.20', '0.30', '0.45']} answer={2}>
+    폈으면 손끝(8번)이 관절(6번)보다 위에 있어요. 위에 있다는 것은 y가 더 작다는 뜻이므로, 관절의 y는 0.30보다 커야 해요.
+  </Quiz>
+  <Callout type="warn" title="이 방법이 통하지 않는 때">
+    <p>이 조건은 손끝이 위를 향하도록 손을 <strong>세웠을 때</strong>만 맞아요. 손을 옆으로 눕히거나 아래로 향하면 틀려요. 엄지는 옆으로 펴지는 손가락이라 y로는 판단하기 어려워요. 그래서 여기서는 엄지를 빼고 네 손가락만 써요.</p>
+  </Callout>
+
+  <h2 id="gesture">실습 1: 손 모양으로 펜 올리고 내리기</h2>
+  <p>지난 시간의 <code>학번_sketch.py</code>를 열어요. 준비 부분에 색과 굵기를 담을 변수를 더해요.</p>
+  <CodeBlock code={`color = (0, 255, 0)     # 선의 색 (B, G, R)
+thick = 4               # 선의 굵기`} lang="python" title="준비 부분에 더할 줄" />
+  <p>그리고 손을 찾았을 때의 부분을 아래처럼 바꿔요.</p>
+  <CodeBlock code={count} lang="python" title="손을 찾았을 때" result="검지만 펴고 움직이면 선이 그려지고, 중지를 함께 펴면 선이 끊겨요." />
+  <p><code>drawing = index_up and not middle_up</code>은 "검지는 폈고 중지는 펴지 않았다"예요. 조건 두 개를 <code>and</code>로 묶었어요. 이제 <code>drawing</code>은 키가 아니라 손 모양이 프레임마다 정해요. 지난 시간에 넣은 d 키 부분은 지워도 돼요.</p>
+  <Quiz q="조건을 drawing = index_up 으로만 하면 어떤 점이 불편할까요?" options={['주먹을 쥐어야만 펜을 뗄 수 있다', '선이 전혀 그려지지 않는다', '색을 바꿀 수 없다']} answer={0}>
+    검지를 접어야만 펜이 올라가요. 그러면 검지 끝의 위치도 함께 움직여서 다음 획을 시작할 곳을 가리키기 어려워요. 중지를 함께 펴는 것으로 펜을 떼면 검지로는 계속 위치를 가리킬 수 있어요.
+  </Quiz>
+
+  <h2 id="more">실습 2: 색, 굵기, 저장</h2>
+  <p>키를 읽는 부분을 아래처럼 바꿔요.</p>
+  <CodeBlock code={keys} lang="python" title="키 읽는 부분" result="1·2·3으로 색을, +와 -로 굵기를 바꿔요. s를 누르면 지금 화면이 그림 파일로 저장돼요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>min(thick + 2, 20)</code></th><td>2를 더하되 20을 넘지 않게 해요. 둘 가운데 작은 것을 고르기 때문이에요.</td></tr>
+        <tr><th><code>max(thick - 2, 2)</code></th><td>2를 빼되 2보다 작아지지 않게 해요.</td></tr>
+        <tr><th><code>cv2.imwrite(이름, 영상)</code></th><td>영상 한 장을 그림 파일로 저장해요. 코드 파일이 있는 폴더에 생겨요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>값이 정해진 범위를 벗어나지 않게 잘라 내는 것은 뒤에서도 자주 써요. 밝기나 모터의 각도처럼 범위가 정해진 값을 다룰 때예요.</p>
+
+  <h2 id="activity">활동: 기능 하나 더하기</h2>
+  <Activity title="내 그림판에 기능 더하기" time="약 15분" kind="혼자 하는 활동">
+    <p>아래에서 하나를 골라 만들어요. 다른 생각이 있으면 그것을 해도 좋아요.</p>
+    <ol>
+      <li><strong>지우개</strong>: 손가락 네 개를 모두 펴면 검지 끝 둘레의 그림이 지워진다. (실마리: 캔버스에 검은색 <code>(0, 0, 0)</code>으로 굵은 원을 그린다.)</li>
+      <li><strong>지금 색 보여 주기</strong>: 화면 왼쪽 위에 지금 색으로 채운 작은 사각형과 굵기 숫자를 보여 준다.</li>
+      <li><strong>손 모양으로 색 바꾸기</strong>: 검지·중지·약지를 편 채 1초쯤 있으면 다음 색으로 바뀐다. (실마리: 그 손 모양이 이어진 프레임 수를 센다.)</li>
+    </ol>
+    <Memo id="d06p2-add" label="무엇을 만들었고 어떤 조건을 썼는지 적어요. 더한 코드 줄도 붙여 넣어요." rows={7} />
+  </Activity>
+  <Memo id="d06p2-limit" label="손 모양으로 조작할 때 잘못 알아본 경우가 있었나요? 어떤 때였는지 적어요." rows={3} />
+
+  <Callout title="끝내기 전에: 파일 올리기">
+    <p><code>학번_sketch.py</code>와 저장한 그림 <code>my_sketch.png</code>를 구글 클래스룸의 Ⅰ-2-② 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d06p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>손을 세웠을 때 손가락을 폈으면 손끝의 y가 관절의 y보다 <Blank answer="작|작다|작아요" label="첫째 빈칸" />아요. 검지 끝은 8번이고, 견주는 관절은 끝 번호에서 2를 뺀 <Blank answer="6" label="둘째 빈칸" />번이에요. "검지는 폈고 중지는 펴지 않았다"처럼 조건 두 개가 모두 맞아야 할 때는 <Blank answer="and" label="셋째 빈칸" />로 묶어요. 영상 한 장을 파일로 저장하는 함수는 <code>cv2.<Blank answer="imwrite" label="넷째 빈칸" /></code>예요.</p>
+  </Fill>
+  <p>다음 시간에는 두 손끝 사이의 <strong>거리</strong>를 재요. 엄지와 검지를 벌리고 모으는 것으로 원의 크기를 바꿔요.</p>
+</Lesson>
