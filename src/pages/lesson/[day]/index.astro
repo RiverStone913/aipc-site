@@ -1,0 +1,71 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Callout from '../../../components/Callout.astro';
+import { days, getDay, assessments, course } from '../../../data/course.js';
+import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
+
+export function getStaticPaths() {
+  return days.map((d) => ({ params: { day: pad(d.n) } }));
+}
+
+const d = getDay(Astro.params.day);
+const prev = getDay(d.n - 1);
+const next = getDay(d.n + 1);
+const a = d.assess ? assessments[d.assess] : null;
+const span = d.hours > 1 ? `${d.from}~${d.to}번째 시간` : `${d.from}번째 시간`;
+const week = Math.ceil(d.from / course.perWeek);
+---
+<Base title={`${d.code} ${d.title}`} description={d.topics.join(', ')} day={d.n} crumbs={[{ label: d.code }]}>
+  <span class="eyebrow">{d.code} · {week}주차쯤 ({span})</span>
+  <h1>{d.title}</h1>
+  <ul class="chips">
+    <li class="chip">{d.hours}차시</li>
+    {d.textbook && <li class="chip">교과서 {d.textbook}</li>}
+    {a && <li class="chip chip--assess">수행평가 {a.no} {a.type}</li>}
+    {!d.ready && <li class="chip chip--planned">준비 중</li>}
+  </ul>
+
+  {d.ready ? (
+    <>
+      <h2 id="periods">수업의 흐름</h2>
+      <ol class="flow flow--plain">
+        {d.periods.map((p) => (
+          <li>
+            <b><a href={periodUrl(d.n, p.n)}>{d.periods.length > 1 ? `${p.n}차시 · ` : ''}{p.title}</a></b>
+            {p.desc}
+          </li>
+        ))}
+      </ol>
+    </>
+  ) : d.exam ? (
+    <Callout type="think" title="수행평가 시간이에요">
+      <p>평가 방법은 선생님이 수업에서 안내해요. 안내가 공개되면 이 자리에서도 볼 수 있어요.</p>
+    </Callout>
+  ) : (
+    <Callout type="think" title="이 소단원의 수업 자료는 준비 중이에요">
+      <p>수업 전에 이 자리에 자료가 올라와요. 지금은 다룰 내용만 미리 볼 수 있어요.</p>
+    </Callout>
+  )}
+
+  <h2 id="topics">다루는 내용</h2>
+  <ul>{d.topics.map((t) => <li>{t}</li>)}</ul>
+
+  {d.kit && (
+    <>
+      <h2 id="kit">준비물</h2>
+      <p>{d.kit.join(', ')}</p>
+    </>
+  )}
+
+  {a && (
+    <>
+      <h2 id="assess">평가</h2>
+      <p><strong>수행평가 {a.no} {a.name}</strong> ({a.type}, {a.when}). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
+    </>
+  )}
+
+  <nav class="pager" aria-label="이전·다음 소단원">
+    {prev && <a class="prev" href={dayUrl(prev.n)}><small>← 이전</small>{prev.code} · {prev.title}</a>}
+    {next && <a class="next" href={dayUrl(next.n)}><small>다음 →</small>{next.code} · {next.title}</a>}
+  </nav>
+</Base>

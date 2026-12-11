@@ -1,0 +1,174 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+
+const goals = [
+  '인공지능의 뜻을 인식, 학습, 추론이라는 세 요소로 설명할 수 있다.',
+  '규칙으로 움직이는 프로그램과 데이터로 배워서 움직이는 프로그램의 차이를 설명할 수 있다.',
+  '에이전트의 다섯 가지 구성 요소를 우리 주변의 예에서 찾아낼 수 있다.',
+];
+
+const kindItems = [
+  { text: '계산기 앱: 누른 숫자와 기호대로 계산한다', answer: 0 },
+  { text: '사진 앱: 같은 사람이 나온 사진끼리 묶어 준다', answer: 1 },
+  { text: '알람 앱: 정해 둔 시각에 울린다', answer: 0 },
+  { text: '메일 앱: 처음 보는 광고 메일을 스팸함으로 보낸다', answer: 1 },
+  { text: '파일 탐색기: 파일을 이름순으로 늘어놓는다', answer: 0 },
+  { text: '번역 앱: 카메라로 비춘 간판의 글자를 읽어 우리말로 바꾼다', answer: 1 },
+];
+
+const partItems = [
+  { text: '바닥의 먼지를 남김없이 치운다', answer: 0 },
+  { text: '거실 바닥, 가구, 문턱, 반려동물', answer: 1 },
+  { text: '거리 센서, 바닥 감지 센서, 카메라', answer: 2 },
+  { text: '지나간 곳을 기억하고 다음에 갈 길을 정한다', answer: 3 },
+  { text: '바퀴 모터, 흡입 모터, 솔', answer: 4 },
+];
+---
+<Lesson day={2} period={1} goals={goals} standards={['12인피01-02']}>
+  <h2 id="start">같은 일, 다른 방법</h2>
+  <p>휴대폰에 사진이 3,000장 있어요. 이 가운데 "강아지가 나온 사진"만 모으려고 해요.</p>
+  <ul>
+    <li><strong>방법 1</strong>: 사진을 찍을 때마다 내가 "강아지"라고 꼬리표를 달아 두고, 꼬리표로 찾는다.</li>
+    <li><strong>방법 2</strong>: 검색 칸에 "강아지"라고 치면, 앱이 사진 속을 들여다보고 골라 준다.</li>
+  </ul>
+  <p>방법 1에서 프로그램이 하는 일은 꼬리표가 같은지 견주는 것뿐이에요. 방법 2에서는 프로그램이 <strong>사진의 내용</strong>을 알아봐요. 꼬리표를 단 적이 없는데도요. 오늘은 이 차이가 어디에서 오는지 알아봐요.</p>
+  <Memo id="d02p1-start" label="내가 쓰는 앱이나 기기 가운데 '내 말이나 얼굴, 사진을 알아본다'고 느낀 것을 하나 적어 보세요. 무엇을 알아보나요?" rows={2} />
+
+  <h2 id="ai">인공지능: 알아보고, 배우고, 판단하기</h2>
+  <p><strong>인공지능</strong>은 사람이 머리로 하는 일을 컴퓨터가 하도록 만든 기술이에요. 사람의 지능을 세 가지 일로 나누어 보면 인공지능이 하는 일도 또렷해져요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>요소</th><th>하는 일</th><th>사람의 예</th><th>인공지능의 예</th></tr></thead>
+      <tbody>
+        <tr><th>인식</th><td>바깥에서 들어온 것을 알아본다</td><td>멀리서 걸어오는 사람이 친구임을 알아본다</td><td>웹캠 영상에서 손이 어디에 있는지 찾는다</td></tr>
+        <tr><th>학습</th><td>여러 사례에서 되풀이되는 모양(패턴)을 익힌다</td><td>여러 번 들은 노래는 첫 소절만 듣고도 안다</td><td>손 사진 수만 장으로 손의 생김새를 익힌다</td></tr>
+        <tr><th>추론</th><td>익힌 것을 바탕으로 처음 보는 상황을 판단한다</td><td>구름을 보고 우산을 챙긴다</td><td>처음 보는 사람의 손에서도 손가락 끝을 짚어 낸다</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout title="이 수업에서는">
+    <p>이 수업에서 여러분이 쓰는 인공지능은 <strong>이미 학습을 마친 모델</strong>이에요. 손, 얼굴, 몸의 생김새를 미리 배워 둔 모델을 가져와서, 웹캠 영상을 <strong>인식</strong>하게 하고 그 결과로 무엇을 할지는 여러분이 코드로 정해요.</p>
+  </Callout>
+
+  <Quiz q="날씨 앱이 지난 10년의 기온 기록을 바탕으로 내일 기온을 내다봤어요. 세 요소 가운데 '내일 기온을 내다본 일'에 가장 가까운 것은?" options={['인식', '학습', '추론']} answer={2}>
+    기록에서 패턴을 익히는 것이 학습이고, 익힌 것으로 아직 일어나지 않은 일을 판단하는 것이 추론이에요.
+  </Quiz>
+
+  <h2 id="apps">규칙으로 움직이는 프로그램, 배워서 움직이는 프로그램</h2>
+  <p>지금까지 만들어 본 프로그램은 대부분 <strong>사람이 규칙을 적어 준</strong> 프로그램이에요. "점수가 60점 이상이면 합격"처럼요. 규칙에 없는 상황이 오면 프로그램은 아무것도 하지 못해요.</p>
+  <p>"강아지가 나온 사진"은 규칙으로 적기가 어려워요. 귀가 선 강아지도, 누운 강아지도, 뒷모습만 나온 강아지도 있으니까요. 그래서 규칙을 적는 대신 <strong>강아지 사진을 아주 많이 보여 주고 프로그램이 스스로 공통점을 익히게</strong> 해요. 이렇게 만든 것이 인공지능 응용 프로그램이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>기존 응용 프로그램</th><th>인공지능 응용 프로그램</th></tr></thead>
+      <tbody>
+        <tr><th>판단의 근거</th><td>개발자가 적어 둔 규칙</td><td>데이터에서 익힌 패턴</td></tr>
+        <tr><th>잘하는 일</th><td>규칙이 분명한 일 (계산, 정렬, 시각 맞추기)</td><td>규칙으로 적기 어려운 일 (얼굴, 목소리, 글의 뜻 알아보기)</td></tr>
+        <tr><th>처음 보는 입력</th><td>규칙에 없으면 처리하지 못한다</td><td>배운 것과 비슷하면 처리한다</td></tr>
+        <tr><th>틀릴 때</th><td>규칙이 잘못됐을 때 (늘 똑같이 틀린다)</td><td>배운 것과 다른 입력이 왔을 때 (가끔, 예상하지 못하게 틀린다)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout type="warn" title="인공지능은 틀릴 수 있어요">
+    <p>인공지능의 답은 "배운 것에 비추어 가장 그럴듯한 답"이에요. 어두운 곳에서 손을 못 찾거나, 주먹을 편 손으로 잘못 보기도 해요. 그래서 이 수업에서는 프로그램을 만든 뒤에 <strong>여러 조건에서 시험해 보고 어디에서 틀리는지 찾는 일</strong>을 계속해요.</p>
+  </Callout>
+
+  <Classify q="어느 쪽에 가까울까요?" bins={['규칙으로 움직인다', '배워서 움직인다']} items={kindItems}>
+    계산, 시각, 이름순처럼 규칙을 한 줄로 적을 수 있는 일은 규칙으로 충분해요. 사람 얼굴, 광고인지 아닌지, 비뚤게 찍힌 글자처럼 규칙으로 적기 어려운 일에 인공지능을 써요.
+  </Classify>
+
+  <h2 id="agent">에이전트: 스스로 살피고 움직이는 시스템</h2>
+  <p>사진을 골라 주는 앱은 내가 시킬 때만 일해요. 로봇 청소기는 달라요. 한 번 켜 두면 방을 <strong>스스로 살피고, 판단하고, 움직이는 일을 되풀이</strong>해요. 이렇게 주변을 살펴 목표를 이루려고 스스로 행동하는 시스템을 <strong>에이전트</strong>라고 해요.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 250" role="img" aria-labelledby="ag-t ag-d">
+      <title id="ag-t">에이전트의 구성 요소</title>
+      <desc id="ag-d">환경에서 센서로 정보가 들어오고, 지능적 처리가 목표에 비추어 판단하고, 액추에이터가 환경에 영향을 준다. 이 흐름이 되풀이된다.</desc>
+      <defs>
+        <marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0d6b76" /></marker>
+      </defs>
+      <rect x="16" y="78" width="130" height="94" rx="12" fill="#eef6f7" stroke="#0d6b76" stroke-width="2" />
+      <text x="81" y="120" text-anchor="middle" font-size="18" font-weight="700" fill="#17323a">환경</text>
+      <text x="81" y="144" text-anchor="middle" font-size="13" fill="#4a5f66">바깥 세계</text>
+
+      <rect x="232" y="16" width="176" height="52" rx="12" fill="#fff" stroke="#0d6b76" stroke-width="2" />
+      <text x="320" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#17323a">센서 (살핀다)</text>
+
+      <rect x="470" y="78" width="154" height="94" rx="12" fill="#fff4e8" stroke="#c9641a" stroke-width="2" />
+      <text x="547" y="112" text-anchor="middle" font-size="17" font-weight="700" fill="#17323a">지능적 처리</text>
+      <text x="547" y="134" text-anchor="middle" font-size="13" fill="#4a5f66">(판단한다)</text>
+      <text x="547" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#c9641a">기준: 목표</text>
+
+      <rect x="232" y="182" width="176" height="52" rx="12" fill="#fff" stroke="#0d6b76" stroke-width="2" />
+      <text x="320" y="214" text-anchor="middle" font-size="17" font-weight="700" fill="#17323a">액추에이터 (움직인다)</text>
+
+      <path d="M120 78 Q150 42 230 42" fill="none" stroke="#0d6b76" stroke-width="2.5" marker-end="url(#ag-arrow)" />
+      <path d="M408 42 Q500 42 530 76" fill="none" stroke="#0d6b76" stroke-width="2.5" marker-end="url(#ag-arrow)" />
+      <path d="M530 172 Q500 208 410 208" fill="none" stroke="#0d6b76" stroke-width="2.5" marker-end="url(#ag-arrow)" />
+      <path d="M232 208 Q150 208 120 174" fill="none" stroke="#0d6b76" stroke-width="2.5" marker-end="url(#ag-arrow)" />
+    </svg>
+    <figcaption>에이전트는 살피고 → 판단하고 → 움직이는 일을 되풀이해요. 움직인 결과로 환경이 바뀌면 다시 살펴요.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구성 요소</th><th>뜻</th><th>예: 교실의 자동 냉난방기</th></tr></thead>
+      <tbody>
+        <tr><th>목표</th><td>이루려는 것. 모든 판단의 기준</td><td>교실 온도를 24도 가까이로 유지한다</td></tr>
+        <tr><th>환경</th><td>에이전트가 놓인 바깥 세계</td><td>교실 안의 공기, 창문, 사람</td></tr>
+        <tr><th>센서</th><td>환경의 정보를 받아들이는 장치</td><td>온도 센서, 사람 감지 센서</td></tr>
+        <tr><th>지능적 처리</th><td>받은 정보로 상황을 판단하고 할 일을 정하는 부분</td><td>지금 온도와 목표를 견주어 바람의 세기를 정한다</td></tr>
+        <tr><th>액추에이터</th><td>정한 일을 실제 움직임으로 바꾸는 장치</td><td>압축기, 송풍 팬, 바람 날개</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <Classify q="로봇 청소기를 다섯 요소로 나누어 보세요." bins={['목표', '환경', '센서', '지능적 처리', '액추에이터']} items={partItems}>
+    센서는 환경에서 정보를 받아들이는 쪽이고, 액추에이터는 환경에 영향을 주는 쪽이에요. 방향이 반대예요.
+  </Classify>
+
+  <Order q="로봇 청소기가 의자 다리 앞에서 방향을 바꿀 때 일어나는 일을 순서대로 놓아 보세요." items={[
+    '거리 센서가 앞에 물체가 가까이 있음을 잰다',
+    '앞이 막혔다고 판단하고 왼쪽으로 돌기로 정한다',
+    '두 바퀴 모터를 서로 다른 빠르기로 돌린다',
+    '청소기의 방향이 바뀌어 센서에 들어오는 값이 달라진다',
+  ]}>
+    살핀다 → 판단한다 → 움직인다 → 환경이 바뀐다. 이 고리가 계속 돌아요.
+  </Order>
+
+  <Callout title="한 학기 동안 만드는 것도 에이전트예요">
+    <p>이 수업의 마지막 프로젝트를 다섯 요소로 나누면 이래요. 지금은 낯선 낱말이 있어도 괜찮아요.</p>
+    <ul>
+      <li><strong>센서</strong>: 웹캠</li>
+      <li><strong>지능적 처리</strong>: PC에서 도는 파이썬 프로그램 (얼굴과 손을 인식하고 무엇을 할지 정한다)</li>
+      <li><strong>액추에이터</strong>: 마우스 커서, 그리고 ESP32 보드에 연결한 LED, 버저, 모터</li>
+    </ul>
+    <p>Ⅰ단원에서 센서와 지능적 처리를, Ⅱ단원에서 액추에이터를 다루고, Ⅲ·Ⅳ단원에서 둘을 이어요.</p>
+  </Callout>
+
+  <h2 id="activity">활동: 우리 주변의 에이전트 해부하기</h2>
+  <Activity title="에이전트 해부하기" time="약 15분" kind="짝 활동">
+    <p>짝과 함께 아래에서 하나를 고르거나, 다른 에이전트를 직접 정해요. 그리고 다섯 요소를 찾아 적어요.</p>
+    <ul class="cards">
+      <li class="card"><span class="tag">A</span><h4>자동문</h4></li>
+      <li class="card"><span class="tag">B</span><h4>스마트 스피커</h4></li>
+      <li class="card"><span class="tag">C</span><h4>무인 계산대</h4></li>
+      <li class="card"><span class="tag">D</span><h4>주차장 번호판 인식 차단기</h4></li>
+    </ul>
+    <Memo id="d02p1-agent" label="고른 에이전트와 다섯 요소(목표, 환경, 센서, 지능적 처리, 액추에이터)를 적어요." rows={6} placeholder="에이전트: &#10;목표: &#10;환경: &#10;센서: &#10;지능적 처리: &#10;액추에이터: " />
+    <Memo id="d02p1-ai" label="이 에이전트에서 '규칙으로 적기 어려워 인공지능이 필요한 부분'이 있나요? 있다면 어디인지, 없다면 왜 규칙으로 충분한지 적어요." rows={3} />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>인공지능은 사람의 지능을 이루는 인식, <Blank answer="학습" label="첫째 빈칸" />, 추론을 컴퓨터로 구현한 기술이에요. 기존 응용 프로그램은 개발자가 적어 둔 <Blank answer="규칙" label="둘째 빈칸" />에 따라 움직이고, 인공지능 응용 프로그램은 <Blank answer="데이터|자료" label="셋째 빈칸" />에서 익힌 패턴으로 움직여요. 에이전트에서 환경의 정보를 받아들이는 장치는 <Blank answer="센서" label="넷째 빈칸" />, 정한 일을 실제 움직임으로 바꾸는 장치는 <Blank answer="액추에이터|엑추에이터" label="다섯째 빈칸" />예요.</p>
+  </Fill>
+  <p>다음 시간에는 컴퓨터가 사진 한 장을 어떻게 숫자로 받아들이고, 그 속에서 손이나 얼굴을 어떻게 찾아내는지 알아봐요.</p>
+</Lesson>

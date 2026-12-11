@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import FormButton from '../../components/FormButton.astro';
+import { course, assessments, TOTAL_HOURS, WEEKS } from '../../data/course.js';
+import { u } from '../../lib/url.js';
+---
+<Base title="수업 안내" description={`${course.term} 「${course.title}」 수업이 어떻게 진행되는지, 무엇을 어디에 내는지 안내해요.`} section="guide" crumbs={[{ label: '수업 안내' }]}>
+  <span class="eyebrow">{course.term} · {course.school}</span>
+  <h1>수업 안내</h1>
+  <p class="lead">수업이 어떻게 진행되는지, 무엇을 어디에 내는지 한곳에 모았어요. 처음 온 날과 오랜만에 온 날에 읽어 보세요.</p>
+
+  <h2 id="glance">한눈에 보기</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>언제</th><td>한 주에 {course.perWeek}시간 · <a href={u('guide/schedule/')}>진도 계획 보기</a></td></tr>
+        <tr><th>얼마나</th><td>한 학기, 모두 {TOTAL_HOURS}차시 ({WEEKS}주)</td></tr>
+        <tr><th>무엇으로</th><td>PC의 파이썬과 웹캠, 그리고 ESP32 보드로 직접 만들며 배워요. 교과서는 {course.textbook}</td></tr>
+        <tr><th>평가</th><td>지필평가 없이 수행평가 100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="flow">한 학기의 흐름</h2>
+  <ol class="flow flow--plain">
+    <li><b>Ⅰ 영상 처리 인공지능</b>웹캠 영상에서 손, 얼굴, 몸을 알아보는 프로그램을 만들어요.</li>
+    <li><b>Ⅱ 피지컬 컴퓨팅</b>ESP32 보드로 화면, 빛, 소리, 모터를 움직여요.</li>
+    <li><b>Ⅲ 인공지능과 피지컬 컴퓨팅</b>PC가 알아본 결과를 보드로 보내 장치를 움직여요.</li>
+    <li><b>Ⅳ 지능화 사물 개발 프로젝트</b>얼굴로 움직이는 마우스와 그 신호에 반응하는 장치를 만들어요.</li>
+  </ol>
+
+  <h2 id="where">무엇을 어디에서 하나요</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>할 일</th><th>어디에서</th><th>알아 둘 것</th></tr></thead>
+      <tbody>
+        <tr><th>수업 내용 읽기, 문제 풀기</th><td>이 사이트</td><td>학번만 넣고 들어와요. 문제를 푼 결과는 선생님 화면에 학번으로 보여요.</td></tr>
+        <tr><th>메모와 활동지</th><td>이 사이트 → 구글 클래스룸</td><td>사이트에 쓴 글은 그 PC에만 남아요. 수업이 끝나기 전에 PDF로 저장해 클래스룸에 올려요.</td></tr>
+        <tr><th>내가 만든 코드</th><td>구글 드라이브나 클래스룸</td><td>학교 PC는 다시 켜면 지워져요. 코드 파일(.py)은 수업이 끝나기 전에 드라이브나 클래스룸 게시물에 올려 둬요.</td></tr>
+        <tr><th>공지, 바뀐 일정</th><td>구글 클래스룸</td><td>수업 전날에 한 번 확인해요.</td></tr>
+        <tr><th>수행평가</th><td>수업 시간</td><td>안내는 선생님이 공개하면 그 소단원의 쪽에 나타나요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <Callout type="warn" title="학교 PC는 다시 켜면 처음으로 돌아가요">
+    <p>이 사이트에 쓴 메모, 활동지, 풀이 기록과 PC에 저장한 코드 파일은 PC를 끄면 사라져요. 그래서 <strong>그 시간에 쓴 것은 그 시간에 저장해서 올려요.</strong> 다음 시간에 이어서 쓸 코드는 드라이브에서 내려받아 시작해요.</p>
+  </Callout>
+
+  <h2 id="camera">웹캠을 쓰는 수업이에요</h2>
+  <ul>
+    <li>웹캠 영상은 <strong>내 PC 안에서만</strong> 처리돼요. 수업에서 만드는 프로그램은 영상을 인터넷으로 보내지 않아요.</li>
+    <li>이 사이트는 웹캠을 쓰지 않아요. 영상이나 사진을 받지도 않아요.</li>
+    <li>화면을 찍어 올릴 때는 <strong>다른 사람의 얼굴이 나오지 않게</strong> 해요. 내 얼굴이 나오는 것이 불편하면 손이나 인형으로 시험해도 돼요.</li>
+    <li>얼굴이 화면에 나오는 실습이 어렵다면 선생님께 미리 말해 주세요.</li>
+  </ul>
+
+  <h2 id="record">활동 기록 쓰는 법</h2>
+  <p>활동 기록은 내가 한 일을 남기는 글이에요. 학기 말에 내가 무엇을 했는지 돌아볼 때, 그리고 선생님이 다음 수업을 준비할 때 써요.</p>
+  <ul class="cards">
+    <li class="card"><h3>한 것을 적어요</h3><p>"열심히 했다" 대신 "검지를 펴면 선이 그려지고 주먹을 쥐면 멈추게 만들었다"처럼 적어요.</p></li>
+    <li class="card"><h3>숫자를 적어요</h3><p>바꿔 본 값, 정한 기준값, 시험한 횟수와 결과를 적어요.</p></li>
+    <li class="card"><h3>막힌 곳을 적어요</h3><p>증상, 확인한 것, 원인, 고친 것을 차례로 적어요. 못 고쳤어도 괜찮아요.</p></li>
+    <li class="card"><h3>더 해 본 것을 적어요</h3><p>안내된 것보다 더 해 보았거나 내 생각대로 바꿔 본 것을, 왜 그랬는지와 함께 적어요.</p></li>
+    <li class="card"><h3>함께 한 일을 적어요</h3><p>친구를 도왔거나 도움을 받은 일을 누구와 무엇을 했는지 적어요.</p></li>
+    <li class="card"><h3>할 수 있게 된 것을 적어요</h3><p>"~을 할 수 있게 되었다"처럼 한두 문장으로 적어요.</p></li>
+  </ul>
+
+  <h2 id="ai">생성형 AI를 쓸 때</h2>
+  <ul>
+    <li>수업 시간의 연습에서는 생성형 AI와 검색을 써도 돼요. 쓴 경우에는 <strong>어떤 AI에 무엇을 물었는지</strong> 기록에 함께 적어요.</li>
+    <li>AI가 써 준 코드를 그대로 내지 않아요. 한 줄씩 무슨 일을 하는지 설명할 수 있어야 내 것이에요.</li>
+    <li>수행평가 시간에 쓸 수 있는 것과 없는 것은 평가마다 따로 안내해요.</li>
+  </ul>
+
+  <h2 id="first">첫 시간 설문</h2>
+  <p>첫 수업에서 쓰는 자기소개 설문이에요.</p>
+  <FormButton id="survey" label="첫 시간 설문 쓰기" />
+
+  <h2 id="assess">평가</h2>
+  <p>네 영역이 25%씩이에요. 실기 두 번, 논술 두 번이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>영역</th><th>평가 이름</th><th>유형</th><th>시기</th></tr></thead>
+      <tbody>
+        {Object.values(assessments).map((a) => (
+          <tr><th>{a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.when}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="absent">결석했다면</h2>
+  <ul>
+    <li>빠진 차시의 쪽을 처음부터 차례로 읽고 문제를 풀어요.</li>
+    <li>실습은 다음 수업에서 따라 해요. 막히는 곳은 그때 물어요.</li>
+    <li>수행평가가 있는 날에 빠졌다면 선생님께 따로 말해요.</li>
+  </ul>
+</Base>

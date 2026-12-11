@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { course, days, months, assessments, TOTAL_HOURS } from '../data/course.js';
+import { u, dayUrl, periodUrl } from '../lib/url.js';
+
+const first = days.find((d) => d.ready);
+---
+<Base description={`${course.term} ${course.school} 「${course.title}」 수업 자료. 웹캠으로 손과 얼굴을 알아보는 프로그램을 만들고, 그 결과로 ESP32 보드의 장치를 움직인다.`}>
+  <section class="hero">
+    <span class="eyebrow">{course.term} · {course.school}</span>
+    <h1>{course.title}</h1>
+    <p>웹캠으로 손과 얼굴을 알아보는 인공지능 프로그램을 만들고, 그 결과로 화면과 빛과 모터를 움직여 보는 수업이에요. 한 주에 세 시간씩, 한 학기 동안 함께해요.</p>
+    {first && <a class="btn" href={periodUrl(first.n, 1)}>{first.code}부터 시작하기</a>}
+  </section>
+
+  <h2 id="how">이 사이트 사용법</h2>
+  <ul class="cards">
+    <li class="card"><h3>교과서 차례대로</h3><p>교과서의 소단원 하나가 한 묶음이에요. 소단원마다 한두 차시로 나뉘어 있어요.</p></li>
+    <li class="card"><h3>읽고, 풀고, 만들고</h3><p>설명을 읽다가 나오는 문제는 누르면 바로 채점돼요. 실습 코드는 복사해서 쓸 수 있어요.</p></li>
+    <li class="card"><h3>결석했다면</h3><p>빠진 차시의 쪽을 처음부터 따라 하면 돼요. 막히는 곳은 다음 시간에 물어보세요.</p></li>
+  </ul>
+  <p>수업이 어떻게 진행되는지, 무엇을 어디에 내는지는 <a href={u('guide/')}>수업 안내</a>에, 어느 주에 무엇을 배우는지는 <a href={u('guide/schedule/')}>진도 계획</a>에 있어요.</p>
+
+  <h2 id="days">수업 목록</h2>
+  {months.map((m) => (
+    <>
+      <h3>{m.label}</h3>
+      <ol class="day-list">
+        {days.filter((d) => d.month === m.key).map((d) => (
+          <li class:list={['day-item', { 'is-planned': !d.ready }]}>
+            <a href={dayUrl(d.n)}>
+              <span class="n">{d.code}<small>{d.hours}차시</small></span>
+              <span class="t">{d.title}<small>{d.topics.join(' · ')}</small></span>
+              <span class="chips">
+                {d.assess && <span class="chip chip--assess">수행평가 {assessments[d.assess].no}</span>}
+                {!d.ready && <span class="chip chip--planned">준비 중</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </>
+  ))}
+  <p class="lead" style="font-size:0.9rem;margin-top:16px">모두 {TOTAL_HOURS}차시예요. 학교 행사와 시험에 따라 차시 수와 순서는 조금 바뀔 수 있어요.</p>
+
+  <h2 id="assess">평가 한눈에 보기</h2>
+  <p>지필평가 없이 수행평가 100%예요. 네 영역이 25%씩이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>영역</th><th>평가 이름</th><th>유형</th><th>시기</th></tr></thead>
+      <tbody>
+        {Object.values(assessments).map((a) => (
+          <tr><th>{a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.when}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>교과서는 {course.textbook}를 써요.</p>
+</Base>

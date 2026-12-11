@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import { course, days, assessments, TOTAL_HOURS, WEEKS } from '../../data/course.js';
+import { u, dayUrl } from '../../lib/url.js';
+
+// 한 주에 perWeek 차시씩 차례로 채운 계획표. 두 주에 걸치는 소단원은 두 주에 모두 나온다.
+const weeks = Array.from({ length: WEEKS }, (_, i) => {
+  const from = i * course.perWeek + 1;
+  const to = Math.min(from + course.perWeek - 1, TOTAL_HOURS);
+  return { n: i + 1, from, to, items: days.filter((d) => d.from <= to && d.to >= from) };
+});
+---
+<Base title="진도 계획" description={`${course.term} 「${course.title}」 주차별 진도 계획. 한 주에 ${course.perWeek}차시씩 ${WEEKS}주.`} section="schedule" crumbs={[{ label: '수업 안내', href: u('guide/') }, { label: '진도 계획' }]}>
+  <span class="eyebrow">수업 안내</span>
+  <h1>진도 계획</h1>
+  <p class="lead">한 주에 {course.perWeek}차시씩, 모두 {TOTAL_HOURS}차시를 {WEEKS}주에 걸쳐 배워요. 수업이 있는 주만 세었어요.</p>
+
+  <div class="table-wrap">
+    <table class="sched-table">
+      <thead><tr><th>주차</th><th>차시</th><th>배우는 것</th></tr></thead>
+      <tbody>
+        {weeks.map((w) => (
+          <tr>
+            <th scope="row">{w.n}주차</th>
+            <td>{w.from}~{w.to}</td>
+            <td>
+              <ul class="sched-items">
+                {w.items.map((d) => (
+                  <li>
+                    <a href={dayUrl(d.n)}><b>{d.code}</b> {d.title}</a>
+                    {d.assess && <span class="chip chip--assess">수행평가 {assessments[d.assess].no}</span>}
+                  </li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <Callout title="계획은 바뀔 수 있어요">
+    <p>시험 기간과 학교 행사가 있는 주에는 수업이 줄고, 그만큼 뒤로 밀려요. 수행평가 날짜는 평가 1~2주 전에 수업과 구글 클래스룸에서 알려요.</p>
+  </Callout>
+</Base>
+
+<style is:global>
+  .sched-table th[scope='row'] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sched-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+  .sched-items { list-style: none; margin: 0; padding: 0; }
+  .sched-items li { margin: 2px 0; }
+  .sched-items b { color: var(--teal-2); margin-right: 4px; }
+  .sched-items .chip { margin-left: 6px; }
+</style>
