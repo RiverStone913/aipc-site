@@ -1,0 +1,96 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+
+const goals = [
+  '찾은 문제를 고치고 같은 방법으로 다시 시험해 나아진 정도를 수치로 제시할 수 있다.',
+  '인공지능 장치를 만드는 사람이 져야 할 책임을 개인 정보, 안전, 공정성의 눈으로 설명할 수 있다.',
+  '만든 시스템의 쓸모와 한계를 다른 사람에게 정직하게 설명할 수 있다.',
+];
+
+const ready = [
+  { title: '지난 시간에 고른 문제를 고쳤다', desc: '한 번에 하나만 고쳐요.' },
+  { title: '같은 조건, 같은 방법으로 다시 시험해 수치를 견주었다', desc: '' },
+  { title: '내 시스템이 개인 정보, 안전, 공정성에서 걱정되는 점을 적었다', desc: '' },
+  { title: '시스템의 쓸모와 한계를 짝(모둠)에게 설명했다', desc: '' },
+  { title: '고친 코드 파일과 기록을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
+];
+---
+<Lesson day={35} period={2} goals={goals}>
+  <h2 id="fix">고치고, 다시 재기</h2>
+  <p>지난 시간에 가장 큰 문제 하나를 골라 원인과 고칠 방법을 적었어요. 오늘은 실제로 고쳐요. 순서는 정해져 있어요.</p>
+  <ol>
+    <li><strong>하나만 고친다.</strong> 여러 곳을 한꺼번에 바꾸면 무엇이 효과가 있었는지 알 수 없어요.</li>
+    <li><strong>같은 조건, 같은 방법으로 다시 잰다.</strong> 조건이 달라지면 견줄 수 없어요.</li>
+    <li><strong>나아진 것과 잃은 것을 함께 적는다.</strong> 고친 것 때문에 다른 수치가 나빠질 수 있어요.</li>
+  </ol>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>자주 보이는 문제</th><th>고쳐 볼 것</th><th>함께 살펴야 할 것(잃을 수 있는 것)</th></tr></thead>
+      <tbody>
+        <tr><th>윙크가 잘 안 먹힌다</th><td><code>EAR_CLOSE</code>를 조금 올린다, <code>LONG</code>을 줄인다</td><td>원하지 않은 클릭이 늘어나는지</td></tr>
+        <tr><th>원하지 않은 클릭이 많다</th><td><code>LONG</code>을 늘린다, <code>EAR_CLOSE</code>를 내린다</td><td>클릭 성공률이 떨어지는지, 눈이 더 피로한지</td></tr>
+        <tr><th>작은 단추를 가리키기 어렵다</th><td><code>RANGE_X</code>·<code>RANGE_Y</code>를 늘린다, <code>SMOOTH</code>를 줄인다</td><td>목을 더 많이 움직여야 하는지, 커서가 늦는지</td></tr>
+        <tr><th>자세가 바뀌면 커서가 쏠린다</th><td>r 키로 다시 보정한다, 오래 감은 눈 같은 동작으로 다시 보정하게 만든다</td><td>손을 쓰지 않고 다시 보정할 수 있는지</td></tr>
+        <tr><th>받침대가 늦게 따라온다</th><td><code>SEND_GAP</code>을 늘린다, <code>LCD_GAP</code>을 늘린다</td><td>움직임이 끊겨 보이는지</td></tr>
+        <tr><th>어두우면 인식이 안 된다</th><td>화면이나 조명으로 얼굴을 밝힌다(환경을 고친다), 안 될 때 사용자에게 알린다</td><td>코드로는 못 고치는 한계임을 밝혀야 하는지</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Activity title="개선하고 다시 시험하기" time="약 15분" kind="짝 활동">
+    <Memo id="d35p2-change" label="고친 것을 적어요. 어느 파일의 어느 값(또는 줄)을 무엇에서 무엇으로 바꿨나요?" rows={3} />
+    <Memo id="d35p2-retest" label="지난 시간과 같은 조건, 같은 방법으로 다시 잰 결과를 고치기 전의 수치와 나란히 적어요." rows={5} placeholder={`고치려던 수치: 고치기 전 → 고친 뒤 \n함께 살핀 수치 1: 고치기 전 → 고친 뒤 \n함께 살핀 수치 2: 고치기 전 → 고친 뒤 `} />
+    <Memo id="d35p2-judge" label="이 개선은 받아들일 만한가요? 얻은 것과 잃은 것을 견주어 판단하고, 아직 남은 문제를 적어요." rows={4} />
+  </Activity>
+  <Quiz q="LONG을 0.4에서 0.8로 늘렸더니 원하지 않은 클릭이 6번에서 0번으로 줄었어요. 이 개선을 평가하려면 무엇을 더 봐야 할까요?" options={['더 볼 것이 없다. 목표를 이뤘다', '클릭 성공률과 눈의 피로도가 나빠지지 않았는지', '서보모터의 각도']} answer={1}>
+    0.8초씩 눈을 감아야 하면 클릭이 힘들어지고 눈이 피로해질 수 있어요. 고친 수치만 보지 말고, 그 때문에 달라질 수 있는 수치를 함께 봐요.
+  </Quiz>
+
+  <h2 id="ethics">만드는 사람의 책임</h2>
+  <p>이 장치는 사람의 <strong>얼굴을 계속 찍고</strong>, 사람 대신 <strong>컴퓨터를 조작하고</strong>, <strong>모터와 레이저를 움직여요.</strong> 만드는 사람이 생각해야 할 것이 세 가지 있어요.</p>
+  <ul class="cards cards--3">
+    <li class="card"><span class="tag">개인 정보</span><h3>얼굴 영상은 어디로 가나</h3><p>우리 프로그램은 영상을 저장하지도 보내지도 않아요. 프레임을 계산에 쓰고 버려요. 보드로 가는 것은 숫자 네 개뿐이에요.</p><p>이 사실을 쓰는 사람에게 알려야 해요. 기능을 더하다가 영상을 저장하게 된다면 먼저 동의를 구해야 해요.</p></li>
+    <li class="card"><span class="tag">안전</span><h3>잘못 움직이면 어떤 일이</h3><p>원하지 않은 클릭 한 번이 파일을 지우거나 결제를 할 수 있어요. 레이저가 사람의 눈을 향할 수 있어요.</p><p>그래서 끊기면 안전한 상태로 돌아가게 했고, 범위를 가뒀어요. 위험한 동작에는 한 번 더 확인하는 단계를 둘 수 있어요.</p></li>
+    <li class="card"><span class="tag">공정성</span><h3>누구에게나 똑같이 되나</h3><p>인식 모델은 학습한 데이터와 비슷한 얼굴과 환경에서 잘 돼요. 안경, 눈의 모양, 피부색, 조명, 한쪽 눈을 감기 어려운 사람에 따라 성능이 달라질 수 있어요.</p><p>여러 사람과 조건에서 시험하고, 값을 사용자에 맞게 조정할 수 있게 해야 해요.</p></li>
+  </ul>
+  <Quiz q="'내 얼굴로 시험했더니 잘 됐다'는 것만으로 이 장치를 다른 사람에게 권하기 어려운 까닭은?" options={['다른 사람은 컴퓨터를 쓰지 않아서', '얼굴, 안경, 조명, 몸의 조건이 다른 사람에게는 성능이 다를 수 있는데 그것을 확인하지 않아서', '블루투스 주소가 달라서']} answer={1}>
+    만든 사람에게 맞춘 값이 다른 사람에게는 맞지 않을 수 있어요. 특히 보조공학 기기는 쓰는 사람의 몸의 조건이 저마다 달라요.
+  </Quiz>
+  <Callout title="한계를 숨기지 않는 것이 책임이에요">
+    <p>모든 문제를 고칠 수는 없어요. 고치지 못한 것은 <strong>"이런 조건에서는 잘 되지 않는다"</strong>고 분명히 알려야 해요. 한계를 아는 사용자는 대비할 수 있지만, 모르는 사용자는 다쳐요. 시험 기록이 있어야 한계를 정직하게 말할 수 있어요.</p>
+  </Callout>
+  <Activity title="내 시스템을 책임의 눈으로 보기" time="약 8분" kind="개인 활동">
+    <Memo id="d35p2-ethics" label="내 시스템에서 걱정되는 점을 세 가지 눈으로 하나씩 적고, 줄일 방법을 적어요." rows={6} placeholder={`개인 정보: \n→ 줄일 방법: \n안전: \n→ 줄일 방법: \n공정성: \n→ 줄일 방법: `} />
+  </Activity>
+
+  <h2 id="share">활동: 쓸모와 한계 설명하기</h2>
+  <Activity title="2분 설명" time="약 12분" kind="모둠 활동">
+    <p>짝(또는 모둠)에게 내 시스템을 2분 동안 설명해요. 장치를 직접 보여 주면서 아래 차례로 말해요. 듣는 사람은 물음을 하나씩 해요.</p>
+    <ol>
+      <li><strong>누구를 위한 무엇인가</strong> (한 문장)</li>
+      <li><strong>어떻게 움직이는가</strong> (구성도의 흐름: 입력 → 처리 → 통신 → 출력)</li>
+      <li><strong>얼마나 잘 되는가</strong> (시험 기록의 수치 두세 개)</li>
+      <li><strong>무엇을 고쳤고 얼마나 나아졌는가</strong></li>
+      <li><strong>아직 안 되는 것은 무엇인가</strong> (한계)</li>
+    </ol>
+    <Memo id="d35p2-talk" label="설명할 내용을 차례대로 짧게 적어요." rows={6} placeholder={`1. \n2. \n3. \n4. \n5. `} />
+    <Memo id="d35p2-question" label="들은 물음과 내 답을 적어요. 답하지 못한 물음이 있었다면 그것도 적어요." rows={3} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 기록과 코드 올리기, 장치 정리">
+    <p>고친 코드 파일을 클래스룸의 Ⅳ-2-③ 게시물(또는 내 구글 드라이브)에 올리고, "기록을 모아 PDF로 저장"으로 오늘의 기록을 저장해요. 지난 시간의 시험 기록지와 오늘의 기록은 수행평가 ④에서 써요. 선을 정리하고, 보드 안의 <code>main.py</code>는 선생님의 안내에 따라요.</p>
+  </Callout>
+  <Checklist id="d35p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>문제를 고칠 때는 한 번에 <Blank answer="하나|한 가지|1" label="첫째 빈칸" />만 바꾸고, 같은 조건과 방법으로 다시 재요. 고친 수치만이 아니라 그 때문에 <Blank answer="나빠질|잃을|달라질" label="둘째 빈칸" /> 수 있는 수치도 함께 봐요. 만드는 사람은 개인 정보, <Blank answer="안전" label="셋째 빈칸" />, 공정성을 생각해야 하고, 고치지 못한 <Blank answer="한계|문제" label="넷째 빈칸" />는 쓰는 사람에게 분명히 알려야 해요.</p>
+  </Fill>
+  <p>인식하고, 통신하고, 움직이고, 시험하고, 고치는 데까지 했어요. 한 학기에 배운 것이 이 장치 하나에 모두 들어 있어요.</p>
+</Lesson>

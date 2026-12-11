@@ -1,0 +1,127 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '보조공학 기술의 뜻을 알고, 만들 시스템이 누구에게 어떤 도움이 되는지 설명할 수 있다.',
+  '만들 시스템을 입력, 처리, 통신, 출력으로 나눈 구성도로 나타낼 수 있다.',
+  '얼굴 랜드마크 가운데 눈과 콧등의 점을 골라 화면에 표시할 수 있다.',
+];
+
+const code = `import cv2
+import mediapipe as mp
+
+L_EYE = [33, 160, 158, 133, 153, 144]       # 화면 왼쪽에 보이는 눈의 여섯 점
+R_EYE = [362, 385, 387, 263, 373, 380]      # 화면 오른쪽에 보이는 눈의 여섯 점
+NOSE = 6                                    # 두 눈 사이의 콧등
+
+face_mesh = mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True)
+cap = cv2.VideoCapture(0)
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = face_mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.multi_face_landmarks:
+        lm = result.multi_face_landmarks[0].landmark
+
+        for i in L_EYE:
+            cv2.circle(frame, (int(lm[i].x * w), int(lm[i].y * h)), 2, (255, 255, 0), -1)
+        for i in R_EYE:
+            cv2.circle(frame, (int(lm[i].x * w), int(lm[i].y * h)), 2, (0, 255, 255), -1)
+
+        nx, ny = int(lm[NOSE].x * w), int(lm[NOSE].y * h)
+        cv2.circle(frame, (nx, ny), 6, (0, 255, 0), -1)
+        cv2.putText(frame, f'nose {nx},{ny}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+    cv2.imshow('Face points', frame)
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const ready = [
+  { title: '만들 시스템의 구성도를 네 부분으로 나누어 적었다', desc: '' },
+  { title: '두 눈의 여섯 점씩과 콧등의 점이 얼굴을 따라 움직인다', desc: '' },
+  { title: '고개를 움직일 때 콧등 좌표가 얼마나 바뀌는지 재어 적었다', desc: '다음 시간에 써요.' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_facepoints.py' },
+];
+---
+<Lesson day={28} period={1} goals={goals}>
+  <h2 id="project">Ⅳ단원: 하나의 장치를 끝까지</h2>
+  <p>Ⅰ단원에서 인식을, Ⅱ단원에서 출력을, Ⅲ단원에서 통신을 배웠어요. Ⅳ단원에서는 이 셋을 모아 <strong>하나의 장치를 처음부터 끝까지</strong> 만들어요. 만들고 끝이 아니라, 써 보고 문제를 찾아 고치는 데까지 가요.</p>
+  <p>만들 것은 두 가지가 이어진 시스템이에요.</p>
+  <ul class="cards cards--2">
+    <li class="card"><span class="tag">Ⅳ-1</span><h3>얼굴로 움직이는 마우스</h3><p>고개를 움직여 커서를 옮기고, 눈을 감아 클릭해요. 손을 쓰지 않아요.</p></li>
+    <li class="card"><span class="tag">Ⅳ-2</span><h3>상태를 알려 주는 장치</h3><p>커서의 위치와 클릭을 보드로 보내, 서보모터가 따라 움직이고 불빛과 소리로 알려 줘요.</p></li>
+  </ul>
+
+  <h2 id="at">누구를 위한 기술인가</h2>
+  <p>마우스는 손을 쓸 수 있다는 것을 전제로 만든 도구예요. 손을 다쳤거나, 손의 힘이 약하거나, 팔을 움직이기 어려운 사람에게는 컴퓨터로 들어가는 문이 닫혀 있는 셈이에요.</p>
+  <p>장애나 나이, 다친 몸 때문에 하기 어려운 일을 할 수 있게 돕는 기술을 <strong>보조공학 기술</strong>이라고 해요. 안경, 휠체어, 화면을 읽어 주는 프로그램, 눈의 움직임으로 글자를 넣는 장치가 모두 여기에 들어요. 값비싼 전용 장비가 필요했던 일을, 이제는 노트북의 카메라와 인공지능 모델로도 어느 정도 할 수 있게 됐어요.</p>
+  <Callout title="만드는 사람이 기억할 것">
+    <p>보조공학 기술은 "신기한 기능"이 아니라 <strong>누군가가 날마다 쓰는 도구</strong>예요. 열 번에 한 번 잘못 눌리는 마우스는 쓸 수 없어요. 그래서 이 단원에서는 "된다"에서 멈추지 않고 <strong>얼마나 정확한지, 얼마나 편한지, 쓰는 사람이 지치지 않는지</strong>를 재고 고쳐요.</p>
+  </Callout>
+  <Quiz q="얼굴로 움직이는 마우스를 보조공학 기술로 볼 때 가장 중요한 평가 기준은?" options={['코드가 짧은가', '쓰는 사람이 원하는 대로, 오래 써도 지치지 않게 움직이는가', '화면에 랜드마크가 많이 보이는가']} answer={1}>
+    도구의 가치는 쓰는 사람이 결정해요. 정확도, 반응 속도, 피로도가 기준이 돼요.
+  </Quiz>
+
+  <h2 id="diagram">시스템 구성도</h2>
+  <p>복잡한 것을 만들 때는 먼저 <strong>부분으로 나누고 부분 사이에 무엇이 오가는지</strong>를 그려요. 이런 그림을 시스템 구성도라고 해요. Ⅲ-1-①에서 그린 세 칸(인식, 통신, 동작)을 조금 더 자세히 나눈 거예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부분</th><th>맡는 것</th><th>하는 일</th><th>다음 부분에 넘기는 것</th></tr></thead>
+      <tbody>
+        <tr><th>입력</th><td>노트북의 카메라</td><td>얼굴을 찍는다</td><td>영상(프레임)</td></tr>
+        <tr><th>처리</th><td>노트북(MediaPipe, 내 코드)</td><td>랜드마크를 찾고, 커서의 위치와 클릭 여부를 정한다</td><td>커서의 위치, 클릭 신호</td></tr>
+        <tr><th>출력 1</th><td>노트북(PyAutoGUI)</td><td>커서를 옮기고 클릭한다</td><td>—</td></tr>
+        <tr><th>통신</th><td>블루투스</td><td>위치와 클릭을 정한 형식의 글자로 보낸다</td><td><code>DATA,가로,세로,더블 클릭,오른쪽 클릭</code></td></tr>
+        <tr><th>출력 2</th><td>ESP32 보드</td><td>서보모터, LED, 버저, 레이저, LCD를 움직인다</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>구성도가 있으면 문제가 생겼을 때 <strong>어느 부분의 잘못인지</strong> 좁혀 갈 수 있어요. "커서는 잘 움직이는데 서보모터가 늦다"면 처리까지는 괜찮고 통신이나 출력 2를 봐야 해요.</p>
+
+  <h2 id="points">실습: 쓸 점만 골라 표시하기</h2>
+  <p>Ⅰ-3-①에서 얼굴의 랜드마크 468개를 모두 그려 봤어요. 이번에는 필요한 점만 골라요. <strong>콧등</strong>(6번)은 커서의 위치를 정하는 데, <strong>눈 둘레의 여섯 점</strong>은 눈을 감았는지 알아내는 데 써요.</p>
+  <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인하고 실행해요.</p>
+  <CodeBlock code={code} lang="python" title="학번_facepoints.py" result="두 눈의 둘레에 점이 여섯 개씩, 두 눈 사이의 콧등에 초록 점이 하나 찍혀요. 화면 왼쪽 위에 콧등의 좌표가 나와요." />
+  <Callout title="왜 코끝이 아니라 콧등일까">
+    <p>코끝(1번)은 고개를 조금만 돌려도 크게 움직이고, 고개를 숙이면 위치가 많이 달라져요. 두 눈 사이의 콧등(6번)은 얼굴의 한가운데에 있고 표정을 지어도 거의 움직이지 않아요. 눈을 감거나 입을 벌려도 흔들리지 않는 점이라야 커서가 안정돼요.</p>
+  </Callout>
+  <p>왼쪽과 오른쪽은 <strong>화면에 보이는 대로</strong>예요. 영상을 좌우로 뒤집어 거울처럼 보고 있으므로, 화면 왼쪽의 눈이 내 왼쪽 눈이에요.</p>
+  <Memo id="d28p1-range" label="화면을 보며 고개를 편하게 움직여 봐요. 콧등의 좌표가 얼마에서 얼마까지 바뀌나요?" rows={4} placeholder={`가운데를 볼 때: x= , y= \n왼쪽 끝 ~ 오른쪽 끝: x= ~ \n위 ~ 아래: y= ~ \n좌우와 위아래 가운데 어느 쪽이 더 조금 움직이나요? `} />
+  <Quiz q="고개를 움직일 때 콧등의 좌표는 대개 좌우보다 위아래로 덜 바뀌어요. 커서를 화면 전체로 움직이게 하려면?" options={['위아래의 작은 움직임을 좌우보다 더 크게 넓혀 준다', '위아래로는 움직이지 않게 한다', '카메라를 세로로 세운다']} answer={0}>
+    좌우와 위아래의 범위를 따로 정해, 각각을 모니터의 가로와 세로 전체로 넓혀요. 다음 시간에 해요.
+  </Quiz>
+
+  <h2 id="activity">활동: 쓰는 사람의 자리에서 생각하기</h2>
+  <Activity title="요구 사항 정하기" time="약 10분" kind="짝 활동">
+    <p>손을 쓰기 어려운 사용자가 이 마우스로 <strong>인터넷에서 글을 읽고 링크를 누른다</strong>고 생각해요. 만들기 전에, 이 장치가 꼭 갖춰야 할 것을 정해요.</p>
+    <Memo id="d28p1-need" label="꼭 되어야 하는 것 세 가지를 적어요. '잘 된다'가 아니라 잴 수 있게 적어요. (예: 원하는 단추 위에 3초 안에 커서를 올릴 수 있다.)" rows={4} placeholder={`1. \n2. \n3. `} />
+    <Memo id="d28p1-worry" label="걱정되는 것을 두 가지 적어요. (예: 평소의 눈 깜빡임이 클릭이 되면?)" rows={3} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_facepoints.py</code>를 구글 클래스룸의 Ⅳ-1-① 게시물(또는 내 구글 드라이브)에 올려요.</p>
+  </Callout>
+  <Checklist id="d28p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>장애나 나이 때문에 하기 어려운 일을 할 수 있게 돕는 기술을 <Blank answer="보조공학|보조 공학" label="첫째 빈칸" /> 기술이라고 해요. 시스템을 부분으로 나누고 부분 사이에 오가는 것을 나타낸 그림을 시스템 <Blank answer="구성도" label="둘째 빈칸" />라고 해요. 커서의 위치는 표정에 흔들리지 않는 <Blank answer="콧등" label="셋째 빈칸" />의 점(6번)으로 정하고, 눈을 감았는지는 눈 둘레의 점 <Blank answer="6|여섯" label="넷째 빈칸" />개로 알아내요.</p>
+  </Fill>
+  <p>다음 시간에는 콧등의 움직임으로 커서를 옮겨요.</p>
+</Lesson>

@@ -1,0 +1,176 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '눈 둘레의 여섯 점으로 눈을 뜬 정도(EAR)를 계산할 수 있다.',
+  '한쪽 눈을 감은 것과 두 눈을 감은 것을 가려 서로 다른 클릭으로 이을 수 있다.',
+  '평소의 눈 깜빡임이 클릭이 되지 않도록 이어진 시간을 조건으로 쓸 수 있다.',
+];
+
+const add1 = `import math
+import time
+
+EAR_CLOSE = 0.2       # 이보다 작으면 "감았다"로 본다 (재 보고 고친다)
+LONG = 0.4            # 이 시간(초) 넘게 감고 있어야 클릭으로 친다
+
+L_EYE = [33, 160, 158, 133, 153, 144]       # 화면 왼쪽에 보이는 눈 (내 왼쪽 눈)
+R_EYE = [362, 385, 387, 263, 373, 380]      # 화면 오른쪽에 보이는 눈 (내 오른쪽 눈)
+
+
+def gap(lm, a, b, w, h):
+    """랜드마크 a와 b 사이의 거리(픽셀)."""
+    return math.hypot((lm[a].x - lm[b].x) * w, (lm[a].y - lm[b].y) * h)
+
+
+def ear(lm, ids, w, h):
+    """눈을 뜬 정도. 세로 길이 두 개의 평균을 가로 길이로 나눈다."""
+    height = gap(lm, ids[1], ids[5], w, h) + gap(lm, ids[2], ids[4], w, h)
+    width = gap(lm, ids[0], ids[3], w, h)
+    return height / (2 * width)
+
+
+def eye_state(l_ear, r_ear):
+    """두 눈의 상태를 'open', 'left', 'both' 가운데 하나로 돌려준다."""
+    left = l_ear < EAR_CLOSE
+    right = r_ear < EAR_CLOSE
+    if left and right:
+        return 'both'
+    if left:
+        return 'left'
+    return 'open'                            # 오른쪽 눈만 감은 것은 쓰지 않는다`;
+
+const add2 = `state = 'open'                               # 지금 눈의 상태
+since = time.time()                          # 그 상태가 시작된 시각
+fired = False                                # 이번에 감은 동안 이미 클릭했는가`;
+
+const add3 = `        l_ear = ear(lm, L_EYE, w, h)
+        r_ear = ear(lm, R_EYE, w, h)
+        cv2.putText(frame, f'L {l_ear:.2f}  R {r_ear:.2f}', (20, 80),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 0), 2)
+
+        now = time.time()
+        new_state = eye_state(l_ear, r_ear)
+        if new_state != state:                       # 상태가 바뀌면 시계를 다시 잰다
+            state = new_state
+            since = now
+            fired = False
+
+        d_click, r_click = 0, 0
+        if count >= CALIB and state != 'open' and not fired and now - since >= LONG:
+            fired = True                             # 감고 있는 동안 한 번만
+            if state == 'left':
+                pyautogui.doubleClick()
+                d_click = 1
+                print('더블 클릭')
+            else:
+                pyautogui.click(button='right')
+                r_click = 1
+                print('오른쪽 클릭')`;
+
+const add4 = `            tx, ty = to_screen(nx, ny, ref_x, ref_y)
+            if state == 'open':                      # 눈을 뜨고 있을 때만 커서를 옮긴다
+                cx, cy = follow(cx, cy, tx, ty)
+                pyautogui.moveTo(int(cx), int(cy))`;
+
+const ready = [
+  { title: '화면에 두 눈의 EAR 값이 나온다', desc: '' },
+  { title: '눈을 떴을 때와 감았을 때의 값을 재어 EAR_CLOSE를 정했다', desc: '' },
+  { title: '왼쪽 눈을 감고 있으면 더블 클릭, 두 눈을 감고 있으면 오른쪽 클릭이 된다', desc: '' },
+  { title: '평소의 눈 깜빡임으로는 클릭이 되지 않는다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_facemouse3.py' },
+];
+---
+<Lesson day={30} period={1} goals={goals}>
+  <h2 id="idea">손을 쓰지 않고 누르기</h2>
+  <p>커서는 움직이게 됐어요. 이제 <strong>누르는 방법</strong>이 필요해요. 손을 쓰지 않아야 하므로 얼굴에서 신호를 찾아야 해요. 눈을 감는 동작을 써요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>동작</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>왼쪽 눈을 0.4초 넘게 감고 있기(윙크)</th><td>더블 클릭</td></tr>
+        <tr><th>두 눈을 0.4초 넘게 감고 있기</th><td>오른쪽 클릭</td></tr>
+        <tr><th>평소의 눈 깜빡임(0.1~0.3초)</th><td>아무 일도 하지 않음</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="ear">눈을 뜬 정도를 수로 나타내기</h2>
+  <p>Ⅰ-3-②에서 입을 벌린 정도를 <strong>세로 ÷ 가로</strong>의 비율(MAR)로 나타냈어요. 눈도 같은 방법으로 해요. 이 비율을 <strong>EAR</strong>(Eye Aspect Ratio)이라고 해요.</p>
+  <p>눈 둘레의 여섯 점을 눈꼬리부터 차례로 p1 ~ p6이라고 하면, 세로 길이는 두 군데(p2–p6, p3–p5)를 재고 가로 길이는 한 군데(p1–p4)를 재요.</p>
+  <p class="formula"><strong>EAR = (세로 1 + 세로 2) ÷ (2 × 가로)</strong></p>
+  <ul>
+    <li>눈을 뜨면 세로가 길어 EAR이 커요(대개 0.25~0.35).</li>
+    <li>눈을 감으면 세로가 0에 가까워져 EAR이 작아요(대개 0.1 안팎).</li>
+  </ul>
+  <Quiz q="눈을 뜬 정도를 세로 길이 그대로 쓰지 않고 가로 길이로 나누는 까닭은?" options={['계산을 어렵게 하려고', '카메라에 가까이 가면 세로 길이가 커지므로, 거리와 상관없는 값을 얻으려고', '가로 길이가 더 정확해서']} answer={1}>
+    얼굴이 카메라에 가까워지면 세로도 가로도 함께 커져요. 나눈 비율은 거리가 달라져도 거의 그대로예요. MAR 때와 같은 까닭이에요.
+  </Quiz>
+
+  <h2 id="code1">실습 1: EAR 재기</h2>
+  <p>지난 시간의 <code>학번_facemouse2.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_facemouse3.py</code>)해요. 맨 위의 <code>import</code>와 상수, 함수 부분에 아래를 더해요.</p>
+  <CodeBlock code={add1} lang="python" title="더할 것 ①: 준비와 함수" />
+  <p><code>while</code> 앞, <code>cx, cy = sw / 2, sh / 2</code> 아래에 상태를 기억할 변수 세 개를 더해요.</p>
+  <CodeBlock code={add2} lang="python" title="더할 것 ②: 상태 변수" />
+  <p><code>while</code> 안에서 콧등에 초록 점을 찍는 줄(<code>cv2.circle</code>) 바로 아래에 더해요.</p>
+  <CodeBlock code={add3} lang="python" title="더할 것 ③: 눈의 상태 알아내고 클릭하기" result="화면에 L 0.29  R 0.30 같은 값이 나와요." />
+  <p>먼저 값부터 재요. 클릭이 되기 전에 <code>EAR_CLOSE</code>를 내 눈에 맞춰야 해요.</p>
+  <Memo id="d30p1-ear" label="화면의 값을 보고 적어요. 안경을 썼다면 그것도 적어요." rows={5} placeholder={`두 눈을 떴을 때: L= , R= \n두 눈을 감았을 때: L= , R= \n왼쪽 눈만 감았을 때: L= , R= \n정한 EAR_CLOSE: \n까닭: `} />
+  <Callout title="윙크하면 반대쪽 눈도 가늘어져요">
+    <p>한쪽 눈만 감으면 반대쪽 눈도 조금 따라 감겨요. 그래서 왼쪽 눈만 감았을 때 오른쪽의 EAR도 내려가요. <code>EAR_CLOSE</code>가 너무 크면 윙크를 "두 눈 감기"로 잘못 알아요. <strong>뜬 값과 감은 값의 가운데보다 조금 낮게</strong> 정하면 잘 가려져요.</p>
+  </Callout>
+
+  <h2 id="code2">실습 2: 감고 있는 시간으로 가르기</h2>
+  <p>사람은 1분에 15번쯤 눈을 깜빡여요. 깜빡일 때마다 클릭이 되면 쓸 수 없어요. 평소의 깜빡임은 0.1~0.3초로 짧다는 점을 써서, <strong>0.4초 넘게 감고 있을 때만</strong> 클릭으로 쳐요.</p>
+  <p>더할 것 ③의 뒷부분이 이 일을 해요. 변수 세 개의 쓰임을 따라가 보세요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>변수</th><th>기억하는 것</th><th>바뀌는 때</th></tr></thead>
+      <tbody>
+        <tr><th><code>state</code></th><td>지금 눈의 상태(open, left, both)</td><td>상태가 달라졌을 때</td></tr>
+        <tr><th><code>since</code></th><td>그 상태가 시작된 시각</td><td>상태가 달라졌을 때</td></tr>
+        <tr><th><code>fired</code></th><td>이번에 감은 동안 이미 클릭했는지</td><td>클릭하면 True, 상태가 달라지면 False</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ⅰ-4-②에서 나쁜 자세가 <strong>얼마 동안 이어졌는지</strong>를 잴 때와 같은 방법이에요. <code>fired</code>가 없으면 눈을 감고 있는 동안 프레임마다 클릭이 돼요.</p>
+  <Quiz q="왼쪽 눈을 0.2초 동안 감았다가 떴어요. 어떻게 될까요?" options={['더블 클릭이 된다', '아무 일도 일어나지 않는다', '오른쪽 클릭이 된다']} answer={1}>
+    <code>now - since &gt;= LONG</code>(0.4초)가 참이 되기 전에 눈을 떠서 상태가 open으로 바뀌어요. 짧은 깜빡임은 걸러져요.
+  </Quiz>
+
+  <h2 id="freeze">실습 3: 누르는 동안 커서 붙잡기</h2>
+  <p>눈을 감으면 얼굴이 조금 움직여요. 그러면 누르려던 곳에서 커서가 벗어나요. <strong>눈을 감고 있는 동안에는 커서를 옮기지 않게</strong> 해요. 커서를 움직이는 세 줄을 아래처럼 고쳐요.</p>
+  <CodeBlock code={add4} lang="python" title="고칠 것: 커서를 움직이는 부분" result="커서를 원하는 곳에 두고 눈을 감으면, 커서가 그 자리에 멈춘 채 클릭돼요." />
+  <Callout type="warn" title="안전한 곳에서 시험해요">
+    <p>더블 클릭은 프로그램을 열고, 오른쪽 클릭은 메뉴를 띄워요. <strong>메모장</strong>을 열어 글을 몇 줄 적어 두고 그 위에서 시험해요. 낱말 위에서 더블 클릭하면 낱말이 선택되고, 오른쪽 클릭하면 메뉴가 떠요. 바탕 화면의 아이콘이나 삭제 단추 위에서는 시험하지 않아요.</p>
+  </Callout>
+
+  <h2 id="activity">활동: 잘못 눌리는 일 세기</h2>
+  <Activity title="두 가지 잘못을 따로 세기" time="약 10분" kind="짝 활동">
+    <p>잘못에는 두 가지가 있어요. <strong>누르려고 했는데 안 눌린 것</strong>과 <strong>누르려고 하지 않았는데 눌린 것</strong>이에요. 따로 세요.</p>
+    <ol>
+      <li>윙크로 더블 클릭을 10번 해 봐요. 몇 번 됐나요?</li>
+      <li>1분 동안 평소처럼 화면을 보며 글을 읽어요. 그동안 클릭이 몇 번 일어났나요? (짝이 셸에 나온 글을 세요.)</li>
+    </ol>
+    <Memo id="d30p1-count" label="두 가지를 센 결과를 적어요." rows={3} placeholder={`더블 클릭 10번 가운데 성공: 번\n1분 동안 원하지 않은 클릭: 번\n쓰인 값: EAR_CLOSE= , LONG= `} />
+    <Memo id="d30p1-trade" label="LONG을 0.2와 0.8로 바꿔 다시 세어 봐요. 두 가지 잘못은 각각 어떻게 달라지나요? 보조공학 기기라면 어느 잘못이 더 위험할까요?" rows={5} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_facemouse3.py</code>를 구글 클래스룸의 Ⅳ-1-③ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에는 이 파일에 블루투스를 더해요.</p>
+  </Callout>
+  <Checklist id="d30p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>눈을 뜬 정도는 눈의 세로 길이를 <Blank answer="가로" label="첫째 빈칸" /> 길이로 나눈 비율인 <Blank answer="EAR|ear" label="둘째 빈칸" />로 나타내요. 평소의 깜빡임을 거르려고 감고 있는 <Blank answer="시간" label="셋째 빈칸" />을 조건으로 썼어요. 감고 있는 동안 클릭이 한 번만 되도록 이미 클릭했는지를 기억하는 <Blank answer="변수|상태 변수" label="넷째 빈칸" />를 뒀어요.</p>
+  </Fill>
+  <p>다음 시간에는 커서의 위치와 클릭을 블루투스로 보드에 보내요.</p>
+</Lesson>

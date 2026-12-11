@@ -1,0 +1,158 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '받은 위치 값(0~100)을 서보모터의 각도로 바꿀 수 있다.',
+  '서보모터 두 개로 커서의 위치를 따라 움직이는 장치를 만들 수 있다.',
+  '움직여도 되는 범위와 방향을 내 장치에 맞게 정할 수 있다.',
+];
+
+const maptest = `from mg90s_servo import MG90S_SERVO, map
+
+print(map(0, 0, 100, 30, 150))        # 30
+print(map(50, 0, 100, 30, 150))       # 90
+print(map(100, 0, 100, 30, 150))      # 150
+print(map(25, 0, 100, 150, 30))       # 120  (끝 값을 바꿔 적으면 방향이 뒤집힌다)
+
+servo_x = MG90S_SERVO(signal_pin=25)
+servo_x.rotate(90)                    # 가운데로`;
+
+const esp = `import ESP32BLE
+from machine import Pin, SoftI2C
+from i2c_lcd import I2cLcd
+from mg90s_servo import MG90S_SERVO, map
+from time import sleep
+
+PAN_MIN, PAN_MAX = 30, 150            # 좌우 서보모터가 움직여도 되는 범위 (내가 잰 값으로)
+TILT_MIN, TILT_MAX = 60, 120          # 위아래 서보모터가 움직여도 되는 범위
+
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21), freq=400000)
+lcd = I2cLcd(i2c, 0x20, 2, 16)        # 내 LCD의 주소로 고친다
+servo_x = MG90S_SERVO(signal_pin=25)  # 좌우
+servo_y = MG90S_SERVO(signal_pin=26)  # 위아래
+ble = ESP32BLE.init("ESP32")
+
+servo_x.rotate(90)                    # 가운데에서 시작한다
+servo_y.rotate(90)
+lcd.clear()
+lcd.putstr('BLE waiting...')
+
+while True:
+    data = ble.read()
+    if data:
+        try:
+            parts = data.split(',')
+            if len(parts) == 5 and parts[0] == 'DATA':
+                px = int(parts[1])
+                py = int(parts[2])
+
+                angle_x = map(px, 0, 100, PAN_MIN, PAN_MAX)      # 0~100 → 각도
+                angle_y = map(py, 0, 100, TILT_MIN, TILT_MAX)
+                servo_x.rotate(angle_x)
+                servo_y.rotate(angle_y)
+
+                lcd.setcursor(0, 0)
+                lcd.putstr('X:' + str(px) + ' Y:' + str(py) + '    ')
+                lcd.setcursor(0, 1)
+                lcd.putstr('A:' + str(angle_x) + ' B:' + str(angle_y) + '    ')
+        except Exception as e:
+            print('처리 못 함:', data, e)
+    sleep(0.01)`;
+
+const ready = [
+  { title: '서보모터 두 개와 LCD를 실드에 이었다', desc: '좌우 D25, 위아래 D26, LCD는 I2C 자리, 점퍼는 5V' },
+  { title: 'mg90s_servo.py를 보드에 저장하고 map의 결과를 확인했다', desc: '' },
+  { title: '얼굴을 좌우로 움직이면 좌우 서보모터가, 위아래로 움직이면 위아래 서보모터가 움직인다', desc: '' },
+  { title: '서보모터가 범위 밖으로 나가 걸리지 않는다', desc: '' },
+  { title: '방향이 내 움직임과 맞도록 고쳤다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_follow1.py' },
+];
+---
+<Lesson day={32} period={1} goals={goals}>
+  <h2 id="plan">화면의 위치를 현실의 방향으로</h2>
+  <p>지난 시간에 보드는 커서의 위치를 받아 LCD에 숫자로 보여 줬어요. 오늘은 그 숫자를 <strong>움직임</strong>으로 바꿔요. Ⅱ-2-④에서 만든 위아래·좌우 받침대가 커서를 따라 움직여요. 커서가 화면의 오른쪽 위에 있으면 받침대도 오른쪽 위를 가리켜요.</p>
+  <p>이런 장치는 어디에 쓸까요? 받침대에 조명을 달면 <strong>바라보는 곳을 비추는 조명</strong>이 되고, 카메라를 달면 얼굴로 방향을 바꾸는 카메라가 돼요. 화면 속에서만 일어나던 일이 현실의 물건을 움직여요.</p>
+  <p>노트북 쪽 프로그램(<code>학번_facemouse4.py</code>)은 <strong>고치지 않아요.</strong> 형식이 같으므로 받는 쪽만 바꾸면 돼요.</p>
+
+  <h2 id="map">범위를 바꾸는 계산</h2>
+  <p>받는 값은 0~100이고 서보모터의 각도는 0~180이에요. 게다가 Ⅱ-2-④에서 쟀듯이 받침대는 끝까지 돌지 못해요. 좌우는 30~150도, 위아래는 60~120도처럼 <strong>움직여도 되는 범위</strong>가 따로 있어요. 그래서 "0~100을 30~150으로" 바꾸는 계산이 필요해요.</p>
+  <p>이 계산을 해 주는 함수가 라이브러리에 들어 있어요. <code>map(값, 원래 범위의 처음, 끝, 새 범위의 처음, 끝)</code></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부르는 모습</th><th>뜻</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th><code>map(50, 0, 100, 30, 150)</code></th><td>0~100의 한가운데는 30~150의 한가운데</td><td>90</td></tr>
+        <tr><th><code>map(0, 0, 100, 30, 150)</code></th><td>처음은 처음으로</td><td>30</td></tr>
+        <tr><th><code>map(25, 0, 100, 30, 150)</code></th><td>4분의 1 지점은 4분의 1 지점으로</td><td>60</td></tr>
+        <tr><th><code>map(25, 0, 100, 150, 30)</code></th><td>새 범위를 거꾸로 적으면 방향이 뒤집힌다</td><td>120</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ⅲ-1-④에서 카메라 화면의 가운데 부분을 모니터 전체로 넓힌 것, Ⅳ-1-②에서 콧등의 움직임을 화면으로 넓힌 것과 같은 종류의 계산이에요. 인공지능과 장치를 이을 때 가장 자주 쓰는 계산이에요.</p>
+  <Quiz q="map(80, 0, 100, 60, 120)의 결과는?" options={['96', '108', '120', '140']} answer={1}>
+    새 범위의 폭은 60이에요. 80%만큼 가면 60 × 0.8 = 48이고, 처음 값 60에 더해 108이에요.
+  </Quiz>
+
+  <h2 id="wire">실습 1: 연결하고 함수 확인하기</h2>
+  <Callout type="warn" title="USB를 뽑고 연결해요">
+    <p>실드의 노란 점퍼가 <strong>5V</strong>인지 확인해요. 서보모터의 날개를 손으로 억지로 돌리지 않아요.</p>
+  </Callout>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부품</th><th>꽂는 곳</th></tr></thead>
+      <tbody>
+        <tr><th>좌우 서보모터(받침대의 아래쪽)</th><td>D25 한 묶음 (주황 선이 S)</td></tr>
+        <tr><th>위아래 서보모터(받침대의 위쪽)</th><td>D26 한 묶음 (주황 선이 S)</td></tr>
+        <tr><th>LCD</th><td>I2C 자리</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ⅳ단원에서는 서보모터 라이브러리로 <code>mg90s_servo.py</code>를 써요. Ⅱ-2-④에서 쓴 것과 쓰는 방법이 같고(<code>.rotate(각도)</code>), 범위를 바꾸는 <code>map</code> 함수가 함께 들어 있어요. 클래스룸에서 내려받아 <strong>MicroPython 장치</strong>에 저장한 뒤, 셸이나 새 파일에서 확인해요.</p>
+  <CodeBlock code={maptest} lang="python" title="map 확인하기" result="30, 90, 150, 120이 차례로 나오고 좌우 서보모터가 가운데로 가요." />
+  <Memo id="d32p1-limit" label="Ⅱ-2-④에서 잰, 내 받침대가 움직여도 되는 범위를 다시 확인해 적어요. 받침대가 달라졌다면 다시 재요." rows={2} placeholder={`좌우: 도 ~ 도\n위아래: 도 ~ 도`} />
+
+  <h2 id="code">실습 2: 커서를 따라 움직이기</h2>
+  <p>지난 시간의 <code>학번_recv_lcd.py</code>를 바탕으로 고쳐요. <code>PAN_MIN</code> 등 네 값은 방금 적은 내 범위로 바꿔요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_follow1.py → 보드에는 main.py로" result="서보모터가 가운데로 간 뒤 기다려요. 노트북의 마우스 프로그램을 실행하면 커서를 따라 받침대가 움직여요." />
+  <p><strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장하고 EN 단추를 누른 뒤, 인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔 <code>학번_facemouse4.py</code>를 실행해요.</p>
+  <Callout title="범위를 map에 맡기면 안전해요">
+    <p>받는 값이 0~100이면 <code>map</code>의 결과는 반드시 <code>PAN_MIN</code>~<code>PAN_MAX</code> 안에 있어요. 서보모터가 걸릴 일이 없어요. 범위를 코드의 맨 위에 <strong>이름 붙인 값</strong>으로 모아 두었기 때문에, 받침대가 바뀌면 그 네 값만 고치면 돼요.</p>
+  </Callout>
+
+  <h2 id="dir">실습 3: 방향 맞추기</h2>
+  <p>고개를 오른쪽으로 돌렸는데 받침대가 왼쪽으로 가나요? 서보모터를 어느 쪽으로 붙였는지에 따라 달라져요. 선을 바꿔 꽂을 필요 없이 <strong><code>map</code>의 새 범위를 거꾸로</strong> 적으면 돼요.</p>
+  <Memo id="d32p1-dir" label="내 장치에서 방향이 맞았나요? 고쳤다면 어느 줄을 어떻게 고쳤는지 적어요." rows={3} placeholder={`좌우: \n위아래: `} />
+  <Quiz q="좌우 방향이 반대로 움직여요. 어떻게 고칠까요?" options={['서보모터를 뜯어 반대로 붙인다', 'map(px, 0, 100, PAN_MAX, PAN_MIN)으로 새 범위를 바꿔 적는다', 'px에 -1을 곱한다']} answer={1}>
+    새 범위의 처음과 끝을 바꾸면 0이 PAN_MAX로, 100이 PAN_MIN으로 가요. px에 −1을 곱하면 범위 밖의 값이 되어 버려요.
+  </Quiz>
+
+  <h2 id="activity">활동: 지금 상태 기록하기</h2>
+  <Activity title="따라오는 모습 살펴보기" time="약 8분" kind="짝 활동">
+    <p>다음 시간에 움직임을 다듬어요. 그 전에 지금의 상태를 기록해 둬요.</p>
+    <ol>
+      <li>고개를 가만히 두면 서보모터도 가만히 있나요, 떨거나 소리를 내나요?</li>
+      <li>고개를 빠르게 한쪽 끝에서 다른 쪽 끝으로 돌리면 받침대가 얼마나 늦게 따라오나요?</li>
+      <li>프로그램을 끝내거나 얼굴을 카메라 밖으로 빼면 받침대는 어떻게 되나요?</li>
+    </ol>
+    <Memo id="d32p1-now" label="세 가지를 살펴본 결과를 적어요." rows={4} placeholder={`가만히 있을 때: \n빠르게 움직일 때: \n신호가 끊겼을 때: `} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_follow1.py</code>를 구글 클래스룸의 Ⅳ-2-① 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 쓰므로 받침대는 선생님의 안내에 따라 보관해요.</p>
+  </Callout>
+  <Checklist id="d32p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>0~100의 값을 서보모터의 각도로 바꿀 때 범위를 바꾸는 함수 <code><Blank answer="map" label="첫째 빈칸" /></code>을 썼어요. 새 범위를 서보모터가 움직여도 되는 <Blank answer="범위" label="둘째 빈칸" />로 정하면 걸리지 않아요. 방향이 반대일 때는 새 범위의 처음과 끝을 <Blank answer="바꿔|거꾸로|뒤집어" label="셋째 빈칸" /> 적어요. 형식이 같으면 <Blank answer="보내는|노트북" label="넷째 빈칸" /> 쪽 프로그램은 고치지 않아도 돼요.</p>
+  </Fill>
+  <p>다음 시간에는 떨림을 줄이고, 신호가 끊겼을 때의 동작을 정해요.</p>
+</Lesson>

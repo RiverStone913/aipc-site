@@ -1,0 +1,82 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+
+const goals = [
+  '한 학기에 배운 것을 인식, 출력, 통신, 검증의 흐름으로 정리할 수 있다.',
+  '내가 만든 코드와 기록을 정리해 보관할 수 있다.',
+  '키트를 처음 받은 상태로 되돌려 반납할 수 있다.',
+];
+
+const ready = [
+  { title: '내 코드 파일과 기록(PDF)을 구글 드라이브에 모아 두었다', desc: '' },
+  { title: '보드 안의 main.py와 라이브러리 파일을 선생님의 안내에 따라 정리했다', desc: '' },
+  { title: '부품을 세어 키트 상자에 넣고, 빠지거나 고장 난 것을 알렸다', desc: '' },
+  { title: '노트북에 남은 내 파일을 지웠다', desc: '갈무리한 그림 파일도 지워요.' },
+];
+---
+<Lesson day={37} period={1} goals={goals}>
+  <h2 id="look">한 학기 돌아보기</h2>
+  <p>첫 시간에 웹캠 영상을 화면에 띄우는 데서 시작했어요. 지금은 얼굴로 컴퓨터를 조작하고, 그 결과로 현실의 장치를 움직이고, 얼마나 잘 되는지 재어 고칠 수 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단원</th><th>한 일</th><th>남은 생각의 도구</th></tr></thead>
+      <tbody>
+        <tr><th>Ⅰ 영상 처리 인공지능</th><td>손, 얼굴, 몸의 랜드마크를 찾고 거리·비율·각도로 동작을 판단했어요.</td><td>좌표를 수치로 바꾸기, 기준값 정하기, 상태를 변수로 기억하기</td></tr>
+        <tr><th>Ⅱ 피지컬 컴퓨팅</th><td>보드로 화면, 불빛, 소리, 움직임을 만들었어요.</td><td>신호의 종류(켜고 끄기, PWM, I2C), 범위 가두기</td></tr>
+        <tr><th>Ⅲ 인공지능과 피지컬 컴퓨팅</th><td>노트북과 보드를 선과 전파로 이었어요.</td><td>데이터 형식의 약속, 형식 확인과 예외 처리, 보내는 때 정하기</td></tr>
+        <tr><th>Ⅳ 지능화 사물 개발 프로젝트</th><td>하나의 장치를 설계하고 만들고 시험하고 고쳤어요.</td><td>구성도로 나누기, 재어 보고 정하기, 얻는 것과 잃는 것 견주기</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>표의 오른쪽 칸을 보세요. MediaPipe나 ESP32가 아닌 다른 도구를 쓰게 되더라도 그대로 쓸 수 있는 것들이에요. 도구는 바뀌어도 생각하는 방법은 남아요.</p>
+  <Quiz q="한 학기 동안 여러 단원에서 되풀이해 쓴 방법이 아닌 것은?" options={['지난 상태를 변수에 기억해 두고, 바뀐 순간에만 일을 한다', '값을 재어 보고 기준을 정한다', '한 번 잘 되면 시험하지 않고 끝낸다', '범위를 가두어 장치가 걸리지 않게 한다']} answer={2}>
+    하품 횟수, 얼굴 감지 전송, 집기 동작, 눈 감아 클릭에서 모두 "바뀐 순간"을 썼고, 기준값은 늘 재어서 정했어요. 한 번의 성공으로 끝내지 않는 것이 Ⅳ단원의 핵심이었어요.
+  </Quiz>
+
+  <h2 id="reflect">활동: 내 한 학기 적기</h2>
+  <Activity title="돌아보기" time="약 15분" kind="개인 활동">
+    <Memo id="d37p1-best" label="가장 기억에 남는 실습과 그 까닭을 적어요." rows={3} />
+    <Memo id="d37p1-hard" label="가장 어려웠던 것은 무엇이었고, 어떻게 넘어섰나요(또는 아직 남아 있나요)?" rows={4} />
+    <Memo id="d37p1-grow" label="처음과 견주어 달라진 점을 적어요. 할 수 있게 된 것, 생각하는 방법이 달라진 것을 구체적으로 적어요." rows={4} />
+    <Memo id="d37p1-next" label="시간이 더 있다면 내 장치에 무엇을 더하거나 고치고 싶나요? 또는 이 기술로 새로 만들고 싶은 것은 무엇인가요? 누구에게 도움이 되나요?" rows={4} />
+  </Activity>
+
+  <h2 id="keep">내 결과물 보관하기</h2>
+  <p>노트북은 다시 켜면 저장한 파일이 사라져요. 한 학기 동안 만든 것을 내 구글 드라이브에 모아요.</p>
+  <ol>
+    <li>구글 드라이브에 <strong>인공지능과 피지컬 컴퓨팅</strong> 폴더를 만들어요.</li>
+    <li>클래스룸에 올린 코드 파일 가운데 최종 파일(<code>학번_final_pc.py</code>, <code>학번_final_esp.py</code>)과 남기고 싶은 파일을 옮겨요.</li>
+    <li>차시마다 저장한 기록(PDF)을 옮겨요. 시험 기록지도 넣어요.</li>
+    <li>이 사이트에 적은 메모 가운데 남기고 싶은 쪽은 "기록을 모아 PDF로 저장"으로 저장해 옮겨요.</li>
+  </ol>
+  <Callout title="집에서 이어서 해 보려면">
+    <p>노트북과 웹캠만 있으면 Ⅰ단원과 Ⅲ-1-④, Ⅳ-1의 얼굴 마우스까지 할 수 있어요. Ⅰ-2-①의 안내대로 Thonny와 같은 버전의 라이브러리를 설치하면 돼요. 보드가 필요한 부분은 ESP32 보드와 부품을 따로 마련해야 해요.</p>
+  </Callout>
+
+  <h2 id="return">키트 정리와 반납</h2>
+  <Callout type="warn" title="USB를 뽑고 정리해요">
+    <p>선을 뽑을 때는 선이 아니라 <strong>커넥터</strong>를 잡고 뽑아요. 서보모터의 날개를 억지로 돌리지 않아요.</p>
+  </Callout>
+  <ol>
+    <li>보드 안의 파일을 정리해요. Thonny의 <strong>보기 → 파일</strong>에서 MicroPython 장치의 <code>main.py</code>를 지워요. 라이브러리 파일은 선생님의 안내에 따라 두거나 지워요.</li>
+    <li>실드에서 부품과 점퍼선을 모두 뽑아요. 노란 점퍼는 선생님이 알려 주는 위치에 둬요.</li>
+    <li>부품을 세어 상자에 넣어요: ESP32 보드(실드), USB 케이블, LED 링, OLED, LCD, RGB LED, 레이저 모듈, 버저, 팬 모터, 서보모터 2개와 받침대, 변환기, 점퍼선.</li>
+    <li>빠진 것, 고장 난 것, 휜 핀이 있으면 쪽지에 적어 상자에 넣고 선생님께 알려요. 다음에 쓰는 사람을 위한 일이에요.</li>
+    <li>노트북에 남은 내 파일(코드, 갈무리한 그림)을 지우고, 브라우저에서 구글 계정을 로그아웃해요.</li>
+  </ol>
+  <Memo id="d37p1-kit" label="빠지거나 고장 난 부품이 있으면 적어요. 없으면 '이상 없음'이라고 적어요." rows={2} />
+  <Checklist id="d37p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 한 학기를 정리해 보세요.">
+    <p>인공지능이 카메라 영상에서 찾아 주는 점을 <Blank answer="랜드마크" label="첫째 빈칸" />라고 해요. 컴퓨터가 현실의 물건과 신호를 주고받으며 일하게 하는 것을 <Blank answer="피지컬 컴퓨팅|피지컬컴퓨팅" label="둘째 빈칸" />이라고 해요. 두 기기가 지키는 데이터 형식의 약속을 <Blank answer="프로토콜" label="셋째 빈칸" />이라고 해요. 만든 시스템이 제 일을 하는지 조건을 정해 재어 보는 일을 <Blank answer="시험|검증" label="넷째 빈칸" />이라고 해요.</p>
+  </Fill>
+  <p>한 학기 동안 수고했어요.</p>
+</Lesson>
