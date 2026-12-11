@@ -181,10 +181,10 @@ function scheduleSet_(body) {
 }
 
 // ---------- 구글 설문지 연결 ----------
-// 스크립트 속성 'form_survey', 'form_d01' ~ 'form_d45' 에 설문지 하나씩의 정보를 저장한다.
+// 스크립트 속성 'form_survey', 'form_d01' ~ 'form_d44' 에 설문지 하나씩의 정보를 저장한다.
 //   { url: 응답 주소, school: 학교 문항의 entry 이름, sid: 학번 문항의 entry 이름, edit: 편집 주소, title }
 // Forms.gs 의 makeForms 가 만들어 넣고, 교사용 쪽 "설문지 연결"에서 주소를 직접 넣거나 지울 수도 있다.
-const FORM_IDS = ['survey'].concat(Array.from({ length: 45 }, function (_, i) { return 'd' + ('0' + (i + 1)).slice(-2); }));
+const FORM_IDS = ['survey'].concat(Array.from({ length: 44 }, function (_, i) { return 'd' + ('0' + (i + 1)).slice(-2); }));
 
 function formsState_(withEdit) {
   const props = PropertiesService.getScriptProperties();

@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Callout from '../../../components/Callout.astro';
-import { days, getDay, assessments, course } from '../../../data/course.js';
+import { days, getDay, assessments, course, standards } from '../../../data/course.js';
 import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
 
 export function getStaticPaths() {
@@ -49,6 +49,13 @@ const week = Math.ceil(d.from / course.perWeek);
 
   <h2 id="topics">다루는 내용</h2>
   <ul>{d.topics.map((t) => <li>{t}</li>)}</ul>
+
+  {d.std && (
+    <>
+      <h2 id="std">성취기준</h2>
+      <ul>{d.std.map((c) => <li>[{c}] {standards[c]}</li>)}</ul>
+    </>
+  )}
 
   {d.kit && (
     <>

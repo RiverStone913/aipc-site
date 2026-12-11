@@ -1,14 +1,16 @@
 ---
 import Base from './Base.astro';
-import { getDay, lessons, periodLabel, hourNo, TOTAL_HOURS } from '../data/course.js';
+import { getDay, lessons, periodLabel, hourNo, TOTAL_HOURS, standards as stdText } from '../data/course.js';
 import { pad, dayUrl, periodUrl, u } from '../lib/url.js';
 import { memosOf, sheetsOf } from '../lib/memos.js';
 import FormButton from '../components/FormButton.astro';
 import { records, formId } from '../data/forms.js';
 
 // day = 소단원의 차례 번호, period = 그 소단원 안의 차시 (course.js 머리말 참고)
-const { day, period, goals = [], standards = [], minutes = 50, description = '' } = Astro.props;
+const { day, period, goals = [], minutes = 50, description = '' } = Astro.props;
 const d = getDay(day);
+// 성취기준은 course.js 의 소단원 값(std)을 쓴다. 쪽에서 standards 를 주면 그것을 쓴다.
+const standards = Astro.props.standards || d.std || [];
 const p = d.periods.find((x) => x.n === period);
 const idx = lessons.findIndex((l) => l.day === day && l.period === period);
 const prev = lessons[idx - 1];
@@ -39,7 +41,7 @@ const multi = d.periods.length > 1;
   <ul class="chips">
     <li class="chip">예상 {minutes}분</li>
     {d.textbook && <li class="chip">교과서 {d.textbook}</li>}
-    {standards.map((s) => <li class="chip chip--std">[{s}]</li>)}
+    {standards.map((s) => <li class="chip chip--std" title={stdText[s]}>[{s}]</li>)}
   </ul>
 
   {goals.length > 0 && (
