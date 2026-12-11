@@ -1,0 +1,159 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '블루투스 통신에서 장치를 주소로 찾아 연결하는 과정을 설명할 수 있다.',
+  '내 보드의 블루투스 주소를 알아내어 노트북과 연결할 수 있다.',
+  '블루투스로 보낸 글자에 따라 보드의 장치를 움직일 수 있다.',
+];
+
+const mac = `import ESP32BLE
+
+ble = ESP32BLE.init("ESP32")          # 블루투스를 켜고 "ESP32"라는 이름으로 자기를 알린다`;
+
+const esp = `import ESP32BLE
+from machine import Pin
+from neopixel import NeoPixel
+from time import sleep
+
+NUM = 12
+np = NeoPixel(Pin(14), NUM)
+ble = ESP32BLE.init("ESP32")
+
+COLORS = {'r': (40, 0, 0), 'g': (0, 40, 0), 'b': (0, 0, 40), '0': (0, 0, 0)}
+
+def fill(color):
+    for i in range(NUM):
+        np[i] = color
+    np.write()
+
+fill((0, 0, 0))
+
+while True:
+    data = ble.read()                 # 받은 글자. 없으면 None
+    if data:
+        print('받음:', data)
+        if data in COLORS:            # 약속한 글자일 때만 처리한다
+            fill(COLORS[data])
+    sleep(0.01)`;
+
+const pc = `import bluetooth                      # 같은 폴더에 있는 bluetooth.py
+
+ADDR = '00:00:00:00:00:00'            # 내 보드의 블루투스 주소로 고친다
+
+b = bluetooth.init(ADDR)              # 연결될 때까지 기다린다 (몇 초 걸린다)
+
+while True:
+    key = input('r, g, b: 색 / 0: 끄기 / q: 끝 > ').strip()
+    if key == 'q':
+        break
+    b.send(key)                       # 글자를 그대로 보낸다
+
+b.send('0')
+b.disconnect()
+print('끝')`;
+
+const ready = [
+  { title: '보드에 ESP32BLE.py를 저장했다', desc: '' },
+  { title: '내 보드의 블루투스 주소를 알아내어 적었다', desc: '' },
+  { title: '노트북에 bleak를 설치하고 bluetooth.py를 코드와 같은 폴더에 두었다', desc: '' },
+  { title: '노트북에서 r, g, b를 보내 LED 링의 색을 바꿨다', desc: '선 없이' },
+  { title: '두 코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_ble_esp.py, 학번_ble_pc.py' },
+];
+---
+<Lesson day={26} period={1} goals={goals}>
+  <h2 id="why">선을 없애면</h2>
+  <p>시리얼 통신은 단순하고 믿음직하지만 선의 길이만큼만 떨어질 수 있어요. 얼굴을 따라 움직이는 받침대나 책상 건너편의 조명을 만들려면 선이 걸리적거려요. ESP32에는 <strong>블루투스</strong>가 들어 있어서 선 없이 데이터를 주고받을 수 있어요.</p>
+  <p>우리가 쓰는 것은 <strong>BLE</strong>(저전력 블루투스)예요. 무선 이어폰, 스마트 시계가 쓰는 방식이에요. 전기를 적게 쓰는 대신 한 번에 보낼 수 있는 데이터가 적어요. 우리가 보내는 짧은 글자에는 충분해요.</p>
+
+  <h2 id="how">누구에게 보낼지 정하기</h2>
+  <p>선으로 이을 때는 선이 이어진 상대가 곧 통신 상대였어요. 전파는 교실 전체에 퍼져요. 서른 개의 보드가 한 교실에 있으므로 <strong>누구에게 보내는지</strong>를 분명히 해야 해요.</p>
+  <ol>
+    <li><strong>알리기</strong>: 보드가 "나 여기 있어요"라는 신호를 계속 내보내요. 이름과 주소가 들어 있어요.</li>
+    <li><strong>연결하기</strong>: 노트북이 원하는 주소의 보드를 찾아 연결을 맺어요.</li>
+    <li><strong>주고받기</strong>: 연결된 둘 사이에서만 데이터가 오가요.</li>
+  </ol>
+  <p>주소는 <code>08:d1:f9:39:53:d2</code>처럼 두 자리 16진수 여섯 묶음이에요. <strong>MAC 주소</strong>라고 하고, 보드마다 달라요. 우리 교실의 보드는 이름이 모두 "ESP32"로 같아서, 이름이 아니라 <strong>주소</strong>로 찾아야 내 보드에 연결돼요.</p>
+  <Quiz q="교실에 이름이 'ESP32'인 보드가 서른 개 있어요. 내 보드에만 연결하려면 무엇을 써야 할까요?" options={['이름', 'MAC 주소', 'COM 포트 번호']} answer={1}>
+    이름은 같아도 MAC 주소는 보드마다 달라요. I2C에서 장치를 주소로 가려 부른 것과 같은 생각이에요.
+  </Quiz>
+
+  <h2 id="mac">실습 1: 내 보드의 주소 알아내기</h2>
+  <p>블루투스의 복잡한 절차는 라이브러리가 맡아요. 보드 쪽 라이브러리는 <code>ESP32BLE.py</code>예요.</p>
+  <ol>
+    <li>Thonny의 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꿔요.</li>
+    <li>클래스룸에서 <code>ESP32BLE.py</code>를 내려받아 열고, <strong>MicroPython 장치</strong>에 같은 이름으로 저장해요.</li>
+    <li>새 파일에 아래 두 줄을 적어 실행해요.</li>
+  </ol>
+  <CodeBlock code={mac} lang="python" title="주소 알아내기" result="셸에 'ESP32 블루투스 주소: 08:d1:f9:39:53:d2' 같은 줄이 나와요. 보드마다 달라요." />
+  <Memo id="d26p1-mac" label="내 보드의 블루투스 주소를 그대로 적어요. 글자 하나라도 틀리면 연결되지 않아요." rows={1} placeholder="__:__:__:__:__:__" />
+  <Callout type="warn" title="주소는 내 보드의 것만 써요">
+    <p>다른 사람의 주소를 넣으면 그 사람의 보드가 내 명령대로 움직여요. 장난으로라도 하지 않아요. 수업에서 쓰는 보드가 날마다 바뀐다면 주소도 그때마다 다시 알아내야 해요.</p>
+  </Callout>
+
+  <h2 id="esp">실습 2: 받는 프로그램을 보드에 넣기</h2>
+  <p>LED 링을 <strong>D14 한 묶음</strong>에 꽂고 아래 코드를 적어요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_ble_esp.py → 보드에는 main.py로" result="셸에 주소가 한 번 나오고 기다려요." />
+  <p>시리얼 통신 때와 견주어 보세요. 달라진 것은 통신을 준비하는 줄과 읽는 줄뿐이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>시리얼(UART)</th><th>블루투스(BLE)</th></tr></thead>
+      <tbody>
+        <tr><th>준비</th><td><code>UART(2, baudrate=115200, tx=16, rx=17)</code></td><td><code>ESP32BLE.init("ESP32")</code></td></tr>
+        <tr><th>읽기</th><td><code>uart.readline().decode().strip()</code></td><td><code>ble.read()</code> (글자로 바꿔서 돌려줘요)</td></tr>
+        <tr><th>받은 것이 없을 때</th><td><code>uart.any()</code>가 0</td><td><code>ble.read()</code>가 <code>None</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>색을 딕셔너리 <code>COLORS</code>에 담아 뒀어요. <code>if data in COLORS:</code>는 받은 글자가 딕셔너리에 있을 때만 참이에요. 약속하지 않은 글자가 오면 아무 일도 하지 않아요.</p>
+  <p>지난 시간처럼 <strong>이 컴퓨터</strong>에 한 번, <strong>MicroPython 장치</strong>에 <code>main.py</code>로 한 번 저장하고 EN 단추를 눌러요.</p>
+
+  <h2 id="pc">실습 3: 노트북에서 보내기</h2>
+  <ol>
+    <li>Thonny의 인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔요.</li>
+    <li><strong>도구 → 패키지 관리</strong>에서 <code>bleak</code>를 찾아 설치해요. 노트북의 블루투스를 파이썬에서 쓰게 해 주는 라이브러리예요.</li>
+    <li>클래스룸에서 <code>bluetooth.py</code>를 내려받아, 지금 만들 코드 파일과 <strong>같은 폴더</strong>에 둬요. 이 파일이 bleak를 쓰기 쉽게 감싸 줘요.</li>
+    <li>윈도우의 블루투스가 켜져 있는지 확인해요(작업 표시줄 오른쪽의 알림 영역).</li>
+  </ol>
+  <CodeBlock code={pc} lang="python" title="학번_ble_pc.py" result="'Connected to ...'가 나온 뒤 r, g, b를 넣으면 LED 링의 색이 바뀌어요. 선은 이어져 있지 않아요." />
+  <p>연결되면 보드의 변화를 눈으로 볼 수 있어요. 라이브러리는 연결을 기다리는 동안 12번 핀의 LED를 깜박이고, 연결되면 켜 둬요. D12에 LED를 꽂아 두면 연결 상태를 알 수 있어요(없어도 돼요).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>이럴 때</th><th>살펴볼 곳</th></tr></thead>
+      <tbody>
+        <tr><th>No module named 'bluetooth'</th><td><code>bluetooth.py</code>가 코드 파일과 같은 폴더에 없어요.</td></tr>
+        <tr><th>No module named 'bleak'</th><td>bleak를 설치하지 않았어요.</td></tr>
+        <tr><th>"Failed to connect"가 나오거나 한참 멈춰 있다</th><td>주소가 틀렸거나, 보드의 main.py가 돌고 있지 않아요(EN 단추). 노트북의 블루투스가 꺼져 있을 수도 있어요.</td></tr>
+        <tr><th>한 번 끝낸 뒤 다시 실행하면 연결이 안 된다</th><td>Thonny의 정지 단추를 누르고 보드의 EN 단추를 눌러 처음부터 다시 해요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>USB 선은 이제 <strong>전기를 주는 일</strong>만 해요. 보드를 보조 배터리에 이어도 똑같이 움직여요.</p>
+  <Memo id="d26p1-range" label="보드를 노트북에서 멀리 가져가며 r, g, b를 보내 봐요. 어디까지 되나요? 사이에 사람이나 벽이 있으면 어떤가요?" rows={3} />
+
+  <h2 id="activity">활동: 시리얼과 블루투스 견주기</h2>
+  <Activity title="두 방식을 써 본 사람의 눈으로" time="약 8분" kind="짝 활동">
+    <p>두 통신을 모두 써 봤어요. 직접 겪은 것을 바탕으로 견주어 적어요.</p>
+    <Memo id="d26p1-compare" label="연결을 준비하는 데 든 수고, 반응의 빠르기, 끊기는 정도, 움직일 수 있는 거리를 견주어 적어요." rows={5} placeholder={`준비의 수고: \n반응의 빠르기: \n끊김: \n거리: `} />
+    <Memo id="d26p1-choose" label="'교실 뒤쪽 벽에 붙인 조명을 선생님 책상에서 조작한다'면 어느 방식을 고르겠어요? 까닭과 함께, 그 방식의 걱정되는 점도 적어요." rows={3} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p>두 파일(<code>학번_ble_esp.py</code>, <code>학번_ble_pc.py</code>)을 구글 클래스룸의 Ⅲ-1-③ 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 <code>bluetooth.py</code>도 다시 내려받아야 해요.</p>
+  </Callout>
+  <Checklist id="d26p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>블루투스에서는 장치마다 다른 <Blank answer="MAC|mac|맥" label="첫째 빈칸" /> 주소로 상대를 찾아 연결해요. 보드 쪽에서는 <code>ble.<Blank answer="read" label="둘째 빈칸" />()</code>로 받은 글자를 읽고, 받은 것이 없으면 <code><Blank answer="None" label="셋째 빈칸" /></code>이 돌아와요. 노트북 쪽에서는 <code>b.<Blank answer="send" label="넷째 빈칸" />()</code>로 글자를 보내요.</p>
+  </Fill>
+  <p>다음 시간에는 손끝의 좌표를 블루투스로 보내고, 보드에서 값으로 되돌려 써요.</p>
+</Lesson>

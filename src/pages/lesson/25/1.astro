@@ -1,0 +1,171 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '노트북과 보드를 시리얼 통신으로 이을 수 있다.',
+  '보드에 받는 프로그램을 저장해 두고, 노트북에서 보내는 프로그램을 실행할 수 있다.',
+  '받은 글자에 따라 보드의 장치를 움직일 수 있다.',
+];
+
+const esp = `from machine import Pin, UART
+from neopixel import NeoPixel
+from time import sleep
+
+NUM = 12
+np = NeoPixel(Pin(14), NUM)
+uart = UART(2, baudrate=115200, tx=16, rx=17)   # 보내는 핀 16, 받는 핀 17
+
+def fill(color):
+    for i in range(NUM):
+        np[i] = color
+    np.write()
+
+fill((0, 0, 0))
+print('기다리는 중...')
+
+while True:
+    if uart.any():                          # 받은 것이 있으면
+        data = uart.readline().decode().strip()   # 한 줄 읽어 글자로 바꾸고, 줄 바꿈을 떼어 낸다
+        print('받음:', data)
+        if data == 'a':
+            fill((40, 40, 40))              # 켠다
+        elif data == 'b':
+            fill((0, 0, 0))                 # 끈다
+    sleep(0.01)`;
+
+const pc = `import serial
+import time
+
+PORT = 'COM8'                               # 내 변환기의 포트 이름으로 고친다
+
+uart = serial.Serial(PORT, 115200)          # 보드와 같은 빠르기
+time.sleep(2)                               # 연결이 자리 잡을 때까지 기다린다
+
+while True:
+    key = input('a: 켜기, b: 끄기, q: 끝 > ').strip()
+    if key == 'q':
+        break
+    if key == 'a' or key == 'b':
+        uart.write((key + '\\n').encode())   # 끝에 줄 바꿈을 붙여 바이트로 보낸다
+        print(key, '를 보냈어요.')
+    else:
+        print('a, b, q 가운데 하나를 넣어요.')
+
+uart.close()
+print('끝')`;
+
+const ready = [
+  { title: '변환기와 보드를 네 가닥으로 이었다', desc: '변환기의 RX–D16, TX–D17, 그리고 전원과 GND' },
+  { title: '장치 관리자에서 변환기의 포트 이름을 찾았다', desc: '' },
+  { title: '받는 프로그램을 보드에 main.py로 저장했다', desc: '' },
+  { title: '노트북에서 a, b를 보내 LED 링을 켜고 껐다', desc: '' },
+  { title: '두 코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_uart_esp.py, 학번_uart_pc.py' },
+];
+---
+<Lesson day={25} period={1} goals={goals}>
+  <h2 id="plan">프로그램이 두 개예요</h2>
+  <p>지금까지는 프로그램 하나만 실행했어요. 오늘부터는 <strong>두 프로그램이 동시에</strong> 돌아요. 하나는 노트북에서 보내고, 하나는 보드에서 받아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>보내는 프로그램</th><th>받는 프로그램</th></tr></thead>
+      <tbody>
+        <tr><th>도는 곳</th><td>노트북</td><td>ESP32 보드</td></tr>
+        <tr><th>Thonny의 인터프리터</th><td>로컬 Python 3</td><td>MicroPython (ESP32)</td></tr>
+        <tr><th>통신 라이브러리</th><td><code>serial</code> (pyserial)</td><td><code>machine.UART</code></td></tr>
+        <tr><th>실행하는 방법</th><td>Thonny에서 실행 단추</td><td>보드에 <code>main.py</code>로 저장해 두면 전원이 들어올 때 스스로 실행</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Thonny는 한 번에 한쪽하고만 이야기할 수 있어요. 그래서 <strong>받는 프로그램을 보드 안에 저장</strong>해 스스로 돌게 해 두고, Thonny를 노트북 쪽으로 돌려 보내는 프로그램을 실행해요.</p>
+
+  <h2 id="wire">실습 1: 선으로 잇기</h2>
+  <p>보드의 USB는 Thonny가 프로그램을 올리는 데 써요. 데이터를 주고받을 길은 따로 놓아요. <strong>USB-시리얼 변환기</strong>를 노트북의 다른 USB 단자에 꽂고, 변환기의 핀을 보드의 실드에 이어요.</p>
+  <Callout type="warn" title="USB를 모두 뽑고 연결해요">
+    <p>보드의 USB와 변환기의 USB를 모두 뽑은 채로 선을 이어요. TX와 RX가 <strong>엇갈리게</strong> 이어져야 해요.</p>
+  </Callout>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>변환기의 핀</th><th>실드의 핀</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>RX</th><td>D16의 S</td><td>보드가 보내는 선(TX) → 변환기가 받는다</td></tr>
+        <tr><th>TX</th><td>D17의 S</td><td>변환기가 보내는 선 → 보드가 받는다(RX)</td></tr>
+        <tr><th>GND</th><td>G 줄의 아무 핀</td><td>두 기기의 기준을 맞춘다</td></tr>
+        <tr><th>5V(VCC)</th><td>선생님의 안내에 따라요</td><td>변환기에 따라 잇지 않기도 해요</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>LED 링은 Ⅱ-1-⑤처럼 <strong>D14 한 묶음</strong>에 꽂아요.</p>
+  <p>이제 두 USB를 모두 노트북에 꽂아요. 시작 단추를 오른쪽으로 눌러 <strong>장치 관리자 → 포트(COM &amp; LPT)</strong>를 열면 포트가 두 개 보여요. 하나는 보드, 하나는 변환기예요. 변환기의 USB를 뽑았다 꽂으면 사라졌다 나타나는 쪽이 변환기예요.</p>
+  <Memo id="d25p1-port" label="두 포트의 이름을 적어요." rows={2} placeholder={`보드(Thonny가 쓰는 포트): COM\n변환기(데이터를 보낼 포트): COM`} />
+
+  <h2 id="esp">실습 2: 받는 프로그램을 보드에 넣기</h2>
+  <p>Thonny의 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고 아래 코드를 적어요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_uart_esp.py → 보드에는 main.py로" result="셸에 '기다리는 중...'이 나오고 멈춰 있어요. 아직 보내는 쪽이 없어서 아무 일도 일어나지 않아요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>UART(2, baudrate=115200, tx=16, rx=17)</code></th><td>16번으로 보내고 17번으로 받는 시리얼 통신을 준비해요. 빠르기는 115200이에요.</td></tr>
+        <tr><th><code>uart.any()</code></th><td>받아 둔 데이터가 있는지 알려 줘요. 없으면 0이에요.</td></tr>
+        <tr><th><code>uart.readline()</code></th><td>줄 바꿈이 나올 때까지 한 줄을 읽어요. 결과는 바이트예요.</td></tr>
+        <tr><th><code>.decode().strip()</code></th><td>바이트를 글자로 바꾸고, 앞뒤의 줄 바꿈과 빈칸을 떼어 내요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>실행해서 오류가 없는지 확인한 다음, 두 번 저장해요.</p>
+  <ol>
+    <li><strong>이 컴퓨터</strong>에 <code>학번_uart_esp.py</code>로 저장해요(내 기록용).</li>
+    <li><strong>파일 → 다른 이름으로 저장 → MicroPython 장치</strong>를 골라 <code>main.py</code>라는 이름으로 저장해요.</li>
+    <li>정지 단추를 누른 뒤, 보드의 <strong>EN(RST) 단추</strong>를 한 번 눌러요. 보드가 다시 켜지면서 <code>main.py</code>가 스스로 실행돼요.</li>
+  </ol>
+  <Callout title="main.py는 특별한 이름이에요">
+    <p>보드는 전원이 들어오면 안에 저장된 <code>main.py</code>를 찾아 실행해요. 그래서 노트북의 Thonny가 다른 일을 하고 있어도 보드는 혼자서 프로그램을 돌려요. 완성한 장치를 노트북 없이 쓰려면 이 방법을 써요.</p>
+  </Callout>
+
+  <h2 id="pc">실습 3: 노트북에서 보내기</h2>
+  <p>Thonny의 인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔요. 통신 라이브러리가 없으면 <strong>도구 → 패키지 관리</strong>에서 <code>pyserial</code>을 찾아 설치해요. 새 파일에 아래 코드를 적고 <code>PORT</code>를 변환기의 포트 이름으로 고쳐요.</p>
+  <CodeBlock code={pc} lang="python" title="학번_uart_pc.py" result="셸에 a를 넣으면 LED 링이 켜지고, b를 넣으면 꺼져요." />
+  <p>불러올 때 쓰는 이름은 <code>serial</code>, 설치할 때 찾는 이름은 <code>pyserial</code>이에요. OpenCV 때처럼 두 이름이 달라요.</p>
+  <Quiz q="보내는 쪽에서 key 뒤에 줄 바꿈('\n')을 붙이는 까닭은?" options={['글자가 더 빨리 가게 하려고', '받는 쪽의 readline()이 어디까지가 한 번의 데이터인지 알게 하려고', '화면에 보기 좋게 하려고']} answer={1}>
+    <code>readline()</code>은 줄 바꿈이 나올 때까지를 한 덩어리로 읽어요. 지난 시간에 정한 약속 가운데 "어디가 끝인가"를 줄 바꿈으로 정한 거예요.
+  </Quiz>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>이럴 때</th><th>살펴볼 곳</th></tr></thead>
+      <tbody>
+        <tr><th>PermissionError, "액세스가 거부되었습니다"</th><td>PORT에 보드의 포트를 적었거나, 다른 프로그램이 그 포트를 쓰고 있어요. 변환기의 포트인지 봐요.</td></tr>
+        <tr><th>보냈다고 나오는데 LED가 그대로다</th><td>TX와 RX가 엇갈려 이어졌는지, GND가 이어졌는지, 보드에 main.py가 저장되어 돌고 있는지(EN 단추) 봐요.</td></tr>
+        <tr><th>가끔만 된다, 이상한 글자가 온다</th><td>양쪽의 빠르기(115200)가 같은지 봐요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="activity">활동: 명령 늘리기</h2>
+  <Activity title="글자 하나에 뜻 하나" time="약 10분" kind="개인 활동">
+    <p>두 프로그램을 <strong>함께</strong> 고쳐 아래 가운데 하나를 만들어요. 보드 쪽을 고친 뒤에는 <code>main.py</code>로 다시 저장하고 EN 단추를 눌러야 해요.</p>
+    <ol>
+      <li><strong>색 고르기</strong>: r, g, b를 보내면 빨강, 초록, 파랑으로 켜지고 0을 보내면 꺼진다.</li>
+      <li><strong>개수 보내기</strong>: 0~12의 숫자를 보내면 그 수만큼만 켜진다. 받은 글자를 <code>int()</code>로 바꾸고 Ⅱ-1-⑤의 <code>show_count</code>를 써요.</li>
+    </ol>
+    <Memo id="d25p1-cmd" label="고른 것과, 두 프로그램에서 각각 고친 부분을 적어요." rows={4} placeholder={`고른 것: \n보내는 쪽에서 고친 것: \n받는 쪽에서 고친 것: `} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p>두 파일(<code>학번_uart_esp.py</code>, <code>학번_uart_pc.py</code>)을 구글 클래스룸의 Ⅲ-1-② 게시물(또는 내 구글 드라이브)에 올려요. 다음 시간에 이어서 쓰므로 선은 선생님의 안내에 따라 그대로 두거나 정리해요.</p>
+  </Callout>
+  <Checklist id="d25p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>보드에 <code><Blank answer="main.py|main" label="첫째 빈칸" /></code>라는 이름으로 저장한 프로그램은 전원이 들어오면 스스로 실행돼요. 시리얼 통신에서 변환기의 TX는 보드의 <Blank answer="RX|rx" label="둘째 빈칸" />에 이어요. 양쪽의 <Blank answer="빠르기|속도|보드레이트|baudrate" label="셋째 빈칸" />가 같아야 글자가 깨지지 않아요. 받은 데이터가 있는지는 <code>uart.<Blank answer="any" label="넷째 빈칸" />()</code>로 알아봐요.</p>
+  </Fill>
+  <p>다음 시간에는 키보드 대신 인공지능이 글자를 보내요. 얼굴이 보이면 불이 켜지게 해요.</p>
+</Lesson>

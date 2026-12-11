@@ -1,0 +1,193 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '손끝의 좌표를 정한 형식의 글자로 만들어 블루투스로 보낼 수 있다.',
+  '받은 글자를 나누고 숫자로 바꿔 화면과 불빛으로 나타낼 수 있다.',
+  '머리말 확인, 예외 처리, 보내는 간격으로 통신을 안정되게 만들 수 있다.',
+];
+
+const pc = `import cv2
+import mediapipe as mp
+import bluetooth
+import time
+
+ADDR = '00:00:00:00:00:00'            # 내 보드의 블루투스 주소
+b = bluetooth.init(ADDR)
+
+hands = mp.solutions.hands.Hands(max_num_hands=1)
+draw = mp.solutions.drawing_utils
+cap = cv2.VideoCapture(0)
+
+SEND_GAP = 0.1                        # 보내는 간격(초). 1초에 10번
+last_send = 0
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    if result.multi_hand_landmarks:
+        hand = result.multi_hand_landmarks[0]
+        draw.draw_landmarks(frame, hand, mp.solutions.hands.HAND_CONNECTIONS)
+        tip = hand.landmark[8]                         # 검지 끝
+
+        px = max(0, min(100, int(tip.x * 100)))        # 가로 위치를 0~100으로
+        py = max(0, min(100, int(tip.y * 100)))        # 세로 위치를 0~100으로
+        cv2.circle(frame, (int(tip.x * w), int(tip.y * h)), 10, (0, 0, 255), -1)
+        cv2.putText(frame, f'{px},{py}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+        now = time.time()
+        if now - last_send >= SEND_GAP:                # 간격이 지났을 때만 보낸다
+            last_send = now
+            b.send(f'POS,{px},{py}')                   # 머리말, 가로, 세로
+
+    cv2.imshow('Finger to BLE', frame)
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+b.disconnect()
+cap.release()
+cv2.destroyAllWindows()`;
+
+const esp = `import ESP32BLE
+from machine import Pin, SoftI2C
+from neopixel import NeoPixel
+from i2c_lcd import I2cLcd
+from time import sleep
+
+NUM = 12
+np = NeoPixel(Pin(14), NUM)
+i2c = SoftI2C(scl=Pin(22), sda=Pin(21), freq=400000)
+lcd = I2cLcd(i2c, 0x20, 2, 16)        # 내 LCD의 주소로 고친다 (0x20, 0x27, 0x3F)
+ble = ESP32BLE.init("ESP32")
+
+def show_count(n, color):             # 앞에서부터 n개만 켠다 (Ⅱ-1-⑤)
+    for i in range(NUM):
+        np[i] = color if i < n else (0, 0, 0)
+    np.write()
+
+lcd.clear()
+lcd.putstr('BLE waiting...')
+show_count(0, (0, 0, 0))
+
+while True:
+    data = ble.read()
+    if data:
+        try:
+            parts = data.split(',')                    # 'POS,62,40' → ['POS', '62', '40']
+            if len(parts) == 3 and parts[0] == 'POS':  # 약속한 형식일 때만 처리한다
+                px = int(parts[1])
+                py = int(parts[2])
+
+                n = px * NUM // 100                    # 가로 위치 → 켤 개수
+                v = (100 - py) * 60 // 100             # 세로 위치 → 밝기 (위로 갈수록 밝게)
+                show_count(n, (0, v, v))
+
+                lcd.setcursor(0, 0)
+                lcd.putstr('X:' + str(px) + '   ')
+                lcd.setcursor(0, 1)
+                lcd.putstr('Y:' + str(py) + '   ')
+        except Exception as e:
+            print('처리 못 함:', data, e)
+    sleep(0.01)`;
+
+const ready = [
+  { title: 'LCD와 LED 링을 실드에 이었다', desc: 'LCD는 I2C 자리, LED 링은 D14' },
+  { title: '받는 프로그램을 보드에 main.py로 저장했다', desc: 'ESP32BLE.py와 i2c_lcd.py도 보드에 있어야 해요.' },
+  { title: '손끝을 좌우로 움직이면 켜진 LED의 수가 달라진다', desc: '' },
+  { title: 'LCD에 X와 Y 값이 나온다', desc: '' },
+  { title: '보내는 간격을 바꿔 가며 반응을 견주어 적었다', desc: '' },
+  { title: '두 코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_pos_esp.py, 학번_pos_pc.py' },
+];
+---
+<Lesson day={26} period={2} goals={goals}>
+  <h2 id="plan">값을 실어 보내기</h2>
+  <p>지난 시간에는 글자 하나(r, g, b)를 보냈어요. 오늘은 <strong>값 두 개</strong>를 한 번에 보내요. 검지 끝의 가로 위치와 세로 위치예요. 손을 좌우로 움직이면 LED 링의 켜진 개수가, 위아래로 움직이면 밝기가 달라지게 해요. 받은 값은 LCD에도 보여 줘요.</p>
+  <p>Ⅲ-1-①에서 정한 약속을 실제로 써요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>약속</th><th>우리가 정한 것</th><th>보내는 글자의 예</th></tr></thead>
+      <tbody>
+        <tr><th>머리말</th><td><code>POS</code></td><td rowspan="3"><code>POS,62,40</code></td></tr>
+        <tr><th>값과 순서</th><td>가로 위치(0~100), 세로 위치(0~100)</td></tr>
+        <tr><th>구분</th><td>쉼표</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout title="왜 픽셀이 아니라 0~100으로 보낼까">
+    <p>픽셀 좌표(예: 397, 192)를 그대로 보내면, 받는 보드가 "화면의 가로가 몇 픽셀인지"를 알아야 뜻을 알 수 있어요. 카메라가 바뀌면 보드의 코드도 고쳐야 해요. <strong>0~100으로 바꿔 보내면</strong> 보드는 화면의 크기를 몰라도 돼요. 보내는 쪽과 받는 쪽이 서로의 사정을 덜 알아도 되도록 약속을 정하는 것이 좋아요.</p>
+  </Callout>
+
+  <h2 id="pc">실습 1: 노트북 — 좌표를 글자로 만들어 보내기</h2>
+  <p>Thonny의 인터프리터를 <strong>로컬 Python 3</strong>으로 두고, <code>bluetooth.py</code>가 있는 폴더에 새 파일을 만들어요.</p>
+  <CodeBlock code={pc} lang="python" title="학번_pos_pc.py" result="검지 끝에 빨간 점이 찍히고 화면 왼쪽 위에 62,40 같은 값이 나와요. 보드 쪽을 만들기 전이라 아직 아무것도 움직이지 않아요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>int(tip.x * 100)</code></th><td>랜드마크의 x는 0~1의 비율이에요. 100을 곱해 0~100의 정수로 만들어요.</td></tr>
+        <tr><th><code>f'POS,&#123;px&#125;,&#123;py&#125;'</code></th><td>머리말과 두 값을 쉼표로 이어 글자 하나로 만들어요.</td></tr>
+        <tr><th><code>now - last_send &gt;= SEND_GAP</code></th><td>마지막으로 보낸 뒤 0.1초가 지났을 때만 보내요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ⅲ-1-②에서는 <strong>바뀐 순간에만</strong> 보냈어요. 좌표는 손이 움직이는 내내 바뀌므로 그 방법을 쓸 수 없어요. 대신 <strong>정한 간격마다</strong> 보내요. Ⅰ-4-②에서 "삑" 소리의 간격을 둘 때 쓴 방법과 같아요.</p>
+
+  <h2 id="esp">실습 2: 보드 — 글자를 값으로 되돌려 쓰기</h2>
+  <p>USB를 뽑고 LCD를 실드의 <strong>I2C 자리</strong>에, LED 링을 <strong>D14 한 묶음</strong>에 이어요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고, 보드 안에 <code>ESP32BLE.py</code>와 <code>i2c_lcd.py</code>가 있는지 <strong>보기 → 파일</strong>에서 확인해요.</p>
+  <CodeBlock code={esp} lang="python" title="학번_pos_esp.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 노트북 프로그램을 실행하면 X, Y 값이 나오고 LED가 따라 움직여요." />
+  <p>받는 쪽은 세 단계로 걸러 내요.</p>
+  <ol>
+    <li><strong>나누기</strong>: <code>data.split(',')</code>로 쉼표마다 잘라 리스트로 만들어요.</li>
+    <li><strong>형식 확인</strong>: 조각이 3개이고 첫 조각이 <code>'POS'</code>일 때만 받아들여요. 아니면 버려요.</li>
+    <li><strong>바꾸기</strong>: <code>int()</code>로 숫자로 바꿔요. 여기서 오류가 나도 <code>try … except</code>가 받아서 프로그램은 계속 돌아요.</li>
+  </ol>
+  <Quiz q="글자가 중간에 끊겨 'POS,62' 만 도착했어요. 이 프로그램은 어떻게 할까요?" options={['오류로 멈춘다', '조각이 2개라서 아무 일도 하지 않고 다음 데이터를 기다린다', 'Y를 0으로 보고 처리한다']} answer={1}>
+    <code>len(parts) == 3</code>이 거짓이므로 안쪽으로 들어가지 않아요. 형식 확인이 없었다면 <code>parts[2]</code>를 읽다가 오류가 났을 거예요.
+  </Quiz>
+  <p><strong>이 컴퓨터</strong>에 저장하고, <strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장한 뒤 EN 단추를 눌러요. 그다음 인터프리터를 <strong>로컬 Python 3</strong>으로 바꾸고 실습 1의 프로그램을 실행해요.</p>
+  <Memo id="d26p2-run" label="손끝을 화면의 왼쪽 끝, 가운데, 오른쪽 끝에 두었을 때 LCD의 X 값과 켜진 LED의 수를 적어요." rows={3} placeholder={`왼쪽 끝: X= , LED 개\n가운데: X= , LED 개\n오른쪽 끝: X= , LED 개`} />
+
+  <h2 id="gap">실습 3: 보내는 간격 바꿔 보기</h2>
+  <p>노트북 프로그램의 <code>SEND_GAP</code>을 바꿔 가며 손을 좌우로 빠르게 흔들어 보세요.</p>
+  <Memo id="d26p2-gap" label="간격에 따라 LED가 손을 따라오는 모습이 어떻게 달라지나요? 화면의 영상은 끊기지 않나요?" rows={4} placeholder={`0.5초: \n0.1초: \n0.02초: \n내가 고른 간격과 까닭: `} />
+  <Callout title="빠를수록 좋은 것은 아니에요">
+    <p>간격이 길면 LED가 뚝뚝 끊겨 따라와요. 그렇다고 너무 짧게 하면, 블루투스는 한 번 보낼 때마다 잘 갔는지 확인을 기다리기 때문에 노트북의 영상 처리가 느려지고, 보드에는 처리하지 못한 데이터가 밀려요. 그러면 오히려 <strong>한참 늦게</strong> 따라와요. 시스템을 만들 때는 이런 값을 <strong>재어 보고</strong> 정해요.</p>
+  </Callout>
+  <Quiz q="손을 멈췄는데 LED가 1~2초 동안 계속 움직이다가 멈춰요. 가장 먼저 의심할 것은?" options={['LED 링이 고장 났다', '보내는 간격이 너무 짧아 데이터가 밀려 있다', 'LCD의 주소가 틀렸다']} answer={1}>
+    보드가 처리하는 것보다 빠르게 보내면 밀린 데이터를 뒤늦게 처리하느라 반응이 늦어져요. 간격을 늘려요.
+  </Quiz>
+
+  <h2 id="activity">활동: 내 약속으로 바꾸기</h2>
+  <Activity title="보낼 값을 내가 정하기" time="약 10분" kind="짝 활동">
+    <p>Ⅲ-1-①에서 짝과 정한 데이터 형식을 떠올려요. 오늘의 두 프로그램을 고쳐 아래 가운데 하나를 만들어요. <strong>머리말을 바꾸고</strong>, 보내는 쪽과 받는 쪽을 함께 고쳐야 해요.</p>
+    <ol>
+      <li><strong>거리로 밝기</strong>: 엄지와 검지 사이의 거리를 0~100으로 바꿔 보내고(Ⅰ-2-③), 보드는 그 값으로 모든 LED의 밝기를 정한다.</li>
+      <li><strong>개수와 위치</strong>: 편 손가락의 수와 가로 위치를 함께 보내고, 보드는 손가락의 수로 색을, 가로 위치로 켜진 개수를 정한다.</li>
+    </ol>
+    <Memo id="d26p2-my" label="정한 형식(머리말, 값, 순서)과 실제로 보낸 글자의 예를 적어요. 받는 쪽에서 형식을 확인하는 조건도 적어요." rows={5} />
+  </Activity>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기, 보드 정리">
+    <p>두 파일을 구글 클래스룸의 Ⅲ-1-③ 게시물(또는 내 구글 드라이브)에 올려요. USB를 뽑고 선을 정리해요.</p>
+  </Callout>
+  <Checklist id="d26p2-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>보내는 쪽은 머리말과 값을 <Blank answer="쉼표|," label="첫째 빈칸" />로 이어 글자 하나로 만들어요. 받는 쪽은 조각의 <Blank answer="개수|수|갯수" label="둘째 빈칸" />와 머리말을 확인한 뒤에만 처리해요. 숫자로 바꾸다 오류가 나도 멈추지 않도록 <code>try</code>와 <code><Blank answer="except" label="셋째 빈칸" /></code>로 감싸요. 계속 바뀌는 값은 정한 <Blank answer="간격|시간" label="넷째 빈칸" />마다 보내요.</p>
+  </Fill>
+  <p>다음 시간에는 보드 없이, 손동작으로 노트북 자체를 조작해요.</p>
+</Lesson>

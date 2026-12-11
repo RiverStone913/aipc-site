@@ -20,7 +20,7 @@ from neopixel import NeoPixel
 from time import sleep
 
 NUM = 12                              # 내 링의 LED 개수 (세어 보고 고친다)
-np = NeoPixel(Pin(23), NUM)           # 23번 핀, LED NUM개
+np = NeoPixel(Pin(14), NUM)           # 14번 핀, LED NUM개
 
 np[0] = (255, 0, 0)                   # 0번 LED를 빨강으로 (R, G, B)
 np[1] = (0, 255, 0)                   # 1번 LED를 초록으로
@@ -84,14 +84,14 @@ const ready = [
   </Quiz>
 
   <h2 id="first">실습 1: 번호로 골라 켜기</h2>
-  <p>USB를 뽑고 연결해요. LED 링의 선은 세 가닥이에요. 실드의 <strong>D23 한 묶음</strong>(S, V, G)에 글자를 맞춰 꽂아요.</p>
+  <p>USB를 뽑고 연결해요. LED 링의 선은 세 가닥이에요. 실드의 <strong>D14 한 묶음</strong>(S, V, G)에 글자를 맞춰 꽂아요.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>LED 링의 핀</th><th>실드의 핀</th></tr></thead>
       <tbody>
-        <tr><th>DI(IN, 신호)</th><td>D23의 S</td></tr>
-        <tr><th>VCC(5V, +)</th><td>D23의 V</td></tr>
-        <tr><th>GND(−)</th><td>D23의 G</td></tr>
+        <tr><th>DI(IN, 신호)</th><td>D14의 S</td></tr>
+        <tr><th>VCC(5V, +)</th><td>D14의 V</td></tr>
+        <tr><th>GND(−)</th><td>D14의 G</td></tr>
       </tbody>
     </table>
   </div>

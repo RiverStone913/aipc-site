@@ -1,0 +1,175 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+const goals = [
+  '손동작을 알아채 컴퓨터의 기능(화면 갈무리)을 실행할 수 있다.',
+  '손끝의 좌표를 모니터의 좌표로 바꿔 마우스 커서를 움직일 수 있다.',
+  '손으로 조작하는 방식의 불편한 점을 찾고 줄이는 방법을 제안할 수 있다.',
+];
+
+const first = `import pyautogui
+
+sw, sh = pyautogui.size()             # 모니터의 가로, 세로 픽셀 수
+print('화면 크기:', sw, sh)
+
+pyautogui.moveTo(sw // 2, sh // 2)    # 커서를 화면 한가운데로
+pyautogui.screenshot('test.png')      # 지금 화면을 그림 파일로 저장
+print('저장했어요.')`;
+
+const shot = `import cv2
+import mediapipe as mp
+import pyautogui
+import math
+
+hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.7)
+draw = mp.solutions.drawing_utils
+cap = cv2.VideoCapture(0)
+
+PINCH = 40                            # 이보다 가까우면 "집었다"로 본다 (재 보고 고친다)
+was_pinch = False                     # 지난 프레임에 집고 있었는가
+shots = 0
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame = cv2.flip(frame, 1)
+    h, w, _ = frame.shape
+    result = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+
+    pinch = False
+    if result.multi_hand_landmarks:
+        hand = result.multi_hand_landmarks[0]
+        draw.draw_landmarks(frame, hand, mp.solutions.hands.HAND_CONNECTIONS)
+        lm = hand.landmark
+        x1, y1 = int(lm[4].x * w), int(lm[4].y * h)      # 엄지 끝
+        x2, y2 = int(lm[8].x * w), int(lm[8].y * h)      # 검지 끝
+        d = math.hypot(x2 - x1, y2 - y1)
+        pinch = d < PINCH
+        cv2.putText(frame, f'd {int(d)}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+    if pinch and not was_pinch:       # 집은 순간에 한 번만
+        shots += 1
+        pyautogui.screenshot(f'shot_{shots}.png')
+        print('갈무리:', shots)
+    was_pinch = pinch
+
+    cv2.putText(frame, f'shots {shots}', (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
+    cv2.imshow('Gesture', frame)
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`;
+
+const mouse = `pyautogui.PAUSE = 0                   # 명령마다 쉬는 시간을 없앤다 (기본은 0.1초)
+sw, sh = pyautogui.size()
+
+MARGIN = 0.2                          # 카메라 화면의 가장자리 20%는 쓰지 않는다
+SMOOTH = 0.3                          # 0에 가까울수록 부드럽고 느리게 따라온다
+cx, cy = sw // 2, sh // 2             # 지금 커서의 위치`;
+
+const mouse2 = `        tip = lm[8]
+        # 카메라 화면의 가운데 부분(0.2~0.8)을 모니터 전체(0~1)로 넓힌다
+        rx = (tip.x - MARGIN) / (1 - 2 * MARGIN)
+        ry = (tip.y - MARGIN) / (1 - 2 * MARGIN)
+        rx = max(0.01, min(0.99, rx))                  # 모서리까지는 가지 않게 한다
+        ry = max(0.01, min(0.99, ry))
+
+        tx, ty = rx * sw, ry * sh                      # 가야 할 곳
+        cx = cx + (tx - cx) * SMOOTH                   # 가야 할 곳 쪽으로 조금만 다가간다
+        cy = cy + (ty - cy) * SMOOTH
+        pyautogui.moveTo(int(cx), int(cy))`;
+
+const ready = [
+  { title: 'pyautogui로 화면의 크기를 알아내고 커서를 움직였다', desc: '' },
+  { title: '엄지와 검지를 집으면 화면이 한 번만 갈무리된다', desc: '' },
+  { title: '검지 끝을 따라 마우스 커서가 움직인다', desc: '' },
+  { title: 'SMOOTH와 MARGIN을 바꿔 가며 쓰기 편한 값을 찾았다', desc: '' },
+  { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_gesture.py, 학번_mouse.py' },
+];
+---
+<Lesson day={27} period={1} goals={goals}>
+  <h2 id="why">보드 대신 컴퓨터를 움직이기</h2>
+  <p>지금까지 인공지능의 인식 결과로 보드의 LED를 움직였어요. 같은 결과로 <strong>노트북 자체</strong>를 조작할 수도 있어요. 손을 움직여 커서를 옮기고, 손가락을 집어 화면을 갈무리해요. 마우스에 손을 댈 수 없는 상황(요리하는 중, 수술실, 손이 불편한 사용자)에서 쓸모 있는 방식이에요.</p>
+  <p>파이썬에서 마우스와 키보드를 대신 움직여 주는 라이브러리가 <strong>PyAutoGUI</strong>예요. 통신은 필요 없어요. 인식도, 조작도 노트북 안에서 일어나요.</p>
+
+  <h2 id="first">실습 1: 프로그램이 마우스를 움직이게 하기</h2>
+  <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인해요. <strong>도구 → 패키지 관리</strong>에서 <code>pyautogui</code>를 찾아 설치한 뒤 아래를 실행해요.</p>
+  <CodeBlock code={first} lang="python" title="학번_auto.py" result="화면 크기가 셸에 나오고(예: 1920 1080), 커서가 화면 한가운데로 옮겨 가요. 코드 파일이 있는 폴더에 test.png가 생겨요." />
+  <Callout type="warn" title="프로그램이 마우스를 붙잡고 놓지 않을 때">
+    <p>프로그램이 커서를 계속 옮기면 내가 마우스로 창을 닫기 어려워요. 두 가지 방법을 기억해요.</p>
+    <ul>
+      <li>영상 창을 누르고 <strong>q</strong>를 눌러요(우리가 만든 끝내는 방법).</li>
+      <li>마우스를 화면의 <strong>왼쪽 위 모서리 끝까지</strong> 힘껏 밀어요. PyAutoGUI는 커서가 모서리에 닿으면 프로그램을 멈추는 안전장치를 갖고 있어요. 이 안전장치는 끄지 않아요.</li>
+    </ul>
+  </Callout>
+
+  <h2 id="shot">실습 2: 손가락을 집어 화면 갈무리하기</h2>
+  <p>엄지와 검지를 붙이는 동작(집기)을 "실행" 신호로 써요. 두 손끝의 거리는 Ⅰ-2-③에서 잰 것과 같은 방법이에요.</p>
+  <CodeBlock code={shot} lang="python" title="학번_gesture.py" result="엄지와 검지를 붙이면 그 순간의 화면이 shot_1.png, shot_2.png … 로 저장되고 shots 숫자가 올라가요." />
+  <p>화면에 나오는 <code>d</code> 값을 보고 <code>PINCH</code>를 내 손에 맞게 고쳐요. 손을 폈을 때와 집었을 때의 값 사이로 정해요.</p>
+  <Quiz q="if pinch and not was_pinch: 에서 'and not was_pinch'를 지우면 어떻게 될까요?" options={['갈무리가 되지 않는다', '집고 있는 동안 프레임마다 갈무리해서 파일이 수십 개 생긴다', '손을 펼 때 갈무리한다']} answer={1}>
+    집고 있는 1초 동안 30번쯤 갈무리해요. "지금은 집었고 지난번에는 아니었다", 곧 <strong>집은 순간</strong>에만 한 번 실행해야 해요. 입을 벌린 횟수를 셀 때와 같은 방법이에요.
+  </Quiz>
+  <Memo id="d27p1-pinch" label="손을 폈을 때와 집었을 때의 d 값, 그리고 정한 PINCH 값을 적어요." rows={3} placeholder={`폈을 때: \n집었을 때: \n정한 값과 까닭: `} />
+
+  <h2 id="mouse">실습 3: 손끝으로 커서 움직이기</h2>
+  <p>검지 끝의 위치를 모니터의 좌표로 바꿔 커서를 그곳으로 옮겨요. 랜드마크의 좌표는 0~1의 비율이므로 모니터의 크기를 곱하면 돼요. 그런데 그대로 하면 두 가지가 불편해요.</p>
+  <ul class="cards cards--2">
+    <li class="card"><span class="tag">문제 1</span><h3>화면 끝에 닿기 어렵다</h3><p>커서를 모니터의 끝으로 보내려면 손을 카메라 화면의 끝까지 뻗어야 해요. 끝에서는 손이 잘려 인식이 끊겨요.</p><p><strong>→ 카메라 화면의 가운데 부분만 써서 모니터 전체로 넓혀요.</strong></p></li>
+    <li class="card"><span class="tag">문제 2</span><h3>커서가 떨린다</h3><p>손을 가만히 둬도 랜드마크가 조금씩 흔들려 커서가 떨려요.</p><p><strong>→ 가야 할 곳으로 한 번에 가지 않고 조금씩 다가가요.</strong></p></li>
+  </ul>
+  <p>실습 2의 파일을 <strong>다른 이름으로 저장</strong>(<code>학번_mouse.py</code>)하고, <code>while</code> 앞에 아래를 더해요.</p>
+  <CodeBlock code={mouse} lang="python" title="준비 부분에 더할 줄" />
+  <p>손을 찾았을 때의 부분에서 <code>lm = hand.landmark</code> 아래에 이어 적어요(집기를 계산하는 줄은 그대로 둬요).</p>
+  <CodeBlock code={mouse2} lang="python" title="손끝 → 커서" result="검지 끝을 움직이면 커서가 부드럽게 따라와요. 손을 카메라 화면의 가운데 부분에서만 움직여도 모니터의 끝까지 가요." />
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>(tip.x - MARGIN) / (1 - 2 * MARGIN)</code></th><td>0.2~0.8의 범위를 0~1의 범위로 넓혀요. 범위를 바꾸는 계산이에요.</td></tr>
+        <tr><th><code>max(0.01, min(0.99, rx))</code></th><td>커서가 모서리에 닿아 안전장치가 걸리지 않도록 조금 안쪽으로 가둬요.</td></tr>
+        <tr><th><code>cx + (tx - cx) * SMOOTH</code></th><td>지금 위치에서 가야 할 곳까지 남은 거리의 30%만 움직여요. 되풀이할수록 가까워져요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="지금 커서가 x = 100에 있고 가야 할 곳이 x = 200이에요. SMOOTH가 0.3이면 다음 프레임에 커서의 x는?" options={['130', '170', '200', '230']} answer={0}>
+    100 + (200 − 100) × 0.3 = 130이에요. 그다음 프레임에는 130 + 70 × 0.3 = 151로, 가까워질수록 천천히 다가가요. 랜드마크의 작은 떨림은 30%만 전해져서 커서가 덜 떨려요.
+  </Quiz>
+  <Memo id="d27p1-tune" label="SMOOTH를 1.0, 0.3, 0.1로 바꿔 가며 써 보고 차이를 적어요. 어느 값이 가장 쓰기 편했나요?" rows={4} placeholder={`1.0: \n0.3: \n0.1: \n내가 고른 값과 까닭: `} />
+
+  <h2 id="activity">활동: 써 보고 불편한 점 찾기</h2>
+  <Activity title="손으로 조작하는 마우스 평가하기" time="약 10분" kind="짝 활동">
+    <p>짝이 내 프로그램으로 아래 일을 해 봐요. 걸린 시간과 실패한 횟수를 적어요. 평소에 마우스로 할 때와 견주어 봐요.</p>
+    <ol>
+      <li>바탕 화면의 아이콘 하나 위에 커서를 3초 동안 올려 두기</li>
+      <li>화면의 네 모퉁이 근처를 차례로 가리키기</li>
+      <li>커서를 원하는 곳에 둔 채 집기 동작으로 화면 갈무리하기</li>
+    </ol>
+    <Memo id="d27p1-eval" label="세 가지를 해 본 결과와, 가장 불편했던 점을 적어요." rows={4} />
+    <Memo id="d27p1-improve" label="불편한 점 하나를 골라, 원인이 무엇이고 어떻게 고치면 좋을지 적어요. (예: 집을 때 커서가 함께 움직인다 → ?)" rows={4} />
+  </Activity>
+  <Callout title="Ⅳ단원으로 이어져요">
+    <p>Ⅳ단원에서는 손 대신 <strong>얼굴</strong>로 커서를 움직이고 <strong>눈 깜빡임</strong>으로 클릭하는 비접촉 마우스를 만들어요. 오늘 쓴 두 가지(범위를 넓히기, 조금씩 다가가기)와 오늘 찾은 불편한 점을 그대로 다시 다뤄요.</p>
+  </Callout>
+
+  <Callout title="끝내기 전에: 코드 파일 올리기">
+    <p><code>학번_gesture.py</code>와 <code>학번_mouse.py</code>를 구글 클래스룸의 Ⅲ-1-④ 게시물(또는 내 구글 드라이브)에 올려요. 갈무리한 그림 파일에 다른 사람의 얼굴이나 개인 정보가 찍혀 있으면 지워요.</p>
+  </Callout>
+  <Checklist id="d27p1-ready" items={ready} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>마우스와 키보드를 프로그램으로 움직이는 라이브러리는 <Blank answer="PyAutoGUI|pyautogui" label="첫째 빈칸" />예요. 커서를 옮길 때는 <code>pyautogui.<Blank answer="moveTo|moveto" label="둘째 빈칸" />(x, y)</code>를 써요. 집기 동작은 엄지 끝과 검지 끝 사이의 <Blank answer="거리" label="셋째 빈칸" />로 알아채고, 집은 <Blank answer="순간" label="넷째 빈칸" />에 한 번만 실행해요.</p>
+  </Fill>
+  <p>Ⅲ단원에서 인공지능과 보드, 인공지능과 컴퓨터를 이었어요. Ⅳ단원에서는 지금까지 배운 것을 모두 모아 하나의 장치를 처음부터 끝까지 만들어요.</p>
+</Lesson>
