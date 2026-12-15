@@ -63,7 +63,7 @@ const ready = [
   <p>Ⅰ-3-②에서 하품을 가릴 때 쓴 방법이에요. 기운 채로 이어진 프레임의 수를 세어, 그 수가 충분히 클 때만 경고해요.</p>
   <p><code>학번_posture.py</code>를 열고 준비 부분에 더해요.</p>
   <CodeBlock code={`HOLD_FRAMES = 60       # 이만큼 넘게 이어져야 경고 (1초에 30프레임쯤이면 2초)
-bad_frames = 0`} lang="python" title="준비 부분에 더할 줄" />
+bad_frames = 0`} lang="python" title="준비 부분에 더할 줄: 경고 기준" />
   <p><code>GOOD</code> / <code>TILTED</code>를 쓰는 줄 아래에 이어서 적어요.</p>
   <CodeBlock code={hold} lang="python" title="이어진 프레임 수로 경고하기" result="기울인 채로 2초쯤 있으면 빨간 경고 글자가 나오고, 바로 앉으면 사라져요." />
   <Quiz q="기운 채로 50프레임이 지났을 때 잠깐 바르게 앉았다가 다시 기울였어요. bad_frames는?" options={['50에서 이어서 센다', '0부터 다시 센다', '60이 된다']} answer={1}>
@@ -76,7 +76,7 @@ bad_frames = 0`} lang="python" title="준비 부분에 더할 줄" />
 import winsound`} lang="python" title="불러오기 부분에 더할 줄" />
   <p>준비 부분에 더해요.</p>
   <CodeBlock code={`BEEP_GAP = 5           # 알림 사이의 간격(초)
-last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="준비 부분에 더할 줄" />
+last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="준비 부분에 더할 줄: 알림 간격" />
   <p>경고 글자를 쓰는 줄 아래(<code>if warn:</code>의 바깥, 같은 들여쓰기)에 이어서 적어요.</p>
   <CodeBlock code={beep} lang="python" title="간격을 두고 소리 내기" result="경고가 뜨면 '삑' 소리가 나고, 계속 기울어 있으면 5초마다 한 번씩 다시 나요." />
   <div class="table-wrap">
@@ -109,7 +109,7 @@ last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="�
   <p><code>cv2.putText</code>는 한글을 쓰지 못해요. 한글이 필요하면 그림을 다루는 다른 라이브러리(Pillow)에 잠깐 맡겨요. 준비 부분에 아래를 더해요. 맨 위에 <code>import numpy as np</code>도 있어야 해요.</p>
   <CodeBlock code={hangul} lang="python" title="한글을 쓰는 함수" />
   <p>쓸 때는 이렇게 해요. 이 함수는 글자를 쓴 <strong>새 영상</strong>을 돌려주므로 <code>frame =</code>으로 받아야 해요.</p>
-  <CodeBlock code={`            frame = put_korean(frame, '허리를 펴세요', (20, 100), (0, 0, 255))`} lang="python" />
+  <CodeBlock code={`            frame = put_korean(frame, '허리를 펴세요', (20, 100), (0, 0, 255))`} lang="python" title="한글을 쓰는 함수 부르기" />
   <p>OpenCV는 BGR, Pillow는 RGB 순서를 써서 오갈 때마다 색 순서를 바꿨어요. Ⅰ-2-①에서 배운 그 변환이에요.</p>
 
   <h2 id="activity">활동: 내 알림 정하기</h2>

@@ -126,7 +126,7 @@ const ready = [
   <p>입을 벌린 횟수를 세요. 지난 시간과 같은 방법이에요. 바로 앞 프레임에서 입이 벌어져 있었는지를 기억해 두고, <strong>다물고 있다가 방금 벌어진 순간</strong>에만 세요.</p>
   <p>준비 부분에 두 줄을 더해요.</p>
   <CodeBlock code={`open_count = 0
-mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었는지`} lang="python" title="준비 부분에 더할 줄" />
+mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었는지`} lang="python" title="준비 부분에 더할 줄: 벌린 횟수" />
   <p><code>if mouth_open:</code>으로 OPEN을 쓰는 줄 아래에, 같은 들여쓰기(<code>if result...</code>의 안쪽)로 이어서 적어요.</p>
   <CodeBlock code={once} lang="python" title="벌어진 순간에만 세기" result="입을 벌리고 있어도 COUNT는 1만 늘어요. 다물었다가 다시 벌려야 또 늘어요." />
   <Quiz q="mouth_open이 True이고 mouth_was_open도 True이면 어떤 때일까요?" options={['방금 입을 벌렸다', '입을 벌린 채로 있다', '방금 입을 다물었다', '입을 다문 채로 있다']} answer={1}>
@@ -138,7 +138,7 @@ mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었�
   <p>준비 부분에 더해요.</p>
   <CodeBlock code={`YAWN_FRAMES = 30       # 이만큼 넘게 벌리고 있어야 하품 (1초에 30프레임쯤)
 open_frames = 0
-yawn_count = 0`} lang="python" title="준비 부분에 더할 줄" />
+yawn_count = 0`} lang="python" title="준비 부분에 더할 줄: 하품 기준" />
   <p>COUNT를 쓰는 줄 아래에 이어서 적어요.</p>
   <CodeBlock code={yawn} lang="python" title="오래 벌렸을 때만 하품으로 세기" result="짧게 벌렸다 다물면 COUNT만 늘고, 1초 넘게 벌렸다 다물면 YAWN도 늘어요." />
   <p>판단에 쓰는 조건이 두 가지가 됐어요. <strong>얼마나 크게</strong>(MAR의 기준값)와 <strong>얼마나 오래</strong>(이어진 프레임 수)예요. 조건을 겹치면 잘못 알아채는 일이 줄어요.</p>

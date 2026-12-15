@@ -78,7 +78,7 @@ const ready = [
 
   <h2 id="turn">실습 1: 방향 판단하기</h2>
   <p>지난 시간의 <code>학번_face.py</code>를 열어요. 준비 부분(<code>while</code>보다 위)에 기준값을 더해요.</p>
-  <CodeBlock code={`TURN = 0.15            # 이만큼 넘게 벗어나면 돌렸다고 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄" />
+  <CodeBlock code={`TURN = 0.15            # 이만큼 넘게 벗어나면 돌렸다고 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄: 기준값" />
   <p>얼굴을 찾았을 때의 부분을 아래처럼 바꿔요. 점을 찍던 줄은 지워도 되고 남겨도 돼요.</p>
   <CodeBlock code={turn} lang="python" title="얼굴의 방향 판단하기" result="고개를 돌리면 LEFT, CENTER, RIGHT와 ratio 값이 바뀌어 나와요." />
   <p><code>{"f'{ratio:+.2f}'"}</code>는 소수 둘째 자리까지, 부호(+, −)를 붙여 보여 달라는 뜻이에요.</p>
@@ -96,7 +96,7 @@ const ready = [
   <p>준비 부분에 세 줄을 더해요.</p>
   <CodeBlock code={`left_count = 0
 right_count = 0
-prev_direction = 'CENTER'`} lang="python" title="준비 부분에 더할 줄" />
+prev_direction = 'CENTER'`} lang="python" title="준비 부분에 더할 줄: 횟수" />
   <p>방향을 화면에 쓰는 줄 아래에 이어서 적어요.</p>
   <CodeBlock code={count} lang="python" title="방향이 바뀐 순간에만 세기" result="고개를 왼쪽으로 한 번 돌리면 L이 1 늘고, 그대로 있어도 더 늘지 않아요." />
   <Order q="가운데 → 왼쪽 → 가운데로 고개를 움직였을 때 일어나는 일을 순서대로 놓아 보세요." items={[
