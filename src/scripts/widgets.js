@@ -425,7 +425,8 @@ function hintsOf(inp) {
   if (n >= 4) list.push(`첫 글자와 끝 글자: ${chars[0]}${'○'.repeat(n - 2)}${chars[n - 1]}`);
   return list;
 }
-$$('[data-fill]').forEach((box) => {
+// 코드 블록의 빈칸 판([data-codefill])도 같은 방식으로 채점한다. 다만 풀이 기록에는 넣지 않는다(교사가 전체 코드를 공개하면 사라지는 문제라서).
+$$('[data-fill], [data-codefill]').forEach((box) => {
   const inputs = $$('input[data-answer]', box);
   const fb = box.querySelector('[data-fb]');
   const hintBox = box.querySelector('[data-hints-box]');
@@ -470,7 +471,7 @@ $$('[data-fill]').forEach((box) => {
     else if (empty) more = ' 답을 적고 확인하면, 틀린 칸의 힌트가 열려요.';
     setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.${more}`);
     renderHints();
-    record(box, all, right, inputs.length);
+    if ('fill' in box.dataset) record(box, all, right, inputs.length);
   });
   box.querySelector('[data-reset]')?.addEventListener('click', () => {
     inputs.forEach((inp) => { inp.value = ''; delete inp.dataset.state; });

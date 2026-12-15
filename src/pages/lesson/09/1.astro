@@ -65,19 +65,19 @@ while True:
 cap.release()
 cv2.destroyAllWindows()`;
 
-const once = `        if mouth_open and not mouth_was_open:        # 입이 '방금' 벌어졌다
-            open_count += 1
-        mouth_was_open = mouth_open
+const once = `        if mouth_open and «not» mouth_was_open:        # 입이 '방금' 벌어졌다
+            open_count «+=» 1
+        mouth_was_open = «mouth_open»
 
         cv2.putText(frame, f'COUNT {open_count}', (20, 120),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)`;
 
 const yawn = `        if mouth_open:
-            open_frames += 1                         # 벌어진 채로 이어진 프레임 수
+            open_frames «+=» 1                         # 벌어진 채로 이어진 프레임 수
         else:
-            if open_frames >= YAWN_FRAMES:           # 오래 벌렸다가 다물었으면 하품
+            if open_frames «>=» YAWN_FRAMES:           # 오래 벌렸다가 다물었으면 하품
                 yawn_count += 1
-            open_frames = 0
+            open_frames = «0»
 
         cv2.putText(frame, f'YAWN {yawn_count}', (20, 160),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 255), 2)`;
@@ -128,7 +128,7 @@ const ready = [
   <CodeBlock code={`open_count = 0
 mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었는지`} lang="python" title="준비 부분에 더할 줄: 벌린 횟수" />
   <p><code>if mouth_open:</code>으로 OPEN을 쓰는 줄 아래에, 같은 들여쓰기(<code>if result...</code>의 안쪽)로 이어서 적어요.</p>
-  <CodeBlock code={once} lang="python" title="벌어진 순간에만 세기" result="입을 벌리고 있어도 COUNT는 1만 늘어요. 다물었다가 다시 벌려야 또 늘어요." />
+  <CodeBlock code={once} blanks lang="python" title="벌어진 순간에만 세기" result="입을 벌리고 있어도 COUNT는 1만 늘어요. 다물었다가 다시 벌려야 또 늘어요." />
   <Quiz q="mouth_open이 True이고 mouth_was_open도 True이면 어떤 때일까요?" options={['방금 입을 벌렸다', '입을 벌린 채로 있다', '방금 입을 다물었다', '입을 다문 채로 있다']} answer={1}>
     앞 프레임에서도 벌어져 있었고 지금도 벌어져 있으니, 벌린 채로 있는 거예요. 이때는 세지 않아요. "지금은 벌어졌고 앞에서는 아니었다"일 때만 세요.
   </Quiz>
@@ -140,7 +140,7 @@ mouth_was_open = False     # 바로 앞 프레임에서 입이 벌어져 있었�
 open_frames = 0
 yawn_count = 0`} lang="python" title="준비 부분에 더할 줄: 하품 기준" />
   <p>COUNT를 쓰는 줄 아래에 이어서 적어요.</p>
-  <CodeBlock code={yawn} lang="python" title="오래 벌렸을 때만 하품으로 세기" result="짧게 벌렸다 다물면 COUNT만 늘고, 1초 넘게 벌렸다 다물면 YAWN도 늘어요." />
+  <CodeBlock code={yawn} blanks lang="python" title="오래 벌렸을 때만 하품으로 세기" result="짧게 벌렸다 다물면 COUNT만 늘고, 1초 넘게 벌렸다 다물면 YAWN도 늘어요." />
   <p>판단에 쓰는 조건이 두 가지가 됐어요. <strong>얼마나 크게</strong>(MAR의 기준값)와 <strong>얼마나 오래</strong>(이어진 프레임 수)예요. 조건을 겹치면 잘못 알아채는 일이 줄어요.</p>
   <Quiz q="하품을 했는데 YAWN이 늘지 않아요. 고쳐 볼 만한 것은?" options={['YAWN_FRAMES를 더 크게 한다', 'YAWN_FRAMES를 더 작게 하거나 MAR_OPEN을 더 작게 한다', 'MAR_OPEN을 더 크게 한다']} answer={1}>
     놓친다는 것은 조건이 너무 까다롭다는 뜻이에요. 이어져야 하는 프레임 수를 줄이거나 기준값을 낮춰요. 거꾸로 하품이 아닌데 세어진다면 조건을 더 까다롭게 해요.
