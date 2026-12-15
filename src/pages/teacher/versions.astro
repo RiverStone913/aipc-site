@@ -1,0 +1,40 @@
+---
+// 버전 기록. 내용은 src/data/versions.js 에 있다(사이트를 고쳐 올릴 때마다 맨 위에 더한다).
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import { versions, current, REPO } from '../../data/versions.js';
+import { u } from '../../lib/url.js';
+
+const day = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일`; };
+const kindOf = { '새 기능': 'new', '수업 쪽': 'lesson', '교사용': 'teacher', '고침': 'fix' };
+---
+<Base title="교사용 · 버전 기록" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '버전 기록' }]}>
+  <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
+  <h1>버전 기록</h1>
+  <p class="lead">지금 버전은 <strong>{current.v}</strong>이에요({day(current.date)}). 사이트가 언제 어떻게 바뀌었는지 새 것부터 적어요.</p>
+  <Callout type="teacher" title="이 쪽에 대하여">
+    <ul>
+      <li>기능이나 수업 쪽이 더해지면 둘째 자리(1.1 → 1.2)가, 고치기만 했으면 셋째 자리(1.2 → 1.2.1)가 올라가요.</li>
+      <li><strong>선생님이 할 일</strong>이 적힌 버전은 그 일을 해야 새 기능이 동작해요.</li>
+      <li>더 자세한 기록은 <a href={`${REPO}/commits/main`} target="_blank" rel="noopener">저장소의 커밋 목록</a>에 있어요.</li>
+    </ul>
+  </Callout>
+
+  <p class="ver-jump">{versions.map((x) => <a href={`#v${x.v}`}>{x.v}</a>)}</p>
+
+  {versions.map((x) => (
+    <section class="ver" id={`v${x.v}`}>
+      <h2><span class="ver__no">{x.v}</span> {x.title}</h2>
+      <p class="ver__meta">
+        <time datetime={x.date}>{day(x.date)}</time>
+        {x.commits && x.commits.length > 0 && (
+          <span> · 커밋 {x.commits.map((c, i) => <>{i > 0 && (x.commits.length === 2 ? ' ~ ' : ', ')}<a href={`${REPO}/commit/${c}`} target="_blank" rel="noopener"><code>{c}</code></a></>)}</span>
+        )}
+      </p>
+      <ul class="ver__list">
+        {x.changes.map(([kind, text]) => <li><span class="ver__kind" data-kind={kindOf[kind] || 'fix'}>{kind}</span><span>{text}</span></li>)}
+      </ul>
+      {x.todo && <p class="ver__todo"><strong>선생님이 할 일</strong> {x.todo}</p>}
+    </section>
+  ))}
+</Base>

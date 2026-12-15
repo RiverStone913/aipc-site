@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.astro';
 import { days } from '../../data/course.js';
 import { noteDays } from '../../data/teacherNotes.js';
 import { u, pad } from '../../lib/url.js';
+import { current } from '../../data/versions.js';
 
 // 교사 안내가 있는 소단원만 (src/data/teacherNotes.js 에 적은 것)
 const withNotes = days.filter((d) => noteDays.includes(d.n));
@@ -24,6 +25,7 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
     <li><a href={u('teacher/codes/')}>예제 코드 공개</a> — 차시 쪽의 예제 코드를 하나씩 학생 화면에 보일지 숨길지 골라요.</li>
     <li><a href={u('teacher/forms/')}>설문지 연결</a> — 첫 시간 설문과 활동 기록(구글 설문지)의 주소와 문항을 봐요.</li>
     <li><a href={u('guide/schedule/')}>진도 계획</a> — 주당 시수와 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
+    <li><a href={u('teacher/versions/')}>버전 기록</a> — 지금 버전은 <strong>{current.v}</strong>({current.date})이에요. 사이트가 언제 어떻게 바뀌었는지 적어요.</li>
   </ul>
 
   <h2 id="notes">소단원별·차시별 교사 안내</h2>
