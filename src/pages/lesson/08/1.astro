@@ -132,7 +132,7 @@ const ready = [
 
   <h2 id="wrap">정리</h2>
   <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
-    <p>페이스 메시는 얼굴에서 랜드마크 <Blank answer="468" label="첫째 빈칸" />개를 찾아요. 찾는 도구는 <code>mp_face.<Blank answer="FaceMesh" label="둘째 빈칸" />()</code>로 만들고, 결과는 <code>result.multi_<Blank answer="face" label="셋째 빈칸" />_landmarks</code>에 들어 있어요. 코끝의 번호는 <Blank answer="1" label="넷째 빈칸" />번이에요.</p>
+    <p>페이스 메시는 얼굴에서 랜드마크 <Blank answer="468" label="첫째 빈칸" hints={['"손에서 얼굴로" 절에서 페이스 메시가 찾는 점의 수를 떠올려 보세요.', '손의 랜드마크보다 스무 배 넘게 많아요. 손 코드와 견준 표의 "랜드마크의 수" 줄에도 있어요.', '수업 쪽에서: "MediaPipe의 페이스 메시는 얼굴에서 랜드마크 468개를 찾아요."']} />개를 찾아요. 찾는 도구는 <code>mp_face.<Blank answer="FaceMesh" label="둘째 빈칸" hints={['"손 코드와 견주기" 표의 "찾는 도구 만들기" 줄을 떠올려 보세요.', '손에서는 Hands 였어요. 얼굴에서는 "얼굴 그물"이라는 뜻의 영어 두 낱말을 붙여 써요.', '수업 쪽에서: "찾는 도구 만들기 … FaceMesh(…"']} />()</code>로 만들고, 결과는 <code>result.multi_<Blank answer="face" label="셋째 빈칸" hints={['손 코드와 견준 표의 "결과가 든 곳" 줄을 떠올려 보세요.', '손에서는 이 자리에 hand 가 들어갔어요. 이번에 찾는 부위를 영어 소문자로 써요.', '수업 쪽에서: "결과가 든 곳 … multi_face_landmarks"']} />_landmarks</code>에 들어 있어요. 코끝의 번호는 <Blank answer="1" label="넷째 빈칸" hints={['실습 2의 번호표에서 "얼굴의 방향"에 쓰는 번호들을 떠올려 보세요.', '번호표의 맨 첫 줄에 있어요. SHOW 에 처음 넣어 둔 세 번호 가운데 가장 작은 수예요.', '수업 쪽에서: "코끝 1 얼굴의 방향"']} />번이에요.</p>
   </Fill>
   <p>다음 시간에는 코끝과 두 눈의 위치를 견주어 얼굴이 어느 쪽을 보는지 알아내요.</p>
 </Lesson>

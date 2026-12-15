@@ -138,7 +138,7 @@ const ready = [
 
   <h2 id="wrap">정리</h2>
   <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
-    <p>보드에서 도는 파이썬을 <Blank answer="마이크로파이썬|MicroPython|micropython" label="첫째 빈칸" />이라고 해요. 핀을 다루는 라이브러리는 <code><Blank answer="machine" label="둘째 빈칸" /></code>이에요. 핀을 내보내는 핀으로 정할 때는 <code>Pin(2, Pin.<Blank answer="OUT" label="셋째 빈칸" />)</code>이라고 써요. 끝없이 도는 프로그램은 Thonny의 <Blank answer="정지|STOP|stop" label="넷째 빈칸" /> 단추로 멈춰요.</p>
+    <p>보드에서 도는 파이썬을 <Blank answer="마이크로파이썬|MicroPython|micropython" label="첫째 빈칸" hints={['"프로그램은 어디에서 돌까"에서 굵은 글씨로 소개한 말이에요.', '작은 기기에서 돌도록 줄여 만든 파이썬이에요. Thonny 오른쪽 아래에서 고른 이름에도 들어 있어요.', '수업 쪽에서: "마이크로파이썬은 작은 기기에서 돌도록 줄여 만든 파이썬이에요."']} />이라고 해요. 핀을 다루는 라이브러리는 <code><Blank answer="machine" label="둘째 빈칸" hints={['실습 2 코드의 첫 줄에서 Pin 을 어디에서 불러왔는지 떠올려 보세요.', '보드에는 cv2 같은 라이브러리가 없는 대신 이것이 들어 있어요. 영어로 "기계"라는 뜻이에요.', '수업 쪽에서: "대신 핀을 다루는 machine이 들어 있어요."']} /></code>이에요. 핀을 내보내는 핀으로 정할 때는 <code>Pin(2, Pin.<Blank answer="OUT" label="셋째 빈칸" hints={['실습 2에서 led 를 만드는 줄과 그 아래의 표를 떠올려 보세요.', '값을 읽는 쪽이 아니라 내보내는 쪽이에요. 영어로 "밖으로"라는 뜻의 낱말을 대문자로 써요.', '수업 쪽에서: "Pin(2, Pin.OUT) … 2번 핀을 내보내는(출력) 핀으로 정해요."']} />)</code>이라고 써요. 끝없이 도는 프로그램은 Thonny의 <Blank answer="정지|STOP|stop" label="넷째 빈칸" hints={['"프로그램을 멈추는 법"이라는 주의 상자를 떠올려 보세요.', 'Thonny 위쪽에 있는 빨간 단추예요. "Device is busy"가 나올 때도 이것을 눌러요.', '수업 쪽에서: "Thonny 위쪽의 정지(STOP) 단추를 누르거나, 셸을 누르고 Ctrl + C를 눌러요."']} /> 단추로 멈춰요.</p>
   </Fill>
   <p>다음 시간에는 보드에 글자를 보여 주는 화면(LCD)을 연결해요.</p>
 </Lesson>

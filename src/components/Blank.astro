@@ -1,6 +1,8 @@
 ---
 // answer: 정답. 여러 표현을 인정하려면 | 로 나눈다. 띄어쓰기와 대소문자는 구분하지 않는다.
 // hints: (선택) 틀렸을 때 한 단계씩 열리는 힌트. 글자 배열로 쓰고 셋까지만 쓰인다. 예: hints={['넓은 쪽 힌트', '좁힌 힌트', '거의 답']}
+//        1단계는 넓은 실마리, 2단계는 좁힌 실마리(정답 낱말은 쓰지 않는다), 3단계는 그 쪽 본문의 글을 글자 그대로 따와
+//        `수업 쪽에서: "…"` 꼴로 쓴다(다른 소단원의 글이면 `수업 쪽에서(Ⅲ-1-①): "…"`). 검사: _작업도구/힌트/check.mjs
 //        쓰지 않으면 글자 수 → 첫 글자 → 첫 글자와 끝 글자 차례로 저절로 만들어진다(scripts/widgets.js).
 const { answer, label = '빈칸', hints = [] } = Astro.props;
 const list = (Array.isArray(hints) ? hints : [hints]).map((h) => String(h).trim()).filter(Boolean).slice(0, 3);
