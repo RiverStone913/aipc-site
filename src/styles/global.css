@@ -271,6 +271,12 @@ li[data-state='hidden'] .code-switch__state { background: #f6d9d4; color: #a8281
 .blank { font: inherit; width: 7.5em; max-width: 100%; border: 0; border-bottom: 2px solid var(--teal-2); background: var(--teal-soft); border-radius: 6px 6px 0 0; padding: 1px 8px; text-align: center; }
 .blank[data-state='ok'] { background: var(--green-soft); border-color: var(--green); }
 .blank[data-state='no'] { background: var(--red-soft); border-color: var(--red); }
+/* 빈칸 채우기의 힌트: 틀린 칸마다 한 단계씩 열린다 */
+.hints { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.hints > li { margin: 0; padding: 8px 14px; border-left: 4px solid var(--orange); background: var(--orange-soft); border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+.hints b { display: block; font-size: 0.82rem; color: var(--orange-deep); }
+.hints ol { margin: 2px 0 0; padding-left: 1.4em; }
+.hints ol li { margin: 0; }
 
 .checklist { list-style: none; padding: 0; margin: 0; }
 .checklist li { margin: 0; border-bottom: 1px solid var(--line); }

@@ -1,5 +1,8 @@
 ---
 // answer: 정답. 여러 표현을 인정하려면 | 로 나눈다. 띄어쓰기와 대소문자는 구분하지 않는다.
-const { answer, label = '빈칸' } = Astro.props;
+// hints: (선택) 틀렸을 때 한 단계씩 열리는 힌트. 글자 배열로 쓰고 셋까지만 쓰인다. 예: hints={['넓은 쪽 힌트', '좁힌 힌트', '거의 답']}
+//        쓰지 않으면 글자 수 → 첫 글자 → 첫 글자와 끝 글자 차례로 저절로 만들어진다(scripts/widgets.js).
+const { answer, label = '빈칸', hints = [] } = Astro.props;
+const list = (Array.isArray(hints) ? hints : [hints]).map((h) => String(h).trim()).filter(Boolean).slice(0, 3);
 ---
-<input class="blank" type="text" data-answer={answer} aria-label={label} autocomplete="off" spellcheck="false" />
+<input class="blank" type="text" data-answer={answer} data-hints={list.length ? JSON.stringify(list) : undefined} aria-label={label} autocomplete="off" spellcheck="false" />

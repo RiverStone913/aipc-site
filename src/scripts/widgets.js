@@ -410,24 +410,72 @@ $$('[data-order]').forEach((box) => {
 /* 빈칸 채우기 */
 // 띄어쓰기, 대소문자, 전각 문자(ＰＷＭ), 앞뒤에 붙은 문장 부호와 괄호는 구분하지 않는다
 const norm = (s) => s.normalize('NFKC').replace(/[\s.,!?~'"`()\[\]·:;]+/g, '').toLowerCase();
+// 힌트: 답을 적었는데 틀린 칸은 "확인"을 누를 때마다 한 단계씩, 셋까지 열린다. 비워 둔 칸은 열리지 않는다.
+// 수업 쪽에서 <Blank hints={[…]} /> 로 적은 힌트를 쓰고, 없으면 정답에서 글자 수 → 첫 글자 → 첫 글자와 끝 글자를 만든다.
+const HINT_MAX = 3;
+function hintsOf(inp) {
+  try {
+    const own = JSON.parse(inp.dataset.hints || '[]');
+    if (Array.isArray(own) && own.length) return own.slice(0, HINT_MAX).map(String);
+  } catch { /* 저절로 만든다 */ }
+  const chars = [...inp.dataset.answer.split('|')[0].replace(/\s+/g, '')];
+  const n = chars.length;
+  const list = [/^\d+$/.test(chars.join('')) ? `${n}자리 숫자예요.` : `${n}글자예요.`];
+  if (n >= 2) list.push(`첫 글자: ${chars[0]}`);
+  if (n >= 4) list.push(`첫 글자와 끝 글자: ${chars[0]}${'○'.repeat(n - 2)}${chars[n - 1]}`);
+  return list;
+}
 $$('[data-fill]').forEach((box) => {
   const inputs = $$('input[data-answer]', box);
   const fb = box.querySelector('[data-fb]');
+  const hintBox = box.querySelector('[data-hints-box]');
+  const level = new Map(); // 칸마다 지금까지 연 힌트의 수
+  const nameOf = (inp, i) => {
+    const label = inp.getAttribute('aria-label') || '';
+    return label && label !== '빈칸' ? label : (inputs.length > 1 ? `${i + 1}번째 빈칸` : '빈칸');
+  };
+  function renderHints() {
+    if (!hintBox) return;
+    hintBox.textContent = '';
+    inputs.forEach((inp, i) => {
+      const lv = level.get(inp) || 0;
+      if (!lv || inp.dataset.state === 'ok') return; // 맞힌 칸의 힌트는 치운다
+      const all = hintsOf(inp);
+      const li = document.createElement('li');
+      const head = document.createElement('b');
+      head.textContent = `${nameOf(inp, i)} · 힌트 ${lv}/${all.length}`;
+      li.appendChild(head);
+      const ol = document.createElement('ol');
+      all.slice(0, lv).forEach((t) => { const x = document.createElement('li'); x.textContent = t; ol.appendChild(x); });
+      li.appendChild(ol);
+      hintBox.appendChild(li);
+    });
+    hintBox.hidden = hintBox.children.length === 0;
+  }
   box.querySelector('[data-check]')?.addEventListener('click', () => {
-    let right = 0;
+    let right = 0, opened = 0, empty = 0, spent = 0;
     inputs.forEach((inp) => {
       const answers = inp.dataset.answer.split('|').map(norm);
       const ok = answers.includes(norm(inp.value));
       inp.dataset.state = ok ? 'ok' : 'no';
-      if (ok) right += 1;
+      if (ok) { right += 1; return; }
+      if (!norm(inp.value)) { empty += 1; return; }
+      const lv = level.get(inp) || 0;
+      if (lv < hintsOf(inp).length) { level.set(inp, lv + 1); opened += 1; } else spent += 1;
     });
     const all = right === inputs.length;
-    setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.`);
+    let more = '';
+    if (opened) more = ' 틀린 칸의 힌트를 아래에 열었어요.';
+    else if (spent) more = ' 힌트는 여기까지예요. 위의 설명을 다시 읽어 보세요.';
+    else if (empty) more = ' 답을 적고 확인하면, 틀린 칸의 힌트가 열려요.';
+    setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.${more}`);
+    renderHints();
     record(box, all, right, inputs.length);
   });
   box.querySelector('[data-reset]')?.addEventListener('click', () => {
     inputs.forEach((inp) => { inp.value = ''; delete inp.dataset.state; });
     if (fb) fb.hidden = true;
+    renderHints(); // 이미 연 힌트는 남겨 둔다
   });
 });
 
