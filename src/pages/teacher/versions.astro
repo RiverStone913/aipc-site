@@ -16,6 +16,7 @@ const kindOf = { '새 기능': 'new', '수업 쪽': 'lesson', '교사용': 'teac
     <ul>
       <li>기능이나 수업 쪽이 더해지면 둘째 자리(1.1 → 1.2)가, 고치기만 했으면 셋째 자리(1.2 → 1.2.1)가 올라가요.</li>
       <li><strong>선생님이 할 일</strong>이 적힌 버전은 그 일을 해야 새 기능이 동작해요.</li>
+      <li><span class="ver-tag ver-tag--server">기록 서버 교체</span> 표시가 붙은 버전은 구글 Apps Script의 스크립트(<code>backend/Code.gs</code>)를 새 판으로 바꿔 <strong>새 버전으로 배포</strong>해야 동작해요. 방법은 <code>backend/설치 안내.md</code>에 있어요.</li>
       <li>더 자세한 기록은 <a href={`${REPO}/commits/main`} target="_blank" rel="noopener">저장소의 커밋 목록</a>에 있어요.</li>
     </ul>
   </Callout>
@@ -24,7 +25,7 @@ const kindOf = { '새 기능': 'new', '수업 쪽': 'lesson', '교사용': 'teac
 
   {versions.map((x) => (
     <section class="ver" id={`v${x.v}`}>
-      <h2><span class="ver__no">{x.v}</span> {x.title}</h2>
+      <h2><span class="ver__no">{x.v}</span> {x.title}{x.server && <span class="ver-tag ver-tag--server">기록 서버 교체</span>}</h2>
       <p class="ver__meta">
         <time datetime={x.date}>{day(x.date)}</time>
         {x.commits && x.commits.length > 0 && (
@@ -38,3 +39,8 @@ const kindOf = { '새 기능': 'new', '수업 쪽': 'lesson', '교사용': 'teac
     </section>
   ))}
 </Base>
+
+<style>
+  .ver-tag { display: inline-block; vertical-align: middle; font-size: 0.74rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+  .ver-tag--server { background: #fdebd6; color: #9a4a06; margin-left: 8px; }
+</style>
