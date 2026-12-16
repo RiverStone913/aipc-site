@@ -19,12 +19,12 @@ const goals = [
 const onoff = `from machine import Pin
 from time import sleep
 
-r = Pin(27, Pin.OUT)
+r = Pin(«27», Pin.OUT)
 g = Pin(32, Pin.OUT)
 b = Pin(33, Pin.OUT)
 
 def color(r_on, g_on, b_on):          # 1이면 켜고 0이면 끈다
-    r.value(r_on)
+    r.«value»(r_on)
     g.value(g_on)
     b.value(b_on)
 
@@ -33,7 +33,7 @@ while True:
     sleep(1)
     color(0, 1, 0)                    # 초록
     sleep(1)
-    color(0, 0, 1)                    # 파랑
+    color(0, 0, «1»)                    # 파랑
     sleep(1)
     color(1, 1, 0)                    # 빨강 + 초록 = ?
     sleep(1)
@@ -43,12 +43,12 @@ while True:
 const pwm = `from machine import Pin, PWM
 from time import sleep
 
-r = PWM(Pin(27), freq=1000)           # 1초에 1000번 켜고 끈다
+r = «PWM»(Pin(27), freq=1000)           # 1초에 1000번 켜고 끈다
 g = PWM(Pin(32), freq=1000)
 b = PWM(Pin(33), freq=1000)
 
 def rgb(rv, gv, bv):                  # 각각 0~255
-    r.duty(int(rv * 1023 / 255))      # 0~255를 듀티 0~1023으로 바꾼다
+    r.«duty»(int(rv * «1023» / 255))      # 0~255를 듀티 0~1023으로 바꾼다
     g.duty(int(gv * 1023 / 255))
     b.duty(int(bv * 1023 / 255))
 
@@ -65,12 +65,12 @@ while True:
 const laser = `from machine import Pin
 from time import sleep
 
-laser = Pin(18, Pin.OUT)
+laser = Pin(«18», Pin.OUT)
 
 for i in range(3):                    # 세 번만 켰다 끈다
-    laser.on()
+    laser.«on»()
     sleep(0.5)
-    laser.off()
+    laser.«off»()
     sleep(0.5)`;
 
 const ready = [
@@ -111,7 +111,7 @@ const ready = [
     </table>
   </div>
   <p>이 부품은 전원을 신호 핀에서 받으므로 V 줄에는 아무것도 꽂지 않아요. D27, D32, D33은 실드의 아래쪽 줄에 나란히 있어요.</p>
-  <CodeBlock code={onoff} lang="python" title="학번_rgb.py" result="빨강, 초록, 파랑, 그리고 빨강과 초록을 섞은 색이 1초씩 차례로 켜져요." />
+  <CodeBlock code={onoff} blanks lang="python" title="학번_rgb.py" result="빨강, 초록, 파랑, 그리고 빨강과 초록을 섞은 색이 1초씩 차례로 켜져요." />
   <Memo id="d18p1-mix" label="color( ) 안의 숫자를 바꿔 가며 켤 수 있는 색을 모두 찾아요. 모두 몇 가지인가요? (모두 끈 것도 세요.)" rows={3} />
   <Quiz q="핀 세 개를 켜거나 끄기만 해서 만들 수 있는 경우는 모두 몇 가지일까요?" options={['3가지', '6가지', '8가지', '256가지']} answer={2}>
     핀마다 켬과 끔 두 가지이므로 2 × 2 × 2 = 8가지예요. 주황이나 연두 같은 색은 만들 수 없어요. 그런 색은 빨강을 "조금만" 켤 수 있어야 해요.
@@ -151,7 +151,7 @@ const ready = [
 
   <h2 id="fade">실습 2: 밝기를 부드럽게 바꾸기</h2>
   <p>새 파일을 만들어 적어요. 색을 0~255로 쓰는 데 익숙하니, 함수 안에서 0~1023으로 바꿔 줘요.</p>
-  <CodeBlock code={pwm} lang="python" title="학번_rgb_pwm.py" result="빨간 빛이 서서히 밝아졌다가 서서히 어두워지기를 되풀이해요." />
+  <CodeBlock code={pwm} blanks lang="python" title="학번_rgb_pwm.py" result="빨간 빛이 서서히 밝아졌다가 서서히 어두워지기를 되풀이해요." />
   <p>이제 <code>rgb(255, 100, 0)</code>처럼 쓰면 주황을 만들 수 있어요. 되풀이 부분을 지우고 여러 숫자를 넣어 보세요.</p>
   <Memo id="d18p1-color" label="내가 만든 색 두 가지와 그 숫자를 적어요. 화면에서 고른 색과 LED의 색이 똑같이 보이나요?" rows={3} placeholder={`색 1: rgb( , , ) → \n색 2: rgb( , , ) → \n화면의 색과 견주면: `} />
 
@@ -164,7 +164,7 @@ const ready = [
     </ul>
   </Callout>
   <p>레이저 모듈은 켜고 끄기만 하는 디지털 출력 장치예요. 모듈의 S 핀을 실드 <strong>D18의 S</strong>에, −(GND) 핀을 <strong>D18의 G</strong>에 이어요. 가운데 핀은 쓰지 않아요.</p>
-  <CodeBlock code={laser} lang="python" title="학번_laser.py" result="레이저가 0.5초씩 세 번 켜졌다 꺼지고 프로그램이 끝나요." />
+  <CodeBlock code={laser} blanks lang="python" title="학번_laser.py" result="레이저가 0.5초씩 세 번 켜졌다 꺼지고 프로그램이 끝나요." />
   <p>레이저는 한 점만 비추므로 "어디를 가리키는지"를 보여 줄 때 써요. Ⅳ단원에서 서보모터 위에 올려, 얼굴이 향한 곳을 가리키게 해요.</p>
 
   <h2 id="activity">활동: 상태를 색으로 알리기</h2>

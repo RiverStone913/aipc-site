@@ -42,13 +42,13 @@ while True:
     if result.multi_hand_landmarks:
         tip = result.multi_hand_landmarks[0].landmark[8]
         now = (int(tip.x * w), int(tip.y * h))
-        if prev is not None:
-            cv2.line(canvas, prev, now, (0, 255, 0), 4)    # 앞 위치와 지금 위치를 잇는다
-        prev = now
+        if prev is not «None»:
+            cv2.«line»(canvas, prev, now, (0, 255, 0), 4)    # 앞 위치와 지금 위치를 잇는다
+        prev = «now»
     else:
         prev = None                        # 손이 없으면 선을 끊는다
 
-    output = cv2.add(frame, canvas)        # 영상 위에 그림판을 겹친다
+    output = cv2.«add»(frame, canvas)        # 영상 위에 그림판을 겹친다
     cv2.imshow('Sketch', output)
 
     if cv2.waitKey(1) == ord('q'):
@@ -61,10 +61,10 @@ const keys = `    key = cv2.waitKey(1)
     if key == ord('q'):
         break
     elif key == ord('d'):                  # d: 그리기 켜고 끄기
-        drawing = not drawing
-        prev = None
+        drawing = «not» drawing
+        prev = «None»
     elif key == ord('c'):                  # c: 모두 지우기
-        canvas = np.zeros_like(frame)`;
+        canvas = np.«zeros_like»(frame)`;
 
 const cond = `        if drawing and prev is not None:
             cv2.line(canvas, prev, now, (0, 255, 0), 4)
@@ -92,7 +92,7 @@ const ready = [
 
   <h2 id="sketch">실습 1: 검지로 선 그리기</h2>
   <p>새 파일에 아래 코드를 적고 <code>학번_sketch.py</code>로 저장해 실행해요.</p>
-  <CodeBlock code={sketch} lang="python" title="검지로 선 그리기" result="검지를 움직이면 지나간 길에 초록 선이 남아요." />
+  <CodeBlock code={sketch} blanks lang="python" title="검지로 선 그리기" result="검지를 움직이면 지나간 길에 초록 선이 남아요." />
 
   <h3>코드 읽기</h3>
   <div class="table-wrap">
@@ -126,7 +126,7 @@ const ready = [
   <p>선을 긋는 조건에 <code>drawing</code>을 더해요.</p>
   <CodeBlock code={cond} lang="python" title="선 긋는 부분 고치기" />
   <p>마지막으로 키를 읽는 부분을 아래처럼 바꿔요.</p>
-  <CodeBlock code={keys} lang="python" title="키 읽는 부분 고치기" result="d를 누를 때마다 그리기가 켜졌다 꺼졌다 해요. c를 누르면 그림이 모두 지워져요." />
+  <CodeBlock code={keys} blanks lang="python" title="키 읽는 부분 고치기" result="d를 누를 때마다 그리기가 켜졌다 꺼졌다 해요. c를 누르면 그림이 모두 지워져요." />
   <p><code>drawing = not drawing</code>은 참이면 거짓으로, 거짓이면 참으로 뒤집는 줄이에요. 한 개의 키로 켜고 끄는 것(토글)을 이렇게 만들어요. 이렇게 프로그램이 지금 어떤 상태인지 기억하는 변수를 <strong>상태 변수</strong>라고 해요.</p>
   <Quiz q="d 키를 눌러 그리기를 켤 때 prev = None 을 함께 하는 까닭은?" options={['프로그램을 빠르게 하려고', '끄기 전의 마지막 위치와 이어지는 것을 막으려고', '캔버스를 지우려고']} answer={1}>
     그리기를 껐다가 다른 곳에서 켜면, 예전 위치와 새 위치가 한 줄로 이어질 수 있어요. 켜고 끌 때 앞 위치를 비워 두면 새 획이 그 자리에서 시작돼요.

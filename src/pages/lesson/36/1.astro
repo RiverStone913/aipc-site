@@ -23,20 +23,20 @@ led_r = Pin(27, Pin.OUT)
 led_g = Pin(32, Pin.OUT)
 led_b = Pin(33, Pin.OUT)
 laser = Pin(18, Pin.OUT)
-buzzer = PWM(Pin(15))
+buzzer = «PWM»(Pin(15))
 buzzer.duty(0)                        # 처음에는 소리를 끈다
 
 
 def led(r, g, b):
     """RGB LED를 켜고 끈다. 1이면 켜짐, 0이면 꺼짐."""
-    led_r.value(r)
+    led_r.«value»(r)
     led_g.value(g)
     led_b.value(b)
 
 
 def tone(freq, sec):
     """freq 높이의 소리를 sec초 동안 낸다."""
-    buzzer.freq(freq)
+    buzzer.«freq»(freq)
     buzzer.duty(512)
     sleep(sec)
     buzzer.duty(0)
@@ -56,9 +56,9 @@ const add3 = `                d_click = int(parts[3])
                 r_click = int(parts[4])
                 if d_click:                                   # 더블 클릭: 초록, 높은 소리 한 번
                     led(0, 1, 0)
-                    tone(784, 0.08)
-                    led_start, led_lit = now, True
-                elif r_click:                                 # 오른쪽 클릭: 파랑, 내려가는 소리 두 번
+                    «tone»(784, 0.08)
+                    led_start, led_lit = now, «True»
+                elif «r_click»:                                 # 오른쪽 클릭: 파랑, 내려가는 소리 두 번
                     led(0, 0, 1)
                     tone(523, 0.08)
                     tone(392, 0.08)
@@ -69,15 +69,15 @@ const add4 = `    elif not lost and ticks_diff(now, last_data) > LOST:
         angle_x, angle_y = 90, 90
         servo_x.rotate(angle_x)
         servo_y.rotate(angle_y)
-        laser.value(0)                                        # 끊기면 레이저를 끈다
+        laser.value(«0»)                                        # 끊기면 레이저를 끈다
         led(1, 0, 0)                                          # 빨강으로 알린다
         led_lit = False
         lcd.clear()
         lcd.putstr('No signal')
 
-    if led_lit and ticks_diff(now, led_start) > LED_ON:       # 클릭 불빛은 0.3초 뒤에 끈다
+    if led_lit and ticks_diff(now, led_start) «>» LED_ON:       # 클릭 불빛은 0.3초 뒤에 끈다
         led(0, 0, 0)
-        led_lit = False
+        led_lit = «False»
     sleep(0.01)`;
 
 const ready = [
@@ -128,13 +128,13 @@ const ready = [
   <h2 id="code">실습 2: 피드백 더하기</h2>
   <p>지난 시간의 <code>학번_follow2.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_final_esp.py</code>)하고 네 군데를 고쳐요.</p>
   <p><strong>①</strong> 첫 <code>import</code> 줄을 바꾸고, <code>ble = ESP32BLE.init("ESP32")</code> 아래에 더해요. (<code>led_start</code>에 <code>ticks_ms()</code>를 쓰므로 <code>from time import …</code> 줄보다 아래여야 해요.)</p>
-  <CodeBlock code={add1} lang="python" title="더할 것 ①: 장치와 함수" />
+  <CodeBlock code={add1} blanks lang="python" title="더할 것 ①: 장치와 함수" />
   <p><strong>②</strong> <code>last_data = now</code> 아래의 <code>lost = False</code> 한 줄을 아래로 바꿔요.</p>
   <CodeBlock code={add2} lang="python" title="고칠 것 ②: 신호가 다시 이어졌을 때" />
   <p><strong>③</strong> 서보모터를 움직이는 부분의 아래, LCD를 고치는 부분의 위에 더해요.</p>
-  <CodeBlock code={add3} lang="python" title="더할 것 ③: 클릭을 알리기" />
+  <CodeBlock code={add3} blanks lang="python" title="더할 것 ③: 클릭을 알리기" />
   <p><strong>④</strong> 맨 아래의 <code>elif not lost …</code>부터 끝까지를 아래로 바꿔요.</p>
-  <CodeBlock code={add4} lang="python" title="고칠 것 ④: 끊겼을 때, 불빛 끄기" result="전원을 넣으면 빨간 불이 켜져요. 노트북 프로그램을 실행하면 빨간 불이 꺼지고 레이저가 켜져요. 클릭하면 불빛과 소리가 나요." />
+  <CodeBlock code={add4} blanks lang="python" title="고칠 것 ④: 끊겼을 때, 불빛 끄기" result="전원을 넣으면 빨간 불이 켜져요. 노트북 프로그램을 실행하면 빨간 불이 꺼지고 레이저가 켜져요. 클릭하면 불빛과 소리가 나요." />
   <p><strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장하고 EN 단추를 눌러요. 노트북 쪽은 <code>학번_facemouse4.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_final_pc.py</code>)해 실행해요. 노트북 쪽 코드는 고칠 것이 없어요.</p>
   <Callout title="불빛을 끄는 데 sleep을 쓰지 않은 까닭">
     <p>클릭 불빛을 0.3초 켰다 끄려고 <code>sleep(0.3)</code>을 쓰면, 그동안 보드는 아무것도 못 해요. 서보모터가 0.3초 동안 멈추고 데이터가 밀려요. 그래서 <strong>켠 때를 기억해 두고</strong>(<code>led_start</code>), 되풀이할 때마다 "0.3초가 지났나?"를 확인해서 꺼요. 소리는 0.08초로 짧아서 <code>sleep</code>을 그대로 썼어요.</p>

@@ -20,20 +20,20 @@ import time
 from servo_library import ServoMotor
 
 pan = ServoMotor(signal_pin=25)       # 좌우
-tilt = ServoMotor(signal_pin=26)      # 위아래
+tilt = ServoMotor(signal_pin=«26»)      # 위아래
 
 pan.rotate(90)
 tilt.rotate(90)
 time.sleep(1)
 
-pan.rotate(45)                        # 좌우만 움직인다
+«pan».rotate(45)                        # 좌우만 움직인다
 time.sleep(1)
 pan.rotate(135)
 time.sleep(1)
 pan.rotate(90)
 time.sleep(1)
 
-tilt.rotate(60)                       # 위아래만 움직인다
+«tilt».rotate(60)                       # 위아래만 움직인다
 time.sleep(1)
 tilt.rotate(120)
 time.sleep(1)
@@ -53,7 +53,7 @@ while True:
     if cmd == 'q':
         break
     elif cmd == 'a':
-        pan_angle = pan_angle + STEP
+        pan_angle = pan_angle + «STEP»
     elif cmd == 'd':
         pan_angle = pan_angle - STEP
     elif cmd == 'w':
@@ -64,11 +64,11 @@ while True:
         pan_angle = 90
         tilt_angle = 90
 
-    pan_angle = max(PAN_MIN, min(PAN_MAX, pan_angle))      # 범위를 벗어나지 않게 한다
+    pan_angle = «max»(PAN_MIN, «min»(PAN_MAX, pan_angle))      # 범위를 벗어나지 않게 한다
     tilt_angle = max(TILT_MIN, min(TILT_MAX, tilt_angle))
 
     pan.rotate(pan_angle)
-    tilt.rotate(tilt_angle)
+    tilt.rotate(«tilt_angle»)
     print('pan', pan_angle, 'tilt', tilt_angle)`;
 
 const ready = [
@@ -99,7 +99,7 @@ const ready = [
     </table>
   </div>
   <p>서보모터가 두 개이므로 <code>ServoMotor</code>도 <strong>두 개</strong> 만들어요. 핀 번호만 다르게 주면 돼요. 이름을 <code>pan</code>, <code>tilt</code>라고 붙여 두면 <code>pan.rotate(45)</code>처럼 어느 쪽을 움직이는지 코드에서 바로 읽혀요.</p>
-  <CodeBlock code={two} lang="python" title="학번_pantilt.py" result="두 서보모터가 가운데로 간 뒤, 좌우만 왔다 갔다 하고, 이어서 위아래만 왔다 갔다 해요." />
+  <CodeBlock code={two} blanks lang="python" title="학번_pantilt.py" result="두 서보모터가 가운데로 간 뒤, 좌우만 왔다 갔다 하고, 이어서 위아래만 왔다 갔다 해요." />
   <Callout type="warn" title="보드가 꺼졌다 켜지면">
     <p>서보모터 두 개가 한꺼번에 움직이면 전기를 많이 써서, USB로 주는 전기가 모자라 보드가 다시 시작되기도 해요(셸에 처음 켤 때의 글이 다시 나와요). 그럴 때는 두 서보모터를 <strong>차례로</strong> 움직이고, 한 번에 크게 움직이지 않게 해요.</p>
   </Callout>
@@ -113,7 +113,7 @@ const ready = [
 
   <h2 id="key">실습 3: 명령으로 움직이기</h2>
   <p>실습 1 코드에서 첫 <code>pan.rotate(90)</code>부터 아래를 지우고 이어 적어요. 맨 위의 네 값은 방금 잰 범위로 고쳐요.</p>
-  <CodeBlock code={key} lang="python" title="키보드로 방향 바꾸기" result="셸에 a, d, w, s를 치고 Enter를 누를 때마다 10도씩 움직여요. c는 가운데, q는 끝이에요." />
+  <CodeBlock code={key} blanks lang="python" title="키보드로 방향 바꾸기" result="셸에 a, d, w, s를 치고 Enter를 누를 때마다 10도씩 움직여요. c는 가운데, q는 끝이에요." />
   <p>이 프로그램에는 Ⅰ단원에서 배운 것이 두 가지 들어 있어요.</p>
   <ul>
     <li><strong>상태 변수</strong>: 서보모터는 자기가 지금 몇 도인지 알려 주지 않아요. 그래서 <code>pan_angle</code>, <code>tilt_angle</code>에 지금의 각도를 기억해 두고, 명령이 오면 그 값에서 조금 더하거나 빼요.</li>

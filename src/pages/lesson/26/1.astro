@@ -26,7 +26,7 @@ from time import sleep
 
 NUM = 12
 np = NeoPixel(Pin(14), NUM)
-ble = ESP32BLE.init("ESP32")
+ble = ESP32BLE.«init»("ESP32")
 
 COLORS = {'r': (40, 0, 0), 'g': (0, 40, 0), 'b': (0, 0, 40), '0': (0, 0, 0)}
 
@@ -38,10 +38,10 @@ def fill(color):
 fill((0, 0, 0))
 
 while True:
-    data = ble.read()                 # 받은 글자. 없으면 None
+    data = ble.«read»()                 # 받은 글자. 없으면 None
     if data:
         print('받음:', data)
-        if data in COLORS:            # 약속한 글자일 때만 처리한다
+        if data «in» COLORS:            # 약속한 글자일 때만 처리한다
             fill(COLORS[data])
     sleep(0.01)`;
 
@@ -49,16 +49,16 @@ const pc = `import bluetooth                      # 같은 폴더에 있는 blue
 
 ADDR = '00:00:00:00:00:00'            # 내 보드의 블루투스 주소로 고친다
 
-b = bluetooth.init(ADDR)              # 연결될 때까지 기다린다 (몇 초 걸린다)
+b = bluetooth.«init»(ADDR)              # 연결될 때까지 기다린다 (몇 초 걸린다)
 
 while True:
     key = input('r, g, b: 색 / 0: 끄기 / q: 끝 > ').strip()
     if key == 'q':
         break
-    b.send(key)                       # 글자를 그대로 보낸다
+    b.«send»(key)                       # 글자를 그대로 보낸다
 
 b.send('0')
-b.disconnect()
+b.«disconnect»()
 print('끝')`;
 
 const ready = [
@@ -101,7 +101,7 @@ const ready = [
 
   <h2 id="esp">실습 2: 받는 프로그램을 보드에 넣기</h2>
   <p>LED 링을 <strong>D14 한 묶음</strong>에 꽂고 아래 코드를 적어요.</p>
-  <CodeBlock code={esp} lang="python" title="학번_ble_esp.py → 보드에는 main.py로" result="셸에 주소가 한 번 나오고 기다려요." />
+  <CodeBlock code={esp} blanks lang="python" title="학번_ble_esp.py → 보드에는 main.py로" result="셸에 주소가 한 번 나오고 기다려요." />
   <p>시리얼 통신 때와 견주어 보세요. 달라진 것은 통신을 준비하는 줄과 읽는 줄뿐이에요.</p>
   <div class="table-wrap">
     <table>
@@ -123,7 +123,7 @@ const ready = [
     <li>클래스룸에서 <code>bluetooth.py</code>를 내려받아, 지금 만들 코드 파일과 <strong>같은 폴더</strong>에 둬요. 이 파일이 bleak를 쓰기 쉽게 감싸 줘요.</li>
     <li>윈도우의 블루투스가 켜져 있는지 확인해요(작업 표시줄 오른쪽의 알림 영역).</li>
   </ol>
-  <CodeBlock code={pc} lang="python" title="학번_ble_pc.py" result="'Connected to ...'가 나온 뒤 r, g, b를 넣으면 LED 링의 색이 바뀌어요. 선은 이어져 있지 않아요." />
+  <CodeBlock code={pc} blanks lang="python" title="학번_ble_pc.py" result="'Connected to ...'가 나온 뒤 r, g, b를 넣으면 LED 링의 색이 바뀌어요. 선은 이어져 있지 않아요." />
   <p>연결되면 보드의 변화를 눈으로 볼 수 있어요. 라이브러리는 연결을 기다리는 동안 12번 핀의 LED를 깜박이고, 연결되면 켜 둬요. D12에 LED를 꽂아 두면 연결 상태를 알 수 있어요(없어도 돼요).</p>
   <div class="table-wrap">
     <table>

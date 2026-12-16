@@ -35,12 +35,12 @@ while True:
         lm = result.multi_face_landmarks[0].landmark
 
         xs = [int(lm[234].x * w), int(lm[454].x * w)]     # 얼굴의 양옆
-        x1, x2 = min(xs), max(xs)
+        x1, x2 = «min»(xs), max(xs)
         y1 = int(lm[10].y * h)                            # 이마 위
-        y2 = int(lm[152].y * h)                           # 턱 끝
+        y2 = int(lm[«152»].y * h)                           # 턱 끝
         face_w, face_h = x2 - x1, y2 - y1
 
-        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.«rectangle»(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
         cv2.putText(frame, f'{face_w} x {face_h}', (x1, y1 - 10),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
 
@@ -55,11 +55,11 @@ cv2.destroyAllWindows()`;
 const glasses = `        # 선글라스: 두 눈의 바깥 끝(33, 263)을 기준으로
         ex1, ey1 = int(lm[33].x * w), int(lm[33].y * h)
         ex2, ey2 = int(lm[263].x * w), int(lm[263].y * h)
-        r = face_w // 6                                   # 알의 크기는 얼굴 너비에 맞춘다
+        r = «face_w» // 6                                   # 알의 크기는 얼굴 너비에 맞춘다
         shift = r // 2 if ex1 < ex2 else -(r // 2)        # 알의 중심을 눈 안쪽으로 조금 옮긴다
-        cv2.circle(frame, (ex1 + shift, ey1), r, (30, 30, 30), -1)
+        cv2.circle(frame, (ex1 + shift, ey1), «r», (30, 30, 30), -1)
         cv2.circle(frame, (ex2 - shift, ey2), r, (30, 30, 30), -1)
-        cv2.line(frame, (ex1 + shift, ey1), (ex2 - shift, ey2), (30, 30, 30), 4)`;
+        cv2.«line»(frame, (ex1 + shift, ey1), (ex2 - shift, ey2), (30, 30, 30), 4)`;
 
 const overlay = `def overlay(frame, sticker, x, y, width):
     """투명 배경 그림(sticker)을 가로 width로 줄여, 왼쪽 위가 (x, y)에 오도록 frame에 겹친다."""
@@ -120,7 +120,7 @@ const ready = [
     </table>
   </div>
   <p>새 파일에 아래 코드를 적고 <code>학번_filter.py</code>로 저장해 실행해요.</p>
-  <CodeBlock code={box} lang="python" title="얼굴의 경계 상자" result="얼굴 둘레에 초록 상자가 생기고 위에 상자의 크기(가로 x 세로)가 나와요. 카메라에 다가가면 숫자가 커져요." />
+  <CodeBlock code={box} blanks lang="python" title="얼굴의 경계 상자" result="얼굴 둘레에 초록 상자가 생기고 위에 상자의 크기(가로 x 세로)가 나와요. 카메라에 다가가면 숫자가 커져요." />
   <p><code>min(xs)</code>, <code>max(xs)</code>로 두 x 가운데 작은 것을 왼쪽, 큰 것을 오른쪽으로 삼았어요. 영상을 뒤집었는지에 따라 234번과 454번의 좌우가 달라질 수 있어서, 어느 쪽이든 맞게 하려는 것이에요.</p>
   <Quiz q="카메라에서 멀어지면 face_w는 어떻게 될까요?" options={['커진다', '작아진다', '그대로다']} answer={1}>
     멀어지면 얼굴이 작게 찍혀 상자도 작아져요. 그래서 필터의 크기를 face_w에 맞춰 정하면, 멀어질 때 필터도 함께 작아져요.
@@ -128,7 +128,7 @@ const ready = [
 
   <h2 id="shape">실습 2: 도형으로 만드는 선글라스</h2>
   <p>그림 파일 없이 도형만으로 필터를 만들어요. 상자를 그리는 줄 아래에 이어서 적어요.</p>
-  <CodeBlock code={glasses} lang="python" title="선글라스 필터" result="두 눈 위에 검은 원 두 개와 그 사이를 잇는 선이 그려져요." />
+  <CodeBlock code={glasses} blanks lang="python" title="선글라스 필터" result="두 눈 위에 검은 원 두 개와 그 사이를 잇는 선이 그려져요." />
   <p>눈여겨볼 곳은 <code>r = face_w // 6</code>이에요. 알의 반지름을 30처럼 <strong>정해진 숫자로 쓰지 않고</strong> 얼굴 너비에서 계산했어요. 그래야 얼굴이 크게 찍히든 작게 찍히든 알맞은 크기가 돼요. Ⅰ-2-①에서 도장의 위치를 <code>w</code>와 <code>h</code>로 계산한 것과 같은 생각이에요.</p>
   <Quiz q="알의 반지름을 r = 30 으로 고정하면 어떤 일이 생길까요?" options={['카메라에서 멀어지면 선글라스가 얼굴보다 커 보인다', '선글라스가 얼굴을 따라오지 않는다', '오류가 난다']} answer={0}>
     위치는 랜드마크를 따라가지만 크기가 변하지 않아요. 멀어져서 얼굴이 작아지면 선글라스만 커 보여요.

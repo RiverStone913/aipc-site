@@ -41,9 +41,9 @@ def to_screen(nx, ny, ref_x, ref_y):
 
 def follow(cx, cy, tx, ty):
     """지금 위치(cx, cy)에서 가야 할 곳(tx, ty)으로 조금 다가간 위치를 돌려준다."""
-    if abs(tx - cx) < STILL and abs(ty - cy) < STILL:
+    if abs(tx - cx) «<» STILL and abs(ty - cy) < STILL:
         return cx, cy                               # 작은 움직임은 무시한다
-    return cx + (tx - cx) * SMOOTH, cy + (ty - cy) * SMOOTH
+    return cx + (tx - cx) * «SMOOTH», cy + (ty - cy) * SMOOTH
 
 
 face_mesh = mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True)
@@ -76,7 +76,7 @@ while True:
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
         else:
             tx, ty = to_screen(nx, ny, ref_x, ref_y)
-            cx, cy = follow(cx, cy, tx, ty)
+            cx, cy = «follow»(cx, cy, tx, ty)
             pyautogui.moveTo(int(cx), int(cy))
             cv2.drawMarker(frame, (ref_x, ref_y), (255, 0, 0), cv2.MARKER_CROSS, 15, 2)
 
@@ -141,7 +141,7 @@ const ready = [
 
   <h2 id="code">실습 1: 고친 마우스</h2>
   <p>지난 시간의 파일을 <strong>다른 이름으로 저장</strong>(<code>학번_facemouse2.py</code>)하고 아래처럼 고쳐요. <code>RANGE_X</code>와 <code>RANGE_Y</code>는 지난 시간에 고른 값을 써요.</p>
-  <CodeBlock code={code} lang="python" title="학번_facemouse2.py" result="커서가 부드럽게 따라오고, 고개를 가만히 두면 완전히 멈춰요." />
+  <CodeBlock code={code} blanks lang="python" title="학번_facemouse2.py" result="커서가 부드럽게 따라오고, 고개를 가만히 두면 완전히 멈춰요." />
   <p><code>while</code> 안의 커서를 움직이는 부분이 세 줄이 됐어요. 소리 내어 읽어 보세요. "콧등의 위치를 화면의 좌표로 바꾸고, 그쪽으로 다가가고, 커서를 옮긴다."</p>
   <Quiz q="follow(100, 100, 104, 97)은 무엇을 돌려줄까요? (STILL = 8, SMOOTH = 0.3)" options={['(100, 100)', '(101.2, 99.1)', '(104, 97)']} answer={0}>
     가로의 차이는 4, 세로의 차이는 3으로 둘 다 8보다 작아요. 작은 움직임으로 보고 지금 위치를 그대로 돌려줘요.

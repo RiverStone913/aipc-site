@@ -42,10 +42,10 @@ while True:
 
     if result.multi_face_landmarks:
         lm = result.multi_face_landmarks[0].landmark
-        nx, ny = int(lm[6].x * w), int(lm[6].y * h)        # 콧등
+        nx, ny = int(lm[«6»].x * w), int(lm[6].y * h)        # 콧등
         cv2.circle(frame, (nx, ny), 6, (0, 255, 0), -1)
 
-        if count < CALIB:                                  # ① 기준점 잡기
+        if count «<» CALIB:                                  # ① 기준점 잡기
             sum_x += nx
             sum_y += ny
             count += 1
@@ -55,11 +55,11 @@ while True:
             cv2.putText(frame, f'Hold still {count}/{CALIB}', (20, 40),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
         else:                                              # ② 커서 움직이기
-            rx = 0.5 + (nx - ref_x) / RANGE_X              # 기준점이면 0.5(화면 한가운데)
+            rx = 0.5 + (nx - «ref_x») / RANGE_X              # 기준점이면 0.5(화면 한가운데)
             ry = 0.5 + (ny - ref_y) / RANGE_Y
             rx = max(0.01, min(0.99, rx))                  # 화면 안에 가둔다
             ry = max(0.01, min(0.99, ry))
-            pyautogui.moveTo(int(rx * sw), int(ry * sh))
+            pyautogui.«moveTo»(int(rx * sw), int(ry * sh))
             cv2.drawMarker(frame, (ref_x, ref_y), (255, 0, 0), cv2.MARKER_CROSS, 15, 2)
 
     cv2.imshow('Face mouse', frame)
@@ -114,7 +114,7 @@ const ready = [
 
   <h2 id="code">실습 1: 얼굴로 커서 움직이기</h2>
   <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인해요. 실행하면 먼저 1초쯤 <strong>가만히 화면 가운데를 보고 있어야</strong> 해요. 그동안 기준점을 잡아요.</p>
-  <CodeBlock code={code} lang="python" title="학번_facemouse1.py" result="'Hold still 30/30'이 지나면 콧등의 기준점에 파란 십자가 표시되고, 고개를 움직이면 커서가 따라 움직여요." />
+  <CodeBlock code={code} blanks lang="python" title="학번_facemouse1.py" result="'Hold still 30/30'이 지나면 콧등의 기준점에 파란 십자가 표시되고, 고개를 움직이면 커서가 따라 움직여요." />
   <Callout type="warn" title="멈추는 방법 세 가지">
     <ul>
       <li>영상 창이 선택된 상태에서 <strong>q</strong>를 눌러요.</li>

@@ -20,15 +20,15 @@ from neopixel import NeoPixel
 from time import sleep
 
 NUM = 12                              # 내 링의 LED 개수 (세어 보고 고친다)
-np = NeoPixel(Pin(14), NUM)           # 14번 핀, LED NUM개
+np = «NeoPixel»(Pin(14), NUM)           # 14번 핀, LED NUM개
 
-np[0] = (255, 0, 0)                   # 0번 LED를 빨강으로 (R, G, B)
+np[0] = («255», 0, 0)                   # 0번 LED를 빨강으로 (R, G, B)
 np[1] = (0, 255, 0)                   # 1번 LED를 초록으로
 np[2] = (0, 0, 255)                   # 2번 LED를 파랑으로
-np.write()                            # 여기서 비로소 불이 바뀐다`;
+np.«write»()                            # 여기서 비로소 불이 바뀐다`;
 
 const chase = `def fill(color):                      # 모든 LED를 같은 색으로
-    for i in range(NUM):
+    for i in range(«NUM»):
         np[i] = color
     np.write()
 
@@ -36,24 +36,24 @@ fill((0, 0, 0))                       # 모두 끈다
 
 while True:
     for i in range(NUM):              # 하나씩 차례로 켠다
-        np[i] = (0, 40, 40)
-        np.write()
+        np[«i»] = (0, 40, 40)
+        np.«write»()
         sleep(0.1)
     fill((0, 0, 0))
     sleep(0.3)`;
 
 const show = `def show_count(n, color):             # 앞에서부터 n개만 켠다
     for i in range(NUM):
-        if i < n:
+        if i «<» n:
             np[i] = color
         else:
             np[i] = (0, 0, 0)
     np.write()
 
 def show_level(level):                # level: 0~100 → 켤 개수와 밝기
-    n = int(level * NUM / 100)        # 0~100을 0~NUM개로 바꾼다
+    n = «int»(level * NUM / 100)        # 0~100을 0~NUM개로 바꾼다
     v = int(level * 255 / 100)        # 0~100을 밝기 0~255로 바꾼다
-    show_count(n, (v, v, 0))
+    show_count(«n», (v, v, 0))
 
 while True:
     for level in range(0, 101, 10):
@@ -96,7 +96,7 @@ const ready = [
     </table>
   </div>
   <p>링의 LED가 몇 개인지 먼저 세어 보세요. 그 수를 <code>NUM</code>에 적어요.</p>
-  <CodeBlock code={first} lang="python" title="학번_neo.py" result="LED 세 개가 나란히 빨강, 초록, 파랑으로 켜져요." />
+  <CodeBlock code={first} blanks lang="python" title="학번_neo.py" result="LED 세 개가 나란히 빨강, 초록, 파랑으로 켜져요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -115,12 +115,12 @@ const ready = [
 
   <h2 id="chase">실습 2: 되풀이로 차례로 켜기</h2>
   <p>LED마다 번호가 있으니 <code>for</code>로 다루기 좋아요. 준비 부분(<code>np = …</code>까지)은 그대로 두고 그 아래를 바꿔요.</p>
-  <CodeBlock code={chase} lang="python" title="하나씩 차례로 켜기" result="LED가 0번부터 하나씩 켜져 링이 다 찬 뒤, 모두 꺼졌다가 다시 시작해요." />
+  <CodeBlock code={chase} blanks lang="python" title="하나씩 차례로 켜기" result="LED가 0번부터 하나씩 켜져 링이 다 찬 뒤, 모두 꺼졌다가 다시 시작해요." />
   <p><code>fill</code>은 모든 LED를 같은 색으로 바꾸는 함수예요. <code>fill((0, 0, 0))</code>은 모두 끄기예요. 괄호가 두 겹인 것은 색 (R, G, B) 한 묶음을 함수에 건네기 때문이에요.</p>
 
   <h2 id="level">실습 3: 값을 불빛으로 바꾸기</h2>
   <p>OLED에서는 0~100의 값을 막대의 길이로 보여 줬어요. LED 링에서는 <strong>켜진 개수</strong>와 <strong>밝기</strong>로 보여 줄 수 있어요. <code>while True:</code>부터 아래를 바꿔요.</p>
-  <CodeBlock code={show} lang="python" title="개수와 밝기로 보여 주기" result="level이 0에서 100으로 오르면서 켜진 LED가 늘어나고 점점 밝아져요." />
+  <CodeBlock code={show} blanks lang="python" title="개수와 밝기로 보여 주기" result="level이 0에서 100으로 오르면서 켜진 LED가 늘어나고 점점 밝아져요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>함수</th><th>받는 값</th><th>하는 일</th></tr></thead>

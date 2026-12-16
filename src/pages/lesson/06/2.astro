@@ -23,13 +23,13 @@ const count = `    if result.multi_hand_landmarks:
         lm = result.multi_hand_landmarks[0].landmark
 
         index_up = is_up(lm, 8)                # 검지
-        middle_up = is_up(lm, 12)              # 중지
-        drawing = index_up and not middle_up   # 검지만 폈을 때 그린다
+        middle_up = is_up(lm, «12»)              # 중지
+        drawing = index_up and «not» middle_up   # 검지만 폈을 때 그린다
 
         now = (int(lm[8].x * w), int(lm[8].y * h))
         if drawing and prev is not None:
             cv2.line(canvas, prev, now, color, thick)
-        prev = now if drawing else None
+        prev = now if drawing else «None»
     else:
         prev = None`;
 
@@ -45,11 +45,11 @@ const keys = `    key = cv2.waitKey(1)
     elif key == ord('3'):
         color = (255, 0, 0)        # 파랑
     elif key == ord('+'):
-        thick = min(thick + 2, 20)
+        thick = «min»(thick + 2, 20)
     elif key == ord('-'):
-        thick = max(thick - 2, 2)
+        thick = «max»(thick - 2, 2)
     elif key == ord('s'):
-        cv2.imwrite('my_sketch.png', output)
+        cv2.«imwrite»('my_sketch.png', output)
         print('저장했어요: my_sketch.png')`;
 
 const ready = [
@@ -102,7 +102,7 @@ const ready = [
   <CodeBlock code={`color = (0, 255, 0)     # 선의 색 (B, G, R)
 thick = 4               # 선의 굵기`} lang="python" title="준비 부분에 더할 줄" />
   <p>그리고 손을 찾았을 때의 부분을 아래처럼 바꿔요.</p>
-  <CodeBlock code={count} lang="python" title="손을 찾았을 때" result="검지만 펴고 움직이면 선이 그려지고, 중지를 함께 펴면 선이 끊겨요." />
+  <CodeBlock code={count} blanks lang="python" title="손을 찾았을 때" result="검지만 펴고 움직이면 선이 그려지고, 중지를 함께 펴면 선이 끊겨요." />
   <p><code>drawing = index_up and not middle_up</code>은 "검지는 폈고 중지는 펴지 않았다"예요. 조건 두 개를 <code>and</code>로 묶었어요. 이제 <code>drawing</code>은 키가 아니라 손 모양이 프레임마다 정해요. 지난 시간에 넣은 d 키 부분은 지워도 돼요.</p>
   <Quiz q="조건을 drawing = index_up 으로만 하면 어떤 점이 불편할까요?" options={['주먹을 쥐어야만 펜을 뗄 수 있다', '선이 전혀 그려지지 않는다', '색을 바꿀 수 없다']} answer={0}>
     검지를 접어야만 펜이 올라가요. 그러면 검지 끝의 위치도 함께 움직여서 다음 획을 시작할 곳을 가리키기 어려워요. 중지를 함께 펴는 것으로 펜을 떼면 검지로는 계속 위치를 가리킬 수 있어요.
@@ -110,7 +110,7 @@ thick = 4               # 선의 굵기`} lang="python" title="준비 부분에 
 
   <h2 id="more">실습 2: 색, 굵기, 저장</h2>
   <p>키를 읽는 부분을 아래처럼 바꿔요.</p>
-  <CodeBlock code={keys} lang="python" title="키 읽는 부분" result="1·2·3으로 색을, +와 -로 굵기를 바꿔요. s를 누르면 지금 화면이 그림 파일로 저장돼요." />
+  <CodeBlock code={keys} blanks lang="python" title="키 읽는 부분" result="1·2·3으로 색을, +와 -로 굵기를 바꿔요. s를 누르면 지금 화면이 그림 파일로 저장돼요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>

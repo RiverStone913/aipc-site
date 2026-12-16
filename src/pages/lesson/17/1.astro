@@ -21,16 +21,16 @@ from ssd1306 import SSD1306_I2C
 i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 oled = SSD1306_I2C(128, 64, i2c)      # 가로 128, 세로 64 픽셀
 
-oled.fill(0)                          # 모두 끈다 (0 = 꺼짐, 1 = 켜짐)
-oled.text('Hello!', 0, 0)             # (글자, x, y)
+oled.«fill»(0)                          # 모두 끈다 (0 = 꺼짐, 1 = 켜짐)
+oled.«text»('Hello!', 0, 0)             # (글자, x, y)
 oled.text('OLED 128x64', 0, 16)
-oled.show()                           # 여기서 비로소 화면에 나타난다`;
+oled.«show»()                           # 여기서 비로소 화면에 나타난다`;
 
 const shapes = `oled.fill(0)
-oled.pixel(64, 32, 1)                 # 점 하나 (x, y, 색)
-oled.line(0, 0, 127, 63, 1)           # 선 (x1, y1, x2, y2, 색)
-oled.rect(10, 10, 40, 20, 1)          # 빈 네모 (x, y, 가로, 세로, 색)
-oled.fill_rect(70, 40, 30, 15, 1)     # 채운 네모
+oled.«pixel»(64, 32, 1)                 # 점 하나 (x, y, 색)
+oled.«line»(0, 0, 127, 63, 1)           # 선 (x1, y1, x2, y2, 색)
+oled.«rect»(10, 10, 40, 20, 1)          # 빈 네모 (x, y, 가로, 세로, 색)
+oled.«fill_rect»(70, 40, 30, 15, 1)     # 채운 네모
 oled.show()`;
 
 const gauge = `from machine import Pin, SoftI2C
@@ -41,11 +41,11 @@ i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 oled = SSD1306_I2C(128, 64, i2c)
 
 def draw_gauge(level):                # level: 0~100
-    bar = int(level * 120 / 100)      # 0~100을 0~120 픽셀로 바꾼다
+    bar = «int»(level * «120» / 100)      # 0~100을 0~120 픽셀로 바꾼다
     oled.fill(0)
     oled.text('LEVEL ' + str(level), 0, 0)
     oled.rect(3, 30, 122, 20, 1)      # 테두리
-    oled.fill_rect(4, 31, bar, 18, 1) # 채워지는 막대
+    oled.fill_rect(4, 31, «bar», 18, 1) # 채워지는 막대
     oled.show()
 
 while True:
@@ -98,7 +98,7 @@ const ready = [
   </div>
   <p>OLED의 핀 순서는 보통 GND, VCC, SCL, SDA예요. 실드의 순서와 다르므로 선을 한 가닥씩 글자를 보고 꽂아요.</p>
   <p>지난 시간처럼 라이브러리 파일(<code>ssd1306.py</code>)을 클래스룸에서 내려받아 <strong>MicroPython 장치</strong>에 같은 이름으로 저장해요. 그다음 새 파일에 아래 코드를 적어요.</p>
-  <CodeBlock code={text} lang="python" title="학번_oled.py" result="화면에 Hello! 와 OLED 128x64 가 두 줄로 나와요." />
+  <CodeBlock code={text} blanks lang="python" title="학번_oled.py" result="화면에 Hello! 와 OLED 128x64 가 두 줄로 나와요." />
   <Callout type="warn" title="show()를 잊지 마세요">
     <p><code>text</code>, <code>line</code> 같은 명령은 보드 안의 <strong>그림판(메모리)</strong>에만 그려요. <code>oled.show()</code>를 해야 그 그림판이 화면으로 보내져요. 아무것도 안 나오면 <code>show()</code>가 있는지 먼저 봐요.</p>
   </Callout>
@@ -107,7 +107,7 @@ const ready = [
 
   <h2 id="shapes">실습 2: 점, 선, 네모</h2>
   <p>글자를 쓰는 부분을 아래로 바꿔 실행해요.</p>
-  <CodeBlock code={shapes} lang="python" title="도형 그리기" result="한가운데의 점 하나, 왼쪽 위에서 오른쪽 아래로 가는 대각선, 빈 네모와 채운 네모가 보여요." />
+  <CodeBlock code={shapes} blanks lang="python" title="도형 그리기" result="한가운데의 점 하나, 왼쪽 위에서 오른쪽 아래로 가는 대각선, 빈 네모와 채운 네모가 보여요." />
   <p>Ⅰ단원의 OpenCV와 견주어 보세요. 생각은 같고 쓰는 법만 조금 달라요.</p>
   <div class="table-wrap">
     <table>
@@ -122,7 +122,7 @@ const ready = [
 
   <h2 id="gauge">실습 3: 값을 막대로 보여 주기</h2>
   <p>Ⅰ-2-③에서 손가락 사이의 거리를 0~100으로 바꿔 화면에 막대로 보여 줬어요. 같은 막대를 OLED에 그려요. 지금은 값을 스스로 올렸다 내리지만, Ⅲ단원에서는 이 값이 노트북에서 와요.</p>
-  <CodeBlock code={gauge} lang="python" title="막대 게이지" result="LEVEL 숫자와 함께 막대가 왼쪽에서 오른쪽으로 찼다가 줄어들기를 되풀이해요." />
+  <CodeBlock code={gauge} blanks lang="python" title="막대 게이지" result="LEVEL 숫자와 함께 막대가 왼쪽에서 오른쪽으로 찼다가 줄어들기를 되풀이해요." />
   <p><code>draw_gauge(level)</code>은 <strong>값 하나를 받아 화면 전체를 다시 그리는 함수</strong>예요. 이렇게 "값 → 화면"을 함수 하나로 묶어 두면, 나중에 값이 어디에서 오든 이 함수만 부르면 돼요.</p>
   <Quiz q="level이 50일 때 막대의 길이(bar)는 몇 픽셀일까요?" options={['50', '60', '64', '120']} answer={1}>
     bar = 50 × 120 ÷ 100 = 60이에요. 0~100의 범위를 0~120의 범위로 늘린 거예요. 범위를 바꾸는 계산은 Ⅰ-2-③에서 한 것과 같은 방법이에요.

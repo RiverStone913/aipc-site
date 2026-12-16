@@ -42,7 +42,7 @@ while True:
     if result.multi_hand_landmarks:
         hand = result.multi_hand_landmarks[0]
         draw.draw_landmarks(frame, hand, mp.solutions.hands.HAND_CONNECTIONS)
-        tip = hand.landmark[8]                         # 검지 끝
+        tip = hand.landmark[«8»]                         # 검지 끝
 
         px = max(0, min(100, int(tip.x * 100)))        # 가로 위치를 0~100으로
         py = max(0, min(100, int(tip.y * 100)))        # 세로 위치를 0~100으로
@@ -50,9 +50,9 @@ while True:
         cv2.putText(frame, f'{px},{py}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
         now = time.time()
-        if now - last_send >= SEND_GAP:                # 간격이 지났을 때만 보낸다
+        if now - last_send «>=» SEND_GAP:                # 간격이 지났을 때만 보낸다
             last_send = now
-            b.send(f'POS,{px},{py}')                   # 머리말, 가로, 세로
+            b.«send»(f'POS,{px},{py}')                   # 머리말, 가로, 세로
 
     cv2.imshow('Finger to BLE', frame)
     if cv2.waitKey(1) == ord('q'):
@@ -87,9 +87,9 @@ while True:
     data = ble.read()
     if data:
         try:
-            parts = data.split(',')                    # 'POS,62,40' → ['POS', '62', '40']
-            if len(parts) == 3 and parts[0] == 'POS':  # 약속한 형식일 때만 처리한다
-                px = int(parts[1])
+            parts = data.«split»(',')                    # 'POS,62,40' → ['POS', '62', '40']
+            if len(parts) == «3» and parts[0] == 'POS':  # 약속한 형식일 때만 처리한다
+                px = «int»(parts[1])
                 py = int(parts[2])
 
                 n = px * NUM // 100                    # 가로 위치 → 켤 개수
@@ -100,7 +100,7 @@ while True:
                 lcd.putstr('X:' + str(px) + '   ')
                 lcd.setcursor(0, 1)
                 lcd.putstr('Y:' + str(py) + '   ')
-        except Exception as e:
+        «except» Exception as e:
             print('처리 못 함:', data, e)
     sleep(0.01)`;
 
@@ -133,7 +133,7 @@ const ready = [
 
   <h2 id="pc">실습 1: 노트북 — 좌표를 글자로 만들어 보내기</h2>
   <p>Thonny의 인터프리터를 <strong>로컬 Python 3</strong>으로 두고, <code>bluetooth.py</code>가 있는 폴더에 새 파일을 만들어요.</p>
-  <CodeBlock code={pc} lang="python" title="학번_pos_pc.py" result="검지 끝에 빨간 점이 찍히고 화면 왼쪽 위에 62,40 같은 값이 나와요. 보드 쪽을 만들기 전이라 아직 아무것도 움직이지 않아요." />
+  <CodeBlock code={pc} blanks lang="python" title="학번_pos_pc.py" result="검지 끝에 빨간 점이 찍히고 화면 왼쪽 위에 62,40 같은 값이 나와요. 보드 쪽을 만들기 전이라 아직 아무것도 움직이지 않아요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -148,7 +148,7 @@ const ready = [
 
   <h2 id="esp">실습 2: 보드 — 글자를 값으로 되돌려 쓰기</h2>
   <p>USB를 뽑고 LCD를 실드의 <strong>I2C 자리</strong>에, LED 링을 <strong>D14 한 묶음</strong>에 이어요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고, 보드 안에 <code>ESP32BLE.py</code>와 <code>i2c_lcd.py</code>가 있는지 <strong>보기 → 파일</strong>에서 확인해요.</p>
-  <CodeBlock code={esp} lang="python" title="학번_pos_esp.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 노트북 프로그램을 실행하면 X, Y 값이 나오고 LED가 따라 움직여요." />
+  <CodeBlock code={esp} blanks lang="python" title="학번_pos_esp.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 노트북 프로그램을 실행하면 X, Y 값이 나오고 LED가 따라 움직여요." />
   <p>받는 쪽은 세 단계로 걸러 내요.</p>
   <ol>
     <li><strong>나누기</strong>: <code>data.split(',')</code>로 쉼표마다 잘라 리스트로 만들어요.</li>

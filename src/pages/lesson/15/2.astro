@@ -26,12 +26,12 @@ hello
 const blink = `from machine import Pin
 from time import sleep
 
-led = Pin(2, Pin.OUT)          # 2번 핀을 내보내는 핀으로 쓴다 (보드에 붙어 있는 LED)
+led = Pin(2, Pin.«OUT»)          # 2번 핀을 내보내는 핀으로 쓴다 (보드에 붙어 있는 LED)
 
 while True:
-    led.on()                   # 켠다
+    led.«on»()                   # 켠다
     sleep(0.5)                 # 0.5초 기다린다
-    led.off()                  # 끈다
+    led.«off»()                  # 끈다
     sleep(0.5)`;
 
 const count = `from machine import Pin
@@ -39,12 +39,12 @@ from time import sleep
 
 led = Pin(2, Pin.OUT)
 
-for i in range(5):             # 다섯 번만 깜박인다
+for i in «range»(«5»):             # 다섯 번만 깜박인다
     led.on()
     sleep(0.2)
     led.off()
     sleep(0.2)
-    print(i + 1, '번째')
+    print(i «+» 1, '번째')
 
 print('끝')`;
 
@@ -93,7 +93,7 @@ const ready = [
 
   <h2 id="blink">실습 2: 보드의 불 깜박이기</h2>
   <p>보드에는 2번 핀(D2)에 이어진 작은 LED가 하나 붙어 있어요. 선을 잇지 않고도 첫 프로그램을 시험할 수 있어요. 새 파일을 만들어 아래 코드를 적어요.</p>
-  <CodeBlock code={blink} lang="python" title="학번_blink.py" result="보드의 파란(또는 빨간) LED가 0.5초마다 켜졌다 꺼져요." />
+  <CodeBlock code={blink} blanks lang="python" title="학번_blink.py" result="보드의 파란(또는 빨간) LED가 0.5초마다 켜졌다 꺼져요." />
   <p>실행(초록 세모)을 누르면 저장할 곳을 물어요.</p>
   <ul>
     <li><strong>이 컴퓨터</strong>: 노트북에 저장해요. 지금은 이쪽을 골라요.</li>
@@ -118,7 +118,7 @@ const ready = [
 
   <h2 id="count">실습 3: 횟수를 정해 깜박이기</h2>
   <p><code>while True:</code> 대신 <code>for</code>를 쓰면 정한 횟수만 되풀이하고 끝나요. <code>print</code>의 결과는 Thonny의 셸에 나와요. 보드가 USB 선으로 글자를 보내 주는 거예요.</p>
-  <CodeBlock code={count} lang="python" title="다섯 번 깜박이기" result="LED가 다섯 번 깜박이고, 셸에 1 번째 … 5 번째, 끝이 차례로 나와요." />
+  <CodeBlock code={count} blanks lang="python" title="다섯 번 깜박이기" result="LED가 다섯 번 깜박이고, 셸에 1 번째 … 5 번째, 끝이 차례로 나와요." />
 
   <h2 id="activity">활동: 깜박임으로 신호 보내기</h2>
   <Activity title="나만의 깜박임 만들기" time="약 12분" kind="개인 활동">

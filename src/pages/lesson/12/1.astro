@@ -18,14 +18,14 @@ const goals = [
 const tilt = `    if result.pose_landmarks:
         lm = result.pose_landmarks.landmark
 
-        ax, ay = int(lm[11].x * w), int(lm[11].y * h)      # 한쪽 어깨
+        ax, ay = int(lm[«11»].x * w), int(lm[11].y * h)      # 한쪽 어깨
         bx, by = int(lm[12].x * w), int(lm[12].y * h)      # 반대쪽 어깨
 
-        diff = abs(ay - by)                                # 두 어깨의 높이 차이
+        diff = «abs»(ay - by)                                # 두 어깨의 높이 차이
         width = abs(ax - bx)                               # 두 어깨 사이의 가로 거리
-        tilt = diff / width if width > 0 else 0            # 기울어진 정도 (비율)
+        tilt = diff «/» width if width > 0 else 0            # 기울어진 정도 (비율)
 
-        good = tilt < TILT_MAX
+        good = tilt «<» TILT_MAX
         color = (0, 255, 0) if good else (0, 0, 255)       # 바르면 초록, 기울면 빨강
 
         cv2.line(frame, (ax, ay), (bx, by), color, 4)
@@ -66,7 +66,7 @@ const ready = [
   <p>지난 시간의 <code>학번_pose.py</code>를 열어 <code>학번_posture.py</code>라는 이름으로 새로 저장해요(<strong>파일 → 다른 이름으로 저장</strong>). 준비 부분에 기준값을 더해요.</p>
   <CodeBlock code={`TILT_MAX = 0.10        # 이보다 작으면 바른 자세로 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄" />
   <p>몸을 찾았을 때의 부분을 아래처럼 바꿔요.</p>
-  <CodeBlock code={tilt} lang="python" title="어깨의 기울기와 판단" result="두 어깨를 잇는 선이 그려져요. 바르게 앉으면 초록, 한쪽으로 기울이면 빨강으로 바뀌어요." />
+  <CodeBlock code={tilt} blanks lang="python" title="어깨의 기울기와 판단" result="두 어깨를 잇는 선이 그려져요. 바르게 앉으면 초록, 한쪽으로 기울이면 빨강으로 바뀌어요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>

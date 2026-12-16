@@ -24,10 +24,10 @@ while True:
     if not ok:
         break
 
-    mirror = cv2.flip(frame, 1)        # 1: 좌우로 뒤집기
+    mirror = cv2.«flip»(frame, 1)        # 1: 좌우로 뒤집기
 
-    cv2.imshow('Original', frame)
-    cv2.imshow('Mirror', mirror)
+    cv2.imshow('Original', «frame»)
+    cv2.imshow('Mirror', «mirror»)
 
     if cv2.waitKey(1) == ord('q'):
         break
@@ -36,12 +36,12 @@ cap.release()
 cv2.destroyAllWindows()`;
 
 const color = `    mirror = cv2.flip(frame, 1)
-    gray = cv2.cvtColor(mirror, cv2.COLOR_BGR2GRAY)   # 흑백으로
+    gray = cv2.«cvtColor»(mirror, cv2.«COLOR_BGR2GRAY»)   # 흑백으로
     rgb = cv2.cvtColor(mirror, cv2.COLOR_BGR2RGB)     # 색 순서를 RGB로
 
     cv2.imshow('Mirror', mirror)
     cv2.imshow('Gray', gray)
-    cv2.imshow('RGB', rgb)`;
+    cv2.imshow('RGB', «rgb»)`;
 
 const draw = `import cv2
 
@@ -53,12 +53,12 @@ while True:
         break
 
     frame = cv2.flip(frame, 1)
-    h, w, _ = frame.shape              # 세로 크기, 가로 크기, 색의 개수
+    h, w, _ = frame.«shape»              # 세로 크기, 가로 크기, 색의 개수
 
     # 영상 위에 그리기: (가로 x, 세로 y) 순서, 색은 (B, G, R) 순서
-    cv2.circle(frame, (w // 2, h // 2), 40, (0, 255, 0), 3)
-    cv2.rectangle(frame, (20, 20), (220, 80), (255, 0, 0), 2)
-    cv2.putText(frame, f'{w} x {h}', (30, 60),
+    cv2.«circle»(frame, (w // 2, h // 2), 40, (0, 255, 0), 3)
+    cv2.«rectangle»(frame, (20, 20), (220, 80), (255, 0, 0), 2)
+    cv2.«putText»(frame, f'{w} x {h}', (30, 60),
                 cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
 
     cv2.imshow('Draw', frame)
@@ -84,7 +84,7 @@ const ready = [
 
   <h2 id="flip">실습 1: 거울처럼 뒤집기</h2>
   <p>웹캠 영상은 남이 나를 보는 모습이에요. 내가 오른손을 들면 화면에서는 왼쪽에서 손이 올라가요. 손으로 화면 속 무언가를 가리키려면 헷갈려요. 그래서 좌우를 뒤집어 거울처럼 만들어요.</p>
-  <CodeBlock code={flip} lang="python" title="원래 영상과 뒤집은 영상" result="창이 두 개 떠요. 오른손을 들어 보고, 두 창에서 손이 어느 쪽에 나오는지 비교해요." />
+  <CodeBlock code={flip} blanks lang="python" title="원래 영상과 뒤집은 영상" result="창이 두 개 떠요. 오른손을 들어 보고, 두 창에서 손이 어느 쪽에 나오는지 비교해요." />
   <p><code>cv2.flip(영상, 숫자)</code>의 숫자에 따라 뒤집는 방향이 달라요.</p>
   <div class="table-wrap">
     <table>
@@ -103,7 +103,7 @@ const ready = [
   <h2 id="color">실습 2: 색 바꾸기</h2>
   <p>Ⅰ-1-②에서 컬러 영상의 픽셀 하나는 숫자 세 개라고 했어요. OpenCV는 그 세 숫자를 <strong>파랑(B), 초록(G), 빨강(R)</strong> 순서로 담아요. 흔히 말하는 RGB와 순서가 거꾸로예요.</p>
   <p>실습 1의 코드에서 <code>mirror = ...</code> 줄부터 <code>imshow</code> 줄까지를 아래처럼 바꿔요.</p>
-  <CodeBlock code={color} lang="python" title="되풀이 안에서 바꿀 부분" result="Gray 창은 흑백이에요. RGB 창은 얼굴이 푸르스름하게 보여요." />
+  <CodeBlock code={color} blanks lang="python" title="되풀이 안에서 바꿀 부분" result="Gray 창은 흑백이에요. RGB 창은 얼굴이 푸르스름하게 보여요." />
   <p>RGB 창의 색이 이상한 것은 고장이 아니에요. 숫자의 순서를 R, G, B로 바꿨는데 <code>imshow</code>는 여전히 B, G, R 순서라고 생각하고 그리기 때문이에요. 빨강과 파랑이 서로 바뀌어 보여요.</p>
   <Callout title="왜 굳이 RGB로 바꿀까요">
     <p>MediaPipe는 영상을 <strong>RGB 순서</strong>로 받아요. 그래서 다음 시간부터는 "화면에 보여 줄 때는 BGR 그대로, MediaPipe에 건넬 때는 RGB로 바꾼 것"을 써요. 이 한 줄을 빼먹으면 인식이 잘되지 않아요.</p>
@@ -115,7 +115,7 @@ const ready = [
 
   <h2 id="draw">실습 3: 영상 위에 그리기</h2>
   <p>프레임은 픽셀 숫자가 가로세로로 놓인 표예요. 그 표의 숫자를 고치면 그림이 그려져요. OpenCV에는 그 일을 해 주는 함수가 있어요.</p>
-  <CodeBlock code={draw} lang="python" title="원, 사각형, 글자 그리기" result="화면 가운데에 초록 원, 왼쪽 위에 파란 사각형과 화면 크기(예: 640 x 480)가 나와요." />
+  <CodeBlock code={draw} blanks lang="python" title="원, 사각형, 글자 그리기" result="화면 가운데에 초록 원, 왼쪽 위에 파란 사각형과 화면 크기(예: 640 x 480)가 나와요." />
 
   <h3>화면 좌표</h3>
   <p>그리기 함수에 넣는 위치는 <strong>(x, y)</strong> 한 쌍이에요. 수학 시간의 좌표와 한 가지가 달라요.</p>

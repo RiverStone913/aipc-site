@@ -16,19 +16,19 @@ const goals = [
 ];
 
 const enc = `text = 'A'
-data = text.encode()             # 글자 → 바이트
+data = text.«encode»()             # 글자 → 바이트
 print(data, list(data))          # b'A' [65]
 
 text = '120,80'
 data = text.encode()
 print(list(data))                # [49, 50, 48, 44, 56, 48]  글자 하나가 숫자 하나
 
-back = data.decode()             # 바이트 → 글자
+back = data.«decode»()             # 바이트 → 글자
 print(back)                      # 120,80
 
-parts = back.split(',')          # 쉼표로 나눈다
+parts = back.«split»(',')          # 쉼표로 나눈다
 print(parts)                     # ['120', '80']   아직 글자다
-x = int(parts[0])                # 글자 → 숫자
+x = «int»(parts[0])                # 글자 → 숫자
 y = int(parts[1])
 print(x + y)                     # 200`;
 
@@ -64,7 +64,7 @@ const ready = [
 
   <h2 id="code">실습: 글자와 바이트 오가기</h2>
   <p>Thonny의 오른쪽 아래가 <strong>로컬 Python 3</strong>인지 확인해요. Ⅱ단원에서 보드로 바꿔 두었다면 되돌려요. 아래 코드를 실행하고 결과를 주석과 견주어 보세요.</p>
-  <CodeBlock code={enc} lang="python" title="학번_encode.py" result="주석에 적힌 결과가 차례로 나와요." />
+  <CodeBlock code={enc} blanks lang="python" title="학번_encode.py" result="주석에 적힌 결과가 차례로 나와요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th><th>쓰는 쪽</th></tr></thead>

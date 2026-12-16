@@ -18,10 +18,10 @@ const goals = [
 const first = `from machine import Pin, PWM
 from time import sleep
 
-buzzer = PWM(Pin(15))
+buzzer = PWM(Pin(«15»))
 
-buzzer.freq(440)                      # 1초에 440번 떨린다 = '라' 소리
-buzzer.duty(512)                      # 소리를 켠다 (듀티 50%)
+buzzer.«freq»(440)                      # 1초에 440번 떨린다 = '라' 소리
+buzzer.duty(«512»)                      # 소리를 켠다 (듀티 50%)
 sleep(0.5)
 buzzer.duty(0)                        # 소리를 끈다 (듀티 0%)`;
 
@@ -36,25 +36,25 @@ NOTES = {'도': 262, '레': 294, '미': 330, '파': 349,
 
 def tone(freq, sec):                  # freq 높이의 소리를 sec초 동안 낸다
     buzzer.freq(freq)
-    buzzer.duty(512)
-    sleep(sec)
+    buzzer.«duty»(512)
+    sleep(«sec»)
     buzzer.duty(0)
     sleep(0.05)                       # 음과 음 사이를 조금 띈다
 
 for name in ['도', '레', '미', '파', '솔', '라', '시', '높은도']:
     print(name, NOTES[name])
-    tone(NOTES[name], 0.3)`;
+    tone(«NOTES»[name], 0.3)`;
 
 const alarm = `def beep(times, freq=880, sec=0.1):   # 짧은 소리를 times번 낸다
-    for i in range(times):
+    for i in range(«times»):
         tone(freq, sec)
         sleep(sec)
 
 def alert(level):                     # 상태에 맞는 알림음
-    if level == 1:                    # 알림: 높은 소리 한 번
+    if level «==» 1:                    # 알림: 높은 소리 한 번
         beep(1, 880)
     elif level == 2:                  # 주의: 두 번
-        beep(2, 880)
+        beep(«2», 880)
     elif level == 3:                  # 경고: 낮고 긴 소리 세 번
         beep(3, 440, 0.3)
 
@@ -113,12 +113,12 @@ const ready = [
   <Callout type="warn" title="소리 실습의 약속">
     <p>서른 개의 버저가 한꺼번에 울려요. 소리를 내는 시간은 짧게 하고, <code>while True:</code>로 끝없이 울리게 하지 않아요. 확인이 끝나면 정지 단추를 눌러요.</p>
   </Callout>
-  <CodeBlock code={first} lang="python" title="학번_buzzer.py" result="'라' 높이의 소리가 0.5초 동안 나고 멈춰요." />
+  <CodeBlock code={first} blanks lang="python" title="학번_buzzer.py" result="'라' 높이의 소리가 0.5초 동안 나고 멈춰요." />
   <p>정지 단추를 눌렀는데 소리가 계속 나면 셸에 <code>buzzer.duty(0)</code>을 쳐요. 프로그램이 <code>duty(512)</code>인 채로 멈췄기 때문이에요.</p>
 
   <h2 id="scale">실습 2: 음계 내기</h2>
   <p>음마다 주파수가 정해져 있어요. 이름과 주파수를 <strong>딕셔너리</strong>에 담아 두면 이름으로 꺼내 쓸 수 있어요. 새로 적어 실행해요.</p>
-  <CodeBlock code={scale} lang="python" title="도레미파솔라시도" result="도부터 높은 도까지 차례로 소리가 나고, 셸에 음의 이름과 주파수가 나와요." />
+  <CodeBlock code={scale} blanks lang="python" title="도레미파솔라시도" result="도부터 높은 도까지 차례로 소리가 나고, 셸에 음의 이름과 주파수가 나와요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -134,7 +134,7 @@ const ready = [
 
   <h2 id="alarm">실습 3: 상태를 알리는 소리</h2>
   <p>알림음은 가락보다 <strong>횟수, 높이, 길이</strong>로 뜻을 전해요. 위 코드의 <code>for</code> 부분을 지우고 아래를 이어 적어요(<code>tone</code> 함수까지는 그대로 둬요).</p>
-  <CodeBlock code={alarm} lang="python" title="상태에 맞는 알림음" result="한 번, 두 번, 그리고 낮고 긴 소리 세 번이 1초 간격으로 차례로 나요." />
+  <CodeBlock code={alarm} blanks lang="python" title="상태에 맞는 알림음" result="한 번, 두 번, 그리고 낮고 긴 소리 세 번이 1초 간격으로 차례로 나요." />
   <p><code>def beep(times, freq=880, sec=0.1)</code>에서 <code>freq=880</code>처럼 쓴 것은 <strong>기본값</strong>이에요. <code>beep(2)</code>처럼 뒤의 값을 생략하면 880과 0.1이 쓰여요.</p>
   <p>Ⅳ단원에서는 노트북의 인공지능이 판단한 결과가 <code>alert(level)</code>의 <code>level</code>로 들어와요.</p>
 

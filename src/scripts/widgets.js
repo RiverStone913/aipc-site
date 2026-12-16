@@ -41,11 +41,17 @@ let sendState = 'idle'; // idle | ok | fail
 let sending = false;
 let flushTimer = 0;
 
-const scored = page ? $$('[data-quiz], [data-classify], [data-order], [data-fill]') : [];
+// 코드 블록의 빈칸 판([data-codefill])은 쪽의 어디에 있든 맨 뒤 번호를 받는다(빈칸 판을 더해도 앞 문항의 번호가 밀리지 않게).
+const scored = page ? [...$$('[data-quiz], [data-classify], [data-order], [data-fill]'), ...$$('[data-codefill]')] : [];
 scored.forEach((w, i) => { w.dataset.qid = `${page}-${i + 1}`; });
 
-const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : '빈칸');
-const labelOf = (w) => (w.querySelector('.widget__q')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const isCode = (w) => 'codefill' in w.dataset;
+const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : isCode(w) ? '코드 빈칸' : '빈칸');
+const labelOf = (w) => (isCode(w)
+  ? '코드 빈칸: ' + (w.closest('.code')?.querySelector('.code__bar span')?.textContent || '')
+  : w.querySelector('.widget__q')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+// 코드의 빈칸 판은 교사가 그 코드를 숨긴 동안에만 학생에게 보인다. 보이지 않고 푼 적도 없으면 "내 풀이 현황"에서 뺀다.
+const inMine = (w) => !isCode(w) || !!prog[w.dataset.qid] || w.closest('.code')?.dataset.codeState === 'closed';
 
 function enqueue(ev) {
   queue = store.json('queue', []);
@@ -108,7 +114,7 @@ function renderStatus(w) {
     el = document.createElement('p');
     el.className = 'widget__status';
     el.dataset.status = '';
-    w.appendChild(el);
+    (w.querySelector('.code__fill') || w).appendChild(el);
   }
   el.dataset.state = p.ok ? 'ok' : 'no';
   el.textContent = p.ok
@@ -127,7 +133,7 @@ function renderMine() {
     return;
   }
   if (!who) { body.innerHTML = '<p>학번을 입력하면 풀이 결과가 기록돼요.</p>'; return; }
-  const rows = scored.map((w, i) => ({ n: i + 1, id: w.dataset.qid, p: prog[w.dataset.qid] }));
+  const rows = scored.map((w, i) => ({ w, n: i + 1, id: w.dataset.qid, p: prog[w.dataset.qid] })).filter((r) => inMine(r.w));
   const tried = rows.filter((r) => r.p).length;
   const right = rows.filter((r) => r.p?.ok).length;
   const first = rows.filter((r) => r.p?.ok && r.p.tries === 1).length;
@@ -425,12 +431,15 @@ function hintsOf(inp) {
   if (n >= 4) list.push(`첫 글자와 끝 글자: ${chars[0]}${'○'.repeat(n - 2)}${chars[n - 1]}`);
   return list;
 }
-// 코드 블록의 빈칸 판([data-codefill])도 같은 방식으로 채점한다. 다만 풀이 기록에는 넣지 않는다(교사가 전체 코드를 공개하면 사라지는 문제라서).
+// 코드 블록의 빈칸 판([data-codefill])도 같은 방식으로 채점하고 풀이 기록에 넣는다.
+document.addEventListener('aipc:codes', () => renderMine()); // 교사가 코드를 숨기거나 보이게 하면 "내 풀이 현황"의 문항 수가 달라진다
 $$('[data-fill], [data-codefill]').forEach((box) => {
   const inputs = $$('input[data-answer]', box);
   const fb = box.querySelector('[data-fb]');
   const hintBox = box.querySelector('[data-hints-box]');
   const level = new Map(); // 칸마다 지금까지 연 힌트의 수
+  // 코드의 빈칸은 띄어쓰기만 봐준다. 파이썬은 대소문자(True, None)와 부호(!=, ==)가 다르면 다른 코드다.
+  const same = isCode(box) ? (s) => s.normalize('NFKC').replace(/\s+/g, '') : norm;
   const nameOf = (inp, i) => {
     const label = inp.getAttribute('aria-label') || '';
     return label && label !== '빈칸' ? label : (inputs.length > 1 ? `${i + 1}번째 빈칸` : '빈칸');
@@ -456,11 +465,11 @@ $$('[data-fill], [data-codefill]').forEach((box) => {
   box.querySelector('[data-check]')?.addEventListener('click', () => {
     let right = 0, opened = 0, empty = 0, spent = 0;
     inputs.forEach((inp) => {
-      const answers = inp.dataset.answer.split('|').map(norm);
-      const ok = answers.includes(norm(inp.value));
+      const answers = inp.dataset.answer.split('|').map(same);
+      const ok = answers.includes(same(inp.value));
       inp.dataset.state = ok ? 'ok' : 'no';
       if (ok) { right += 1; return; }
-      if (!norm(inp.value)) { empty += 1; return; }
+      if (!same(inp.value)) { empty += 1; return; }
       const lv = level.get(inp) || 0;
       if (lv < hintsOf(inp).length) { level.set(inp, lv + 1); opened += 1; } else spent += 1;
     });
@@ -471,7 +480,7 @@ $$('[data-fill], [data-codefill]').forEach((box) => {
     else if (empty) more = ' 답을 적고 확인하면, 틀린 칸의 힌트가 열려요.';
     setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.${more}`);
     renderHints();
-    if ('fill' in box.dataset) record(box, all, right, inputs.length);
+    record(box, all, right, inputs.length);
   });
   box.querySelector('[data-reset]')?.addEventListener('click', () => {
     inputs.forEach((inp) => { inp.value = ''; delete inp.dataset.state; });

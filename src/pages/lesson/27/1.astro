@@ -18,11 +18,11 @@ const goals = [
 
 const first = `import pyautogui
 
-sw, sh = pyautogui.size()             # 모니터의 가로, 세로 픽셀 수
+sw, sh = pyautogui.«size»()             # 모니터의 가로, 세로 픽셀 수
 print('화면 크기:', sw, sh)
 
-pyautogui.moveTo(sw // 2, sh // 2)    # 커서를 화면 한가운데로
-pyautogui.screenshot('test.png')      # 지금 화면을 그림 파일로 저장
+pyautogui.«moveTo»(sw // 2, sh // 2)    # 커서를 화면 한가운데로
+pyautogui.«screenshot»('test.png')      # 지금 화면을 그림 파일로 저장
 print('저장했어요.')`;
 
 const shot = `import cv2
@@ -51,15 +51,15 @@ while True:
         hand = result.multi_hand_landmarks[0]
         draw.draw_landmarks(frame, hand, mp.solutions.hands.HAND_CONNECTIONS)
         lm = hand.landmark
-        x1, y1 = int(lm[4].x * w), int(lm[4].y * h)      # 엄지 끝
+        x1, y1 = int(lm[«4»].x * w), int(lm[4].y * h)      # 엄지 끝
         x2, y2 = int(lm[8].x * w), int(lm[8].y * h)      # 검지 끝
         d = math.hypot(x2 - x1, y2 - y1)
-        pinch = d < PINCH
+        pinch = d «<» PINCH
         cv2.putText(frame, f'd {int(d)}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
-    if pinch and not was_pinch:       # 집은 순간에 한 번만
+    if pinch and «not» was_pinch:       # 집은 순간에 한 번만
         shots += 1
-        pyautogui.screenshot(f'shot_{shots}.png')
+        pyautogui.«screenshot»(f'shot_{shots}.png')
         print('갈무리:', shots)
     was_pinch = pinch
 
@@ -78,17 +78,17 @@ MARGIN = 0.2                          # 카메라 화면의 가장자리 20%는 
 SMOOTH = 0.3                          # 0에 가까울수록 부드럽고 느리게 따라온다
 cx, cy = sw // 2, sh // 2             # 지금 커서의 위치`;
 
-const mouse2 = `        tip = lm[8]
+const mouse2 = `        tip = lm[«8»]
         # 카메라 화면의 가운데 부분(0.2~0.8)을 모니터 전체(0~1)로 넓힌다
         rx = (tip.x - MARGIN) / (1 - 2 * MARGIN)
         ry = (tip.y - MARGIN) / (1 - 2 * MARGIN)
         rx = max(0.01, min(0.99, rx))                  # 모서리까지는 가지 않게 한다
         ry = max(0.01, min(0.99, ry))
 
-        tx, ty = rx * sw, ry * sh                      # 가야 할 곳
+        tx, ty = rx * «sw», ry * sh                      # 가야 할 곳
         cx = cx + (tx - cx) * SMOOTH                   # 가야 할 곳 쪽으로 조금만 다가간다
         cy = cy + (ty - cy) * SMOOTH
-        pyautogui.moveTo(int(cx), int(cy))`;
+        pyautogui.«moveTo»(int(cx), int(cy))`;
 
 const ready = [
   { title: 'pyautogui로 화면의 크기를 알아내고 커서를 움직였다', desc: '' },
@@ -105,7 +105,7 @@ const ready = [
 
   <h2 id="first">실습 1: 프로그램이 마우스를 움직이게 하기</h2>
   <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인해요. <strong>도구 → 패키지 관리</strong>에서 <code>pyautogui</code>를 찾아 설치한 뒤 아래를 실행해요.</p>
-  <CodeBlock code={first} lang="python" title="학번_auto.py" result="화면 크기가 셸에 나오고(예: 1920 1080), 커서가 화면 한가운데로 옮겨 가요. 코드 파일이 있는 폴더에 test.png가 생겨요." />
+  <CodeBlock code={first} blanks lang="python" title="학번_auto.py" result="화면 크기가 셸에 나오고(예: 1920 1080), 커서가 화면 한가운데로 옮겨 가요. 코드 파일이 있는 폴더에 test.png가 생겨요." />
   <Callout type="warn" title="프로그램이 마우스를 붙잡고 놓지 않을 때">
     <p>프로그램이 커서를 계속 옮기면 내가 마우스로 창을 닫기 어려워요. 두 가지 방법을 기억해요.</p>
     <ul>
@@ -116,7 +116,7 @@ const ready = [
 
   <h2 id="shot">실습 2: 손가락을 집어 화면 갈무리하기</h2>
   <p>엄지와 검지를 붙이는 동작(집기)을 "실행" 신호로 써요. 두 손끝의 거리는 Ⅰ-2-③에서 잰 것과 같은 방법이에요.</p>
-  <CodeBlock code={shot} lang="python" title="학번_gesture.py" result="엄지와 검지를 붙이면 그 순간의 화면이 shot_1.png, shot_2.png … 로 저장되고 shots 숫자가 올라가요." />
+  <CodeBlock code={shot} blanks lang="python" title="학번_gesture.py" result="엄지와 검지를 붙이면 그 순간의 화면이 shot_1.png, shot_2.png … 로 저장되고 shots 숫자가 올라가요." />
   <p>화면에 나오는 <code>d</code> 값을 보고 <code>PINCH</code>를 내 손에 맞게 고쳐요. 손을 폈을 때와 집었을 때의 값 사이로 정해요.</p>
   <Quiz q="if pinch and not was_pinch: 에서 'and not was_pinch'를 지우면 어떻게 될까요?" options={['갈무리가 되지 않는다', '집고 있는 동안 프레임마다 갈무리해서 파일이 수십 개 생긴다', '손을 펼 때 갈무리한다']} answer={1}>
     집고 있는 1초 동안 30번쯤 갈무리해요. "지금은 집었고 지난번에는 아니었다", 곧 <strong>집은 순간</strong>에만 한 번 실행해야 해요. 입을 벌린 횟수를 셀 때와 같은 방법이에요.
@@ -132,7 +132,7 @@ const ready = [
   <p>실습 2의 파일을 <strong>다른 이름으로 저장</strong>(<code>학번_mouse.py</code>)하고, <code>while</code> 앞에 아래를 더해요.</p>
   <CodeBlock code={mouse} lang="python" title="준비 부분에 더할 줄" />
   <p>손을 찾았을 때의 부분에서 <code>lm = hand.landmark</code> 아래에 이어 적어요(집기를 계산하는 줄은 그대로 둬요).</p>
-  <CodeBlock code={mouse2} lang="python" title="손끝 → 커서" result="검지 끝을 움직이면 커서가 부드럽게 따라와요. 손을 카메라 화면의 가운데 부분에서만 움직여도 모니터의 끝까지 가요." />
+  <CodeBlock code={mouse2} blanks lang="python" title="손끝 → 커서" result="검지 끝을 움직이면 커서가 부드럽게 따라와요. 손을 카메라 화면의 가운데 부분에서만 움직여도 모니터의 끝까지 가요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>

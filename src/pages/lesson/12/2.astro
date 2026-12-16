@@ -17,19 +17,19 @@ const goals = [
 ];
 
 const hold = `        if good:
-            bad_frames = 0
+            bad_frames = «0»
         else:
-            bad_frames += 1                        # 기운 채로 이어진 프레임 수
+            bad_frames «+=» 1                        # 기운 채로 이어진 프레임 수
 
-        warn = bad_frames >= HOLD_FRAMES           # 충분히 오래 기울었을 때만 경고
+        warn = bad_frames «>=» HOLD_FRAMES           # 충분히 오래 기울었을 때만 경고
         if warn:
             cv2.putText(frame, 'SIT UP STRAIGHT!', (20, 130),
                         cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)`;
 
-const beep = `        now = time.time()
+const beep = `        now = time.«time»()
         if warn and now - last_beep >= BEEP_GAP:   # 마지막 알림에서 충분히 지났을 때만
-            winsound.Beep(880, 200)                # 880Hz의 소리를 0.2초
-            last_beep = now`;
+            winsound.«Beep»(880, 200)                # 880Hz의 소리를 0.2초
+            last_beep = «now»`;
 
 const hangul = `from PIL import Image, ImageDraw, ImageFont
 
@@ -65,7 +65,7 @@ const ready = [
   <CodeBlock code={`HOLD_FRAMES = 60       # 이만큼 넘게 이어져야 경고 (1초에 30프레임쯤이면 2초)
 bad_frames = 0`} lang="python" title="준비 부분에 더할 줄: 경고 기준" />
   <p><code>GOOD</code> / <code>TILTED</code>를 쓰는 줄 아래에 이어서 적어요.</p>
-  <CodeBlock code={hold} lang="python" title="이어진 프레임 수로 경고하기" result="기울인 채로 2초쯤 있으면 빨간 경고 글자가 나오고, 바로 앉으면 사라져요." />
+  <CodeBlock code={hold} blanks lang="python" title="이어진 프레임 수로 경고하기" result="기울인 채로 2초쯤 있으면 빨간 경고 글자가 나오고, 바로 앉으면 사라져요." />
   <Quiz q="기운 채로 50프레임이 지났을 때 잠깐 바르게 앉았다가 다시 기울였어요. bad_frames는?" options={['50에서 이어서 센다', '0부터 다시 센다', '60이 된다']} answer={1}>
     바르게 앉은 순간 bad_frames가 0이 돼요. "끊기지 않고 이어진" 프레임만 세는 것이에요.
   </Quiz>
@@ -78,7 +78,7 @@ import winsound`} lang="python" title="불러오기 부분에 더할 줄" />
   <CodeBlock code={`BEEP_GAP = 5           # 알림 사이의 간격(초)
 last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="준비 부분에 더할 줄: 알림 간격" />
   <p>경고 글자를 쓰는 줄 아래(<code>if warn:</code>의 바깥, 같은 들여쓰기)에 이어서 적어요.</p>
-  <CodeBlock code={beep} lang="python" title="간격을 두고 소리 내기" result="경고가 뜨면 '삑' 소리가 나고, 계속 기울어 있으면 5초마다 한 번씩 다시 나요." />
+  <CodeBlock code={beep} blanks lang="python" title="간격을 두고 소리 내기" result="경고가 뜨면 '삑' 소리가 나고, 계속 기울어 있으면 5초마다 한 번씩 다시 나요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>

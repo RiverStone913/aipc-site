@@ -19,7 +19,7 @@ const face = `import cv2
 import mediapipe as mp
 
 mp_face = mp.solutions.face_mesh
-face_mesh = mp_face.FaceMesh(max_num_faces=1)
+face_mesh = mp_face.«FaceMesh»(max_num_faces=1)
 cap = cv2.VideoCapture(0)
 
 while True:
@@ -32,9 +32,9 @@ while True:
     result = face_mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
     if result.multi_face_landmarks:
-        lm = result.multi_face_landmarks[0].landmark
+        lm = result.multi_face_landmarks[«0»].landmark
         for p in lm:                                   # 모든 랜드마크에 작은 점
-            cv2.circle(frame, (int(p.x * w), int(p.y * h)), 1, (0, 255, 0), -1)
+            cv2.circle(frame, (int(p.x * w), int(p.y * «h»)), 1, (0, 255, 0), -1)
 
     cv2.imshow('Face', frame)
 
@@ -44,11 +44,11 @@ while True:
 cap.release()
 cv2.destroyAllWindows()`;
 
-const pick = `        SHOW = [1, 33, 263]                            # 크게 보여 줄 번호
-        for i in SHOW:
+const pick = `        SHOW = [«1», 33, 263]                            # 크게 보여 줄 번호
+        for i in «SHOW»:
             x, y = int(lm[i].x * w), int(lm[i].y * h)
             cv2.circle(frame, (x, y), 6, (0, 0, 255), -1)
-            cv2.putText(frame, str(i), (x + 8, y - 8),
+            cv2.putText(frame, «str»(i), (x + 8, y - 8),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)`;
 
 const ready = [
@@ -71,7 +71,7 @@ const ready = [
 
   <h2 id="face">실습 1: 얼굴 랜드마크 찍기</h2>
   <p>새 파일에 아래 코드를 적고 <code>학번_face.py</code>로 저장해 실행해요.</p>
-  <CodeBlock code={face} lang="python" title="얼굴 랜드마크 468개" result="얼굴 위에 작은 초록 점이 빽빽하게 찍히고, 얼굴을 움직이면 따라 움직여요." />
+  <CodeBlock code={face} blanks lang="python" title="얼굴 랜드마크 468개" result="얼굴 위에 작은 초록 점이 빽빽하게 찍히고, 얼굴을 움직이면 따라 움직여요." />
 
   <h3>손 코드와 견주기</h3>
   <p>코드의 뼈대는 손을 찾을 때와 같아요. 이름 몇 개만 달라졌어요.</p>
@@ -94,7 +94,7 @@ const ready = [
 
   <h2 id="number">실습 2: 번호로 한 점 골라내기</h2>
   <p>468개를 다 외울 수는 없어요. 필요한 번호만 알면 돼요. <code>for p in lm:</code> 반복문 <strong>아래</strong>(같은 들여쓰기)에 아래 코드를 더해요.</p>
-  <CodeBlock code={pick} lang="python" title="고른 번호만 크게 표시하기" result="코끝과 양쪽 눈의 바깥 끝에 빨간 점과 번호가 나와요." />
+  <CodeBlock code={pick} blanks lang="python" title="고른 번호만 크게 표시하기" result="코끝과 양쪽 눈의 바깥 끝에 빨간 점과 번호가 나와요." />
   <p>이 소단원에서 쓰는 번호예요. <code>SHOW</code>의 번호를 바꿔 가며 하나씩 확인해 봐요.</p>
   <div class="table-wrap">
     <table>

@@ -19,12 +19,12 @@ const goals = [
 const maptest = `from mg90s_servo import MG90S_SERVO, map
 
 print(map(0, 0, 100, 30, 150))        # 30
-print(map(50, 0, 100, 30, 150))       # 90
+print(«map»(50, 0, 100, 30, 150))       # 90
 print(map(100, 0, 100, 30, 150))      # 150
 print(map(25, 0, 100, 150, 30))       # 120  (끝 값을 바꿔 적으면 방향이 뒤집힌다)
 
-servo_x = MG90S_SERVO(signal_pin=25)
-servo_x.rotate(90)                    # 가운데로`;
+servo_x = MG90S_SERVO(signal_pin=«25»)
+servo_x.«rotate»(90)                    # 가운데로`;
 
 const esp = `import ESP32BLE
 from machine import Pin, SoftI2C
@@ -55,9 +55,9 @@ while True:
                 px = int(parts[1])
                 py = int(parts[2])
 
-                angle_x = map(px, 0, 100, PAN_MIN, PAN_MAX)      # 0~100 → 각도
-                angle_y = map(py, 0, 100, TILT_MIN, TILT_MAX)
-                servo_x.rotate(angle_x)
+                angle_x = «map»(px, 0, 100, PAN_MIN, PAN_MAX)      # 0~100 → 각도
+                angle_y = map(py, 0, 100, «TILT_MIN», TILT_MAX)
+                servo_x.«rotate»(angle_x)
                 servo_y.rotate(angle_y)
 
                 lcd.setcursor(0, 0)
@@ -126,12 +126,12 @@ const ready = [
     </table>
   </div>
   <p>Ⅳ단원에서는 서보모터 라이브러리로 <code>mg90s_servo.py</code>를 써요. Ⅱ-2-④에서 쓴 것과 쓰는 방법이 같고(<code>.rotate(각도)</code>), 범위를 바꾸는 <code>map</code> 함수가 함께 들어 있어요. 클래스룸에서 내려받아 <strong>MicroPython 장치</strong>에 저장한 뒤, 셸이나 새 파일에서 확인해요.</p>
-  <CodeBlock code={maptest} lang="python" title="map 확인하기" result="30, 90, 150, 120이 차례로 나오고 좌우 서보모터가 가운데로 가요." />
+  <CodeBlock code={maptest} blanks lang="python" title="map 확인하기" result="30, 90, 150, 120이 차례로 나오고 좌우 서보모터가 가운데로 가요." />
   <Memo id="d35p1-limit" label="Ⅱ-2-④에서 잰, 내 받침대가 움직여도 되는 범위를 다시 확인해 적어요. 받침대가 달라졌다면 다시 재요." rows={2} placeholder={`좌우: 도 ~ 도\n위아래: 도 ~ 도`} />
 
   <h2 id="code">실습 2: 커서를 따라 움직이기</h2>
   <p>지난 시간의 <code>학번_recv_lcd.py</code>를 바탕으로 고쳐요. <code>PAN_MIN</code> 등 네 값은 방금 적은 내 범위로 바꿔요.</p>
-  <CodeBlock code={esp} lang="python" title="학번_follow1.py → 보드에는 main.py로" result="서보모터가 가운데로 간 뒤 기다려요. 노트북의 마우스 프로그램을 실행하면 커서를 따라 받침대가 움직여요." />
+  <CodeBlock code={esp} blanks lang="python" title="학번_follow1.py → 보드에는 main.py로" result="서보모터가 가운데로 간 뒤 기다려요. 노트북의 마우스 프로그램을 실행하면 커서를 따라 받침대가 움직여요." />
   <p><strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장하고 EN 단추를 누른 뒤, 인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔 <code>학번_facemouse4.py</code>를 실행해요.</p>
   <Callout title="범위를 map에 맡기면 안전해요">
     <p>받는 값이 0~100이면 <code>map</code>의 결과는 반드시 <code>PAN_MIN</code>~<code>PAN_MAX</code> 안에 있어요. 서보모터가 걸릴 일이 없어요. 범위를 코드의 맨 위에 <strong>이름 붙인 값</strong>으로 모아 두었기 때문에, 받침대가 바뀌면 그 네 값만 고치면 돼요.</p>

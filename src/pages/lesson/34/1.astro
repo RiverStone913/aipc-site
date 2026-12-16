@@ -30,18 +30,18 @@ lcd.putstr('BLE waiting...')
 clicks = 0                            # 받은 클릭의 수
 
 while True:
-    data = ble.read()
+    data = ble.«read»()
     if data:
         try:
-            parts = data.split(',')                     # 'DATA,62,40,0,1'
-            if len(parts) == 5 and parts[0] == 'DATA':
+            parts = data.«split»(',')                     # 'DATA,62,40,0,1'
+            if len(parts) == «5» and parts[0] == 'DATA':
                 px = int(parts[1])                      # 커서의 가로 위치 0~100
                 py = int(parts[2])                      # 커서의 세로 위치 0~100
                 d_click = int(parts[3])                 # 더블 클릭이면 1
                 r_click = int(parts[4])                 # 오른쪽 클릭이면 1
 
                 if d_click or r_click:
-                    clicks += 1
+                    clicks «+=» 1
                     print('클릭:', data)
 
                 lcd.setcursor(0, 0)
@@ -59,23 +59,23 @@ SEND_GAP = 0.1                        # 위치를 보내는 간격(초)
 
 ble = None
 try:
-    ble = bluetooth.init(ADDR)        # 연결을 시도한다
+    ble = bluetooth.«init»(ADDR)        # 연결을 시도한다
 except Exception as e:
     print('블루투스를 쓸 수 없어요:', e)
 
 
 def send_state(px, py, d_click, r_click):
     """연결되어 있을 때만, 정한 형식의 글자로 보낸다."""
-    if ble and ble.connected:
-        ble.send(f'DATA,{px},{py},{d_click},{r_click}')`;
+    if ble and ble.«connected»:
+        ble.«send»(f'DATA,{px},{py},{d_click},{r_click}')`;
 
 const add2 = `last_send = 0                         # 마지막으로 보낸 시각`;
 
 const add3 = `            px = int(cx / sw * 100)                  # 커서의 위치를 0~100으로
             py = int(cy / sh * 100)
-            if d_click or r_click or now - last_send >= SEND_GAP:
-                last_send = now
-                send_state(px, py, d_click, r_click)`;
+            if d_click or r_click or now - last_send «>=» SEND_GAP:
+                last_send = «now»
+                «send_state»(px, py, d_click, r_click)`;
 
 const add4 = `if ble and ble.connected:
     ble.disconnect()`;
@@ -128,17 +128,17 @@ const ready = [
 
   <h2 id="esp">실습 1: 보드 — 받아서 LCD에 보여 주기</h2>
   <p>USB를 뽑고 LCD를 실드의 <strong>I2C 자리</strong>에 꽂아요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고, 보드 안에 <code>ESP32BLE.py</code>와 <code>i2c_lcd.py</code>가 있는지 확인해요.</p>
-  <CodeBlock code={esp} lang="python" title="학번_recv_lcd.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 셸에 나온 블루투스 주소를 확인해요." />
+  <CodeBlock code={esp} blanks lang="python" title="학번_recv_lcd.py → 보드에는 main.py로" result="LCD에 'BLE waiting...'이 나와요. 셸에 나온 블루투스 주소를 확인해요." />
   <p>Ⅲ-1-③ 2차시의 코드와 뼈대가 같아요. <strong>나누기 → 형식 확인 → 숫자로 바꾸기</strong>이고, 조각의 수만 3에서 5로 늘었어요. <strong>이 컴퓨터</strong>에 저장하고, <strong>MicroPython 장치</strong>에 <code>main.py</code>로 저장한 뒤 EN 단추를 눌러요.</p>
 
   <h2 id="pc">실습 2: 노트북 — 마우스에 블루투스 더하기</h2>
   <p>인터프리터를 <strong>로컬 Python 3</strong>으로 바꿔요. <code>학번_facemouse3.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_facemouse4.py</code>)하고, <code>bluetooth.py</code>를 같은 폴더에 둬요. 더할 곳은 네 군데예요.</p>
   <p><strong>① 맨 위</strong>, 다른 <code>import</code>와 상수 아래에 더해요.</p>
-  <CodeBlock code={add1} lang="python" title="더할 것 ①: 연결과 보내는 함수" />
+  <CodeBlock code={add1} blanks lang="python" title="더할 것 ①: 연결과 보내는 함수" />
   <p><strong>② <code>while</code> 앞</strong>, 상태 변수들 아래에 더해요.</p>
   <CodeBlock code={add2} lang="python" title="더할 것 ②" />
   <p><strong>③ 커서를 움직이는 부분의 바로 아래</strong>(<code>if state == 'open':</code> 덩어리가 끝난 뒤, 같은 깊이)에 더해요.</p>
-  <CodeBlock code={add3} lang="python" title="더할 것 ③: 보내기" result="얼굴을 움직이면 LCD의 X, Y가 바뀌고, 눈을 감아 클릭하면 N이 올라가요." />
+  <CodeBlock code={add3} blanks lang="python" title="더할 것 ③: 보내기" result="얼굴을 움직이면 LCD의 X, Y가 바뀌고, 눈을 감아 클릭하면 N이 올라가요." />
   <p><strong>④ 맨 아래</strong>, <code>cap.release()</code> 앞에 더해요.</p>
   <CodeBlock code={add4} lang="python" title="더할 것 ④: 끝낼 때 연결 끊기" />
   <Callout title="왜 연결을 확인하고 보낼까">

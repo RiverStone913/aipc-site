@@ -20,7 +20,7 @@ import mediapipe as mp
 
 L_EYE = [33, 160, 158, 133, 153, 144]       # 화면 왼쪽에 보이는 눈의 여섯 점
 R_EYE = [362, 385, 387, 263, 373, 380]      # 화면 오른쪽에 보이는 눈의 여섯 점
-NOSE = 6                                    # 두 눈 사이의 콧등
+NOSE = «6»                                    # 두 눈 사이의 콧등
 
 face_mesh = mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True)
 cap = cv2.VideoCapture(0)
@@ -36,12 +36,12 @@ while True:
     if result.multi_face_landmarks:
         lm = result.multi_face_landmarks[0].landmark
 
-        for i in L_EYE:
+        for i in «L_EYE»:
             cv2.circle(frame, (int(lm[i].x * w), int(lm[i].y * h)), 2, (255, 255, 0), -1)
         for i in R_EYE:
             cv2.circle(frame, (int(lm[i].x * w), int(lm[i].y * h)), 2, (0, 255, 255), -1)
 
-        nx, ny = int(lm[NOSE].x * w), int(lm[NOSE].y * h)
+        nx, ny = int(lm[NOSE].«x» * w), int(lm[NOSE].y * h)
         cv2.circle(frame, (nx, ny), 6, (0, 255, 0), -1)
         cv2.putText(frame, f'nose {nx},{ny}', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
@@ -97,7 +97,7 @@ const ready = [
   <h2 id="points">실습: 쓸 점만 골라 표시하기</h2>
   <p>Ⅰ-3-①에서 얼굴의 랜드마크 468개를 모두 그려 봤어요. 이번에는 필요한 점만 골라요. <strong>콧등</strong>(6번)은 커서의 위치를 정하는 데, <strong>눈 둘레의 여섯 점</strong>은 눈을 감았는지 알아내는 데 써요.</p>
   <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인하고 실행해요.</p>
-  <CodeBlock code={code} lang="python" title="학번_facepoints.py" result="두 눈의 둘레에 점이 여섯 개씩, 두 눈 사이의 콧등에 초록 점이 하나 찍혀요. 화면 왼쪽 위에 콧등의 좌표가 나와요." />
+  <CodeBlock code={code} blanks lang="python" title="학번_facepoints.py" result="두 눈의 둘레에 점이 여섯 개씩, 두 눈 사이의 콧등에 초록 점이 하나 찍혀요. 화면 왼쪽 위에 콧등의 좌표가 나와요." />
   <Callout title="왜 코끝이 아니라 콧등일까">
     <p>코끝(1번)은 고개를 조금만 돌려도 크게 움직이고, 고개를 숙이면 위치가 많이 달라져요. 두 눈 사이의 콧등(6번)은 얼굴의 한가운데에 있고 표정을 지어도 거의 움직이지 않아요. 눈을 감거나 입을 벌려도 흔들리지 않는 점이라야 커서가 안정돼요.</p>
   </Callout>

@@ -28,16 +28,16 @@ const cam = `# 1. 라이브러리 불러오기
 import cv2
 
 # 2. 준비: 0번 카메라와 연결하기
-cap = cv2.VideoCapture(0)
+cap = cv2.«VideoCapture»(0)
 
 # 3. 되풀이: 한 장 읽고, 한 장 보여 주기
 while True:
-    ok, frame = cap.read()
+    ok, frame = cap.«read»()
     if not ok:
         print('카메라에서 영상을 읽지 못했어요.')
         break
 
-    cv2.imshow('Camera', frame)
+    cv2.«imshow»('Camera', frame)
 
     if cv2.waitKey(1) == ord('q'):
         break
@@ -117,7 +117,7 @@ MediaPipe `} />
 
   <h2 id="cam">실습 2: 웹캠 영상 띄우기</h2>
   <p>새 파일을 만들고(<strong>파일 → 새 파일</strong>) 아래 코드를 적어 <code>학번_camera.py</code>로 저장한 뒤 실행해요.</p>
-  <CodeBlock code={cam} lang="python" title="웹캠 영상 띄우기" result="'Camera'라는 창이 뜨고 웹캠 영상이 보여요. 영상 창을 한 번 누른 뒤 q 키를 누르면 끝나요." />
+  <CodeBlock code={cam} blanks lang="python" title="웹캠 영상 띄우기" result="'Camera'라는 창이 뜨고 웹캠 영상이 보여요. 영상 창을 한 번 누른 뒤 q 키를 누르면 끝나요." />
 
   <h3>코드 읽기</h3>
   <p>앞으로 만드는 프로그램은 거의 모두 이 네 부분으로 되어 있어요. 손을 알아보는 코드도, 얼굴을 알아보는 코드도 3번 안에 몇 줄이 더 들어갈 뿐이에요.</p>

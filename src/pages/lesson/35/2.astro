@@ -57,14 +57,14 @@ while True:
 
                 new_x = map(px, 0, 100, PAN_MIN, PAN_MAX)
                 new_y = map(py, 0, 100, TILT_MIN, TILT_MAX)
-                if abs(new_x - angle_x) >= STEP_MIN:          # ① 충분히 바뀌었을 때만 움직인다
+                if «abs»(new_x - angle_x) >= STEP_MIN:          # ① 충분히 바뀌었을 때만 움직인다
                     angle_x = new_x
                     servo_x.rotate(angle_x)
-                if abs(new_y - angle_y) >= STEP_MIN:
+                if abs(new_y - angle_y) «>=» STEP_MIN:
                     angle_y = new_y
                     servo_y.rotate(angle_y)
 
-                if ticks_diff(now, last_lcd) >= LCD_GAP:      # ② LCD는 0.5초에 한 번만 고친다
+                if «ticks_diff»(now, last_lcd) >= LCD_GAP:      # ② LCD는 0.5초에 한 번만 고친다
                     last_lcd = now
                     lcd.setcursor(0, 0)
                     lcd.putstr('X:' + str(px) + ' Y:' + str(py) + '    ')
@@ -73,7 +73,7 @@ while True:
         except Exception as e:
             print('처리 못 함:', data, e)
     elif not lost and ticks_diff(now, last_data) > LOST:      # ③ 신호가 끊기면 가운데로
-        lost = True
+        lost = «True»
         angle_x, angle_y = 90, 90
         servo_x.rotate(angle_x)
         servo_y.rotate(angle_y)
@@ -115,7 +115,7 @@ const ready = [
 
   <h2 id="code">실습 1: 세 가지를 고친 코드</h2>
   <p>지난 시간의 <code>학번_follow1.py</code>를 <strong>다른 이름으로 저장</strong>(<code>학번_follow2.py</code>)하고 고쳐요. 방향을 뒤집었던 사람은 <code>map</code>의 범위를 그대로 유지해요.</p>
-  <CodeBlock code={esp} lang="python" title="학번_follow2.py → 보드에는 main.py로" result="받침대가 차분하게 따라와요. 노트북 프로그램을 끝내면 2초 뒤 가운데로 돌아가요." />
+  <CodeBlock code={esp} blanks lang="python" title="학번_follow2.py → 보드에는 main.py로" result="받침대가 차분하게 따라와요. 노트북 프로그램을 끝내면 2초 뒤 가운데로 돌아가요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>

@@ -16,7 +16,7 @@ const goals = [
   '거리를 0~100의 값으로 바꾸고, 기준값을 정해 동작을 판단할 수 있다.',
 ];
 
-const dist = `import math
+const dist = `import «math»
 import cv2
 import mediapipe as mp
 
@@ -41,9 +41,9 @@ while True:
 
         x1, y1 = int(lm[4].x * w), int(lm[4].y * h)     # 엄지 끝
         x2, y2 = int(lm[8].x * w), int(lm[8].y * h)     # 검지 끝
-        d = int(math.hypot(x2 - x1, y2 - y1))           # 두 점 사이의 거리
+        d = int(math.«hypot»(x2 - x1, y2 - «y1»))           # 두 점 사이의 거리
 
-        cv2.line(frame, (x1, y1), (x2, y2), (0, 255, 255), 3)
+        cv2.«line»(frame, (x1, y1), (x2, y2), (0, 255, 255), 3)
         cv2.putText(frame, f'd = {d}', (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
 
@@ -58,15 +58,15 @@ cv2.destroyAllWindows()`;
 const circle = `        cv2.circle(frame, (w // 2, h // 2), d, (0, 255, 0), 3)`;
 
 const level = `        D_MIN, D_MAX = 30, 200                          # 내가 잰 값으로 바꾼다
-        level = int((d - D_MIN) / (D_MAX - D_MIN) * 100)
-        level = max(0, min(100, level))                 # 0~100을 벗어나면 잘라 낸다
+        level = int((d - «D_MIN») / (D_MAX - D_MIN) * 100)
+        level = «max»(0, min(100, level))                 # 0~100을 벗어나면 잘라 낸다
 
         cv2.rectangle(frame, (20, 60), (20 + level * 3, 90), (0, 255, 0), -1)
         cv2.rectangle(frame, (20, 60), (320, 90), (255, 255, 255), 2)
         cv2.putText(frame, f'{level}', (330, 85),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
 
-        if d < 40:                                      # 기준값: 두 손끝이 붙었다고 볼 거리
+        if d «<|<=» 40:                                      # 기준값: 두 손끝이 붙었다고 볼 거리
             cv2.putText(frame, 'PINCH', (20, 140),
                         cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)`;
 
@@ -93,7 +93,7 @@ const ready = [
 
   <h2 id="dist">실습 1: 거리 재기</h2>
   <p>새 파일에 아래 코드를 적고 <code>학번_distance.py</code>로 저장해 실행해요.</p>
-  <CodeBlock code={dist} lang="python" title="엄지 끝과 검지 끝 사이의 거리" result="두 손끝을 잇는 노란 선과 d 값이 나와요. 벌리고 모으며 숫자가 어떻게 변하는지 봐요." />
+  <CodeBlock code={dist} blanks lang="python" title="엄지 끝과 검지 끝 사이의 거리" result="두 손끝을 잇는 노란 선과 d 값이 나와요. 벌리고 모으며 숫자가 어떻게 변하는지 봐요." />
   <Callout type="warn" title="픽셀로 바꾼 다음에 거리를 재요">
     <p>랜드마크의 x, y는 0~1의 비율이에요. 비율 그대로 거리를 재면 화면의 가로와 세로 길이가 다르기 때문에 같은 간격이 방향에 따라 다른 값으로 나와요. 가로와 세로 크기를 곱해 픽셀로 바꾼 뒤에 재요.</p>
   </Callout>
@@ -109,7 +109,7 @@ const ready = [
   <p>d 값은 사람마다, 카메라와의 거리마다 달라요. 다른 장치에 넘겨주려면 "0에서 100 사이"처럼 범위를 맞춰 두는 것이 편해요. 가장 작을 때를 0, 가장 클 때를 100으로 삼아요.</p>
   <p class="formula"><strong>단계 = (d − 최소) ÷ (최대 − 최소) × 100</strong></p>
   <p>원을 그리는 줄 아래에 이어서 적어요. <code>D_MIN</code>과 <code>D_MAX</code>에는 위에서 내가 잰 값을 넣어요.</p>
-  <CodeBlock code={level} lang="python" title="단계 막대와 PINCH 판단" result="막대가 손끝의 거리에 따라 늘었다 줄었다 해요. 두 손끝을 붙이면 PINCH가 나와요." />
+  <CodeBlock code={level} blanks lang="python" title="단계 막대와 PINCH 판단" result="막대가 손끝의 거리에 따라 늘었다 줄었다 해요. 두 손끝을 붙이면 PINCH가 나와요." />
   <Quiz q="D_MIN이 30, D_MAX가 200일 때 d가 115이면 단계는?" options={['25', '50', '58', '115']} answer={1}>
     (115 − 30) ÷ (200 − 30) × 100 = 85 ÷ 170 × 100 = 50이에요. 최소와 최대의 한가운데라서 50이 나와요.
   </Quiz>

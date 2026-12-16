@@ -20,7 +20,7 @@ import mediapipe as mp
 
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
-pose = mp_pose.Pose()
+pose = mp_pose.«Pose»()
 cap = cv2.VideoCapture(0)
 
 while True:
@@ -33,7 +33,7 @@ while True:
     result = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
     if result.pose_landmarks:                       # 몸은 한 사람만 찾는다
-        mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+        mp_drawing.«draw_landmarks»(frame, result.pose_landmarks, mp_pose.«POSE_CONNECTIONS»)
         lm = result.pose_landmarks.landmark
 
     cv2.imshow('Pose', frame)
@@ -45,12 +45,12 @@ cap.release()
 cv2.destroyAllWindows()`;
 
 const raise = `        # 손목(15, 16)이 어깨(11, 12)보다 위에 있으면 손을 든 것
-        a_up = lm[15].y < lm[11].y
-        b_up = lm[16].y < lm[12].y
+        a_up = lm[15].y «<» lm[11].y
+        b_up = lm[16].y < lm[«12»].y
 
-        if a_up and b_up:
+        if a_up «and» b_up:
             text = 'BOTH HANDS UP'
-        elif a_up or b_up:
+        elif a_up «or» b_up:
             text = 'ONE HAND UP'
         else:
             text = 'DOWN'
@@ -86,7 +86,7 @@ const ready = [
 
   <h2 id="pose">실습 1: 몸의 랜드마크 그리기</h2>
   <p>새 파일에 아래 코드를 적고 <code>학번_pose.py</code>로 저장해 실행해요. 의자를 조금 뒤로 빼서 <strong>상반신이 화면에 다 들어오게</strong> 앉아요.</p>
-  <CodeBlock code={pose} lang="python" title="몸의 랜드마크 33개" result="얼굴, 어깨, 팔, 몸통 위에 점과 연결선이 그려져요." />
+  <CodeBlock code={pose} blanks lang="python" title="몸의 랜드마크 33개" result="얼굴, 어깨, 팔, 몸통 위에 점과 연결선이 그려져요." />
   <h3>자주 쓰는 번호</h3>
   <p>몸의 랜드마크는 좌우가 한 쌍씩이에요. 홀수 번호와 짝수 번호가 서로 반대쪽이에요.</p>
   <div class="table-wrap">
@@ -110,7 +110,7 @@ const ready = [
   <p>손을 들면 손목이 어깨보다 위로 올라가요. 화면 좌표에서 "위"는 y가 작은 쪽이었어요. Ⅰ-2-②에서 손가락을 폈는지 볼 때와 같은 방법이에요.</p>
   <p class="formula"><strong>손을 들었다 = 손목의 y &lt; 어깨의 y</strong></p>
   <p><code>lm = result.pose_landmarks.landmark</code> 아래에 이어서 적어요.</p>
-  <CodeBlock code={raise} lang="python" title="손 들기 판단" result="두 손을 들면 BOTH HANDS UP, 한 손만 들면 ONE HAND UP, 내리면 DOWN이 나와요." />
+  <CodeBlock code={raise} blanks lang="python" title="손 들기 판단" result="두 손을 들면 BOTH HANDS UP, 한 손만 들면 ONE HAND UP, 내리면 DOWN이 나와요." />
   <p><code>and</code>는 둘 다 맞을 때, <code>or</code>는 하나라도 맞을 때 참이에요. 둘 다 든 경우를 먼저 물어봐야 해요.</p>
   <Quiz q="if의 순서를 바꿔 'a_up or b_up'을 먼저 물어보면 두 손을 들었을 때 무엇이 나올까요?" options={['BOTH HANDS UP', 'ONE HAND UP', 'DOWN']} answer={1}>
     두 손을 들면 "하나라도 들었다"도 참이에요. 먼저 물어본 조건에 걸려서 ONE HAND UP이 나오고 아래 조건은 보지 않아요. 더 좁은 조건을 먼저 물어봐야 해요.

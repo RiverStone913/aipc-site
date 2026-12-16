@@ -40,10 +40,10 @@ while True:
 
     detected = result.detections is not None      # 이번 프레임에 얼굴이 있는가
 
-    if detected != face_present:            # 상태가 바뀐 순간에만 보낸다
+    if detected «!=» face_present:            # 상태가 바뀐 순간에만 보낸다
         face_present = detected
         if detected:
-            uart.write('a\\n'.encode())
+            uart.«write»('a\\n'.«encode»())
             print('얼굴 나타남 → a')
         else:
             uart.write('b\\n'.encode())
@@ -69,21 +69,21 @@ const espcount = `    if uart.any():
         data = uart.readline().decode().strip()
         print('받음:', data)
         try:
-            n = int(data)                   # 글자 → 숫자. 숫자가 아니면 오류가 난다
+            n = «int»(data)                   # 글자 → 숫자. 숫자가 아니면 오류가 난다
             show_count(n, (0, 40, 40))
-        except ValueError:
+        «except» «ValueError»:
             print('숫자가 아님:', data)      # 오류가 나도 멈추지 않고 넘어간다`;
 
 const pccount = `    count = 0
     if result.multi_hand_landmarks:
         lm = result.multi_hand_landmarks[0].landmark
         for tip in [8, 12, 16, 20]:         # 검지, 중지, 약지, 새끼의 끝
-            if lm[tip].y < lm[tip - 2].y:   # 끝이 두 마디 아래 관절보다 위에 있으면 편 것
-                count += 1
+            if lm[tip].y «<» lm[tip - 2].y:   # 끝이 두 마디 아래 관절보다 위에 있으면 편 것
+                count «+=» 1
 
-    if count != prev_count:                 # 개수가 바뀐 순간에만 보낸다
+    if count «!=» prev_count:                 # 개수가 바뀐 순간에만 보낸다
         prev_count = count
-        uart.write((str(count * 3) + '\\n').encode())   # 손가락 하나에 LED 3개
+        uart.write((«str»(count * 3) + '\\n').encode())   # 손가락 하나에 LED 3개
         print('보냄:', count * 3)`;
 
 const ready = [
@@ -103,7 +103,7 @@ const ready = [
 
   <h2 id="face">실습 1: 얼굴이 보이면 켜기</h2>
   <p>얼굴이 있는지만 알면 되므로, 랜드마크 468개를 찾는 페이스 메시 대신 더 가벼운 <strong>얼굴 감지</strong>(Face Detection) 모델을 써요. 이 모델은 얼굴마다 <strong>경계 상자</strong> 하나를 돌려줘요. Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인하고 새 파일에 적어요.</p>
-  <CodeBlock code={face} lang="python" title="학번_face_pc.py" result="얼굴이 화면에 들어오면 초록 상자가 그려지고 LED 링이 켜져요. 손으로 카메라를 가리면 꺼져요." />
+  <CodeBlock code={face} blanks lang="python" title="학번_face_pc.py" result="얼굴이 화면에 들어오면 초록 상자가 그려지고 LED 링이 켜져요. 손으로 카메라를 가리면 꺼져요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -127,10 +127,10 @@ const ready = [
   <h2 id="count">실습 2: 켜고 끄기에서 값으로</h2>
   <p>a와 b는 두 가지 상태만 전해요. 이번에는 <strong>숫자</strong>를 보내요. 편 손가락의 수에 따라 LED가 켜지는 개수가 달라지게 해요.</p>
   <p>먼저 보드 쪽이에요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고 지난 시간의 <code>학번_uart_esp.py</code>를 열어요. Ⅱ-1-⑤의 <code>show_count</code> 함수를 <code>fill</code> 아래에 붙여 넣고, <code>while True:</code> 안의 <code>if uart.any():</code> 부분을 아래로 바꿔요.</p>
-  <CodeBlock code={espcount} lang="python" title="학번_count_esp.py → 보드에는 main.py로" />
+  <CodeBlock code={espcount} blanks lang="python" title="학번_count_esp.py → 보드에는 main.py로" />
   <p><code>try</code>와 <code>except</code>는 Ⅰ-4-③에서 썼어요. 통신에서는 글자가 깨지거나 엉뚱한 것이 올 수 있어요. <code>int('a')</code>처럼 숫자로 바꿀 수 없는 글자가 오면 프로그램이 오류로 멈춰 버리는데, 보드의 프로그램이 멈추면 다시 켜기 전까지 아무것도 못 해요. 그래서 <strong>오류가 날 수 있는 줄을 try로 감싸</strong> 넘어가게 해요. <code>main.py</code>로 다시 저장하고 EN 단추를 눌러요.</p>
   <p>다음은 노트북 쪽이에요. 인터프리터를 <strong>로컬 Python 3</strong>으로 바꾸고, Ⅰ-2-①의 손 랜드마크 코드에 시리얼 준비(<code>import serial</code>부터 <code>time.sleep(2)</code>까지)를 더해요. <code>while</code> 앞에 <code>prev_count = -1</code>을 적고, 손을 찾는 줄 아래를 이렇게 써요.</p>
-  <CodeBlock code={pccount} lang="python" title="학번_count_pc.py (되풀이 안)" result="손가락을 하나 펼 때마다 LED가 3개씩 더 켜져요. 주먹을 쥐면 모두 꺼져요." />
+  <CodeBlock code={pccount} blanks lang="python" title="학번_count_pc.py (되풀이 안)" result="손가락을 하나 펼 때마다 LED가 3개씩 더 켜져요. 주먹을 쥐면 모두 꺼져요." />
   <Quiz q="보내는 쪽에서 str(count * 3)처럼 str()을 쓰는 까닭은?" options={['숫자를 더 크게 하려고', '숫자는 글자로 바꿔야 줄 바꿈 글자와 이어 붙이고 encode()할 수 있어서', '보드가 글자를 좋아해서']} answer={1}>
     숫자와 글자는 <code>+</code>로 이어 붙일 수 없고, <code>encode()</code>는 글자에만 있어요. 보내는 쪽은 숫자 → 글자 → 바이트로, 받는 쪽은 바이트 → 글자 → 숫자로 바꿔요.
   </Quiz>

@@ -24,6 +24,7 @@ if (blocks.length) {
       if (note) note.hidden = !closed;
       if (flag) flag.hidden = !(off && isTeacher);
     });
+    document.dispatchEvent(new CustomEvent('aipc:codes')); // 빈칸 판이 보이는지에 따라 풀이 현황을 다시 그린다(widgets.js)
   };
 
   const ask = (force) => siteData(force).then((d) => {

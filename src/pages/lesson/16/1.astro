@@ -17,12 +17,12 @@ const goals = [
 
 const scan = `from machine import Pin, SoftI2C
 
-i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
+i2c = SoftI2C(scl=Pin(«22»), sda=Pin(«21»))
 
-found = i2c.scan()                    # 이어진 장치의 주소를 모두 찾는다
+found = i2c.«scan»()                    # 이어진 장치의 주소를 모두 찾는다
 print('찾은 장치:', found)
 for addr in found:
-    print('주소:', hex(addr))          # 16진수로 보여 준다`;
+    print('주소:', «hex»(addr))          # 16진수로 보여 준다`;
 
 const hello = `from machine import Pin, SoftI2C
 from i2c_lcd import I2cLcd
@@ -32,10 +32,10 @@ ADDR = 0x20                           # 내 LCD의 주소 (scan으로 찾은 값
 i2c = SoftI2C(scl=Pin(22), sda=Pin(21))
 lcd = I2cLcd(i2c, ADDR, 2, 16)        # 2줄, 한 줄에 16칸
 
-lcd.clear()                           # 화면을 지운다
-lcd.setcursor(0, 0)                   # (칸, 줄) = 첫째 줄의 맨 앞
-lcd.putstr('Hello!')
-lcd.setcursor(0, 1)                   # 둘째 줄의 맨 앞
+lcd.«clear»()                           # 화면을 지운다
+lcd.«setcursor»(0, 0)                   # (칸, 줄) = 첫째 줄의 맨 앞
+lcd.«putstr»('Hello!')
+lcd.setcursor(0, «1»)                   # 둘째 줄의 맨 앞
 lcd.putstr('ESP32 + LCD')`;
 
 const counter = `from machine import Pin, SoftI2C
@@ -54,10 +54,10 @@ lcd.putstr('Count')                   # 바뀌지 않는 글자는 한 번만 �
 n = 0
 while True:
     lcd.setcursor(0, 1)
-    lcd.putstr(str(n) + '   ')        # 숫자를 글자로 바꿔 쓴다. 뒤의 빈칸은 앞의 글자를 지운다
-    n = n + 1
-    if n > 100:
-        n = 0
+    lcd.putstr(«str»(n) + '   ')        # 숫자를 글자로 바꿔 쓴다. 뒤의 빈칸은 앞의 글자를 지운다
+    n = n «+» 1
+    if n «>» 100:
+        n = «0»
     sleep(0.5)`;
 
 const ready = [
@@ -109,7 +109,7 @@ const ready = [
   </div>
   <p>LCD는 5V에서 글자가 또렷하게 보여요. 노란 점퍼의 위치는 선생님의 안내를 따라요. LCD와 실드의 핀 순서가 서로 다를 수 있으니, 선을 한 가닥씩 <strong>글자를 보고</strong> 꽂아요.</p>
   <p>LCD마다 주소가 다를 수 있어요. 짐작하지 말고 보드에게 찾게 해요.</p>
-  <CodeBlock code={scan} lang="python" title="학번_scan.py" result="찾은 장치: [32] 와 주소: 0x20 처럼 나와요. 숫자는 LCD에 따라 달라요." />
+  <CodeBlock code={scan} blanks lang="python" title="학번_scan.py" result="찾은 장치: [32] 와 주소: 0x20 처럼 나와요. 숫자는 LCD에 따라 달라요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>많이 쓰는 주소</th><th>10진수</th><th>어떤 LCD인가</th></tr></thead>
@@ -132,7 +132,7 @@ const ready = [
     <li>Thonny의 <strong>보기 → 파일</strong>을 켜면 왼쪽 아래에 보드 안의 파일이 보여요.</li>
   </ol>
   <p>이제 새 파일을 만들어 아래 코드를 적고, <strong>이 컴퓨터</strong>에 저장해 실행해요. <code>ADDR</code>은 내 주소로 고쳐요.</p>
-  <CodeBlock code={hello} lang="python" title="학번_lcd.py" result="첫째 줄에 Hello!, 둘째 줄에 ESP32 + LCD가 나와요." />
+  <CodeBlock code={hello} blanks lang="python" title="학번_lcd.py" result="첫째 줄에 Hello!, 둘째 줄에 ESP32 + LCD가 나와요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -150,7 +150,7 @@ const ready = [
 
   <h2 id="counter">실습 3: 바뀌는 숫자 보여 주기</h2>
   <p>Ⅲ단원에서는 노트북이 보낸 값을 LCD에 보여 줘요. 그 준비로, 바뀌는 숫자를 같은 자리에 계속 고쳐 써 봐요.</p>
-  <CodeBlock code={counter} lang="python" title="카운터" result="둘째 줄의 숫자가 0.5초마다 1씩 올라가요. 100을 넘으면 0으로 돌아가요." />
+  <CodeBlock code={counter} blanks lang="python" title="카운터" result="둘째 줄의 숫자가 0.5초마다 1씩 올라가요. 100을 넘으면 0으로 돌아가요." />
   <p>두 가지를 눈여겨봐요.</p>
   <ul>
     <li><code>str(n)</code>: <code>putstr</code>은 문자열만 받아요. 숫자는 <code>str()</code>로 바꿔서 건네요.</li>

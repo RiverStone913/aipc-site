@@ -20,21 +20,21 @@ const first = `from machine import Pin
 import time
 from servo_library import ServoMotor
 
-servo = ServoMotor(signal_pin=25)     # 25번 핀에 이은 서보모터
+servo = «ServoMotor»(signal_pin=25)     # 25번 핀에 이은 서보모터
 
-servo.rotate(90)                      # 가운데
+servo.«rotate»(90)                      # 가운데
 time.sleep(1)
 servo.rotate(0)
 time.sleep(1)
-servo.rotate(180)
+servo.rotate(«180»)
 time.sleep(1)
 servo.rotate(90)`;
 
 const slow = `def move_slow(start, end, step_sec=0.02):   # start에서 end까지 1도씩 움직인다
-    step = 1 if end >= start else -1
+    step = 1 if end «>=» start else -1
     for angle in range(start, end + step, step):
-        servo.rotate(angle)
-        time.sleep(step_sec)
+        servo.rotate(«angle»)
+        time.sleep(«step_sec»)
 
 servo.rotate(0)
 time.sleep(1)
@@ -136,7 +136,7 @@ const ready = [
     <li><strong>파일 → 다른 이름으로 저장 → MicroPython 장치</strong>를 고르고, 같은 이름으로 저장해요.</li>
   </ol>
   <p>새 파일에 아래 코드를 적어요.</p>
-  <CodeBlock code={first} lang="python" title="학번_servo.py" result="서보모터가 가운데(90도)로 갔다가, 한쪽 끝(0도), 반대쪽 끝(180도)을 거쳐 가운데로 돌아와요." />
+  <CodeBlock code={first} blanks lang="python" title="학번_servo.py" result="서보모터가 가운데(90도)로 갔다가, 한쪽 끝(0도), 반대쪽 끝(180도)을 거쳐 가운데로 돌아와요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
@@ -154,7 +154,7 @@ const ready = [
 
   <h2 id="slow">실습 2: 천천히 움직이기</h2>
   <p><code>servo.rotate(180)</code>을 하면 서보모터는 낼 수 있는 가장 빠른 속도로 움직여요. 위에 물건이 올려져 있으면 흔들리거나 떨어져요. 각도를 <strong>1도씩 바꾸며 조금씩 쉬면</strong> 천천히 움직여요. 위 코드에서 첫 <code>servo.rotate(90)</code>부터 아래를 지우고 이어 적어요.</p>
-  <CodeBlock code={slow} lang="python" title="천천히 움직이기" result="0도에서 180도까지 천천히 움직이고, 돌아올 때는 더 빠르게 움직여요." />
+  <CodeBlock code={slow} blanks lang="python" title="천천히 움직이기" result="0도에서 180도까지 천천히 움직이고, 돌아올 때는 더 빠르게 움직여요." />
   <div class="table-wrap">
     <table>
       <thead><tr><th>코드</th><th>하는 일</th></tr></thead>
