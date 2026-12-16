@@ -2,10 +2,13 @@
 import { Code } from 'astro:components';
 import { codeToHtml } from 'shiki';
 import { codeId, pageOf, DEFAULT_TITLE } from '../lib/codes.js';
+import { skeletonText, canSkeleton } from '../lib/skeleton.js';
 const { code, lang = 'cpp', title = DEFAULT_TITLE, result = '', blanks = false } = Astro.props;
 // 차시 쪽의 코드에는 이름표가 붙는다. 교사용 "예제 코드 공개"에서 숨긴 코드는 학생 화면에서 가려진다(scripts/codes.js).
 const page = pageOf(Astro.url.pathname);
 const id = page ? codeId(page, title) : '';
+// 빈칸 판이 없는 파이썬 코드는 숨겼을 때 "아직 공개되지 않았어요" 대신 뼈대(빈 곳 ____ 과 줄마다의 주석)를 보여 준다(lib/skeleton.js).
+const skel = id && !blanks && canSkeleton(code, lang) ? skeletonText(code) : '';
 
 // 빈칸 판: <CodeBlock blanks … /> 로 쓰고 코드 안의 빈칸 자리를 «답» 으로 싼다(여러 답은 «답|다른 답»).
 // 교사가 이 코드를 "숨기기"로 두면 학생에게는 통째로 가려지는 대신 빈칸 판이 보이고, "보이기"로 바꾸면 전체 코드가 나온다.
@@ -37,7 +40,7 @@ if (blanks) {
 <div class="code" id={id ? `code-${id}` : undefined} data-code-id={id || undefined} data-code-blanks={blanks ? '' : undefined}>
   <div class="code__bar">
     <span>{title}</span>
-    {id && <span class="code__flag" data-code-flag hidden>{blanks ? '학생 화면에서는 빈칸' : '학생 화면에서는 숨김'}</span>}
+    {id && <span class="code__flag" data-code-flag hidden>{blanks ? '학생 화면에서는 빈칸' : skel ? '학생 화면에서는 뼈대만' : '학생 화면에서는 숨김'}</span>}
     <button type="button" class="code__copy" data-copy>코드 복사</button>
   </div>
   <Code code={full} lang={lang} theme="dark-plus" />
@@ -55,6 +58,12 @@ if (blanks) {
       </div>
     </div>
   )}
-  {id && !blanks && <p class="code__closed" data-code-closed hidden>이 코드는 아직 공개되지 않았어요. 선생님이 공개하면 이 자리에 나타나요.</p>}
+  {skel && (
+    <div class="code__skel" data-code-skeleton>
+      <p class="code__closed">뼈대 코드예요. 빈 곳(____)에 무엇이 들어갈지 주석을 보고 먼저 생각해 보세요. 선생님이 공개하면 전체 코드가 나타나요.</p>
+      <Code code={skel} lang={lang} theme="dark-plus" />
+    </div>
+  )}
+  {id && !blanks && !skel && <p class="code__closed" data-code-closed hidden>이 코드는 아직 공개되지 않았어요. 선생님이 공개하면 이 자리에 나타나요.</p>}
   {result && <div class="code__result"><b>기대하는 동작</b>{result}</div>}
 </div>
