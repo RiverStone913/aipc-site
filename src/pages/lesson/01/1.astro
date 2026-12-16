@@ -1,5 +1,6 @@
 ---
 import Lesson from '../../../layouts/Lesson.astro';
+import When from '../../../components/When.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
 import Order from '../../../components/Order.astro';
@@ -45,8 +46,8 @@ const seat = [
     <table>
       <thead><tr><th>영역</th><th>평가 이름</th><th>유형</th><th>시기</th></tr></thead>
       <tbody>
-        {Object.values(assessments).map((a) => (
-          <tr><th>{a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.when}</td></tr>
+        {Object.entries(assessments).map(([k, a]) => (
+          <tr><th>{a.no}</th><td>{a.name}</td><td>{a.type}</td><td><When no={k} /></td></tr>
         ))}
       </tbody>
     </table>

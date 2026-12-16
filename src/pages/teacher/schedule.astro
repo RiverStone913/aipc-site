@@ -1,0 +1,181 @@
+---
+// 학사 일정에 맞춰 주마다 수업 시수를 넣는 쪽. 저장하면 진도 계획과 평가 시기가 다시 계산된다.
+// 「정보」 사이트(info-site)의 같은 쪽에서 가져왔다. 이 과목은 한 학기뿐이라 학기 구분과 정기시험 칸이 없다.
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import { course, days, assessments, TOTAL_HOURS } from '../../data/course.js';
+import { TRACK_URL } from '../../data/config.js';
+import { MAX_WEEKS } from '../../lib/schedule.js';
+import { u } from '../../lib/url.js';
+
+const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', name: d.assess ? assessments[d.assess].name : '' }));
+---
+<Base title="교사용 · 일정 고치기" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '일정 고치기' }]} wide={true}>
+  <span class="eyebrow">교사용 · {course.term}</span>
+  <h1>일정 고치기</h1>
+  <p class="lead">학사 일정이 나오면 1주차의 월요일과 주마다 실제 수업 시수를 넣어요. 저장하면 학생이 보는 <a href={u('guide/schedule/')}>진도 계획</a>과 평가 시기가 이 일정으로 다시 계산돼요.</p>
+
+  <Callout type="teacher" title="알아 둘 것">
+    <ul>
+      <li>저장하려면 기록 서버(<code>backend/Code.gs</code>)가 <strong>버전 1.6 이후의 판</strong>이어야 해요. 그 전 판에서는 저장한 일정이 남지 않아요(교사용 → 버전 기록의 "기록 서버 교체 필요" 표시).</li>
+      <li>반마다 요일이 달라 시수가 다르면 <strong>가장 느린 반</strong>에 맞춰 넣는 것이 안전해요.</li>
+      <li>"○월 ○주"는 그 주의 목요일이 든 달과 그 달의 몇째 주인지로 세요.</li>
+      <li>평가계획서(한글 문서)는 저절로 바뀌지 않아요. 아래 "평가계획서에 옮길 값"을 보고 문서를 다시 만들어요.</li>
+    </ul>
+  </Callout>
+
+  <div data-sched-admin data-items={JSON.stringify(items)} data-total={TOTAL_HOURS} data-perweek={course.perWeek} data-max={MAX_WEEKS} data-server={TRACK_URL ? '1' : ''}>
+    <div class="mon-form">
+      <label>1주차의 월요일 <input type="date" data-sa-start /></label>
+      <label data-sa-keybox>교사용 열쇠 <input type="password" data-sa-key autocomplete="off" /></label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" data-sa-save>저장</button>
+      <button type="button" class="btn btn--ghost" data-sa-load>저장된 일정 불러오기</button>
+      <button type="button" class="btn btn--ghost" data-sa-reset>기본값(매주 {course.perWeek}시간)으로</button>
+    </div>
+    <p class="mon-state" data-sa-msg role="status"></p>
+
+    <h2 id="weeks">주마다 수업 시수</h2>
+    <p data-sa-sum></p>
+    <div class="table-wrap">
+      <table class="sa-table">
+        <thead><tr><th>주</th><th>날짜</th><th>시수</th><th>메모 (학생에게도 보여요)</th><th>차시</th><th>배우는 것</th></tr></thead>
+        <tbody data-sa-body></tbody>
+      </table>
+    </div>
+
+    <h2 id="plan">평가계획서에 옮길 값</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>평가</th><th>치르는 차시</th><th>시기</th></tr></thead>
+        <tbody data-sa-assess></tbody>
+      </table>
+    </div>
+    <p>월별 시수: <strong data-sa-months></strong></p>
+    <p style="font-size:0.9rem">이 값을 <code>_작업도구/평가계획/make2027.py</code>의 주별 계획과 평가 시기에 옮겨 평가계획서를 다시 만들어요.</p>
+  </div>
+</Base>
+
+<style is:global>
+  .sa-table input[type='number'] { width: 4em; padding: 4px 6px; }
+  .sa-table input[type='text'] { width: 100%; min-width: 9em; padding: 4px 6px; }
+  .sa-table td, .sa-table th { vertical-align: top; }
+  .sa-table tr.is-off td, .sa-table tr.is-off th { background: var(--bg); color: var(--text-soft); }
+  .sa-table tr.is-after td, .sa-table tr.is-after th { opacity: 0.55; }
+  .sa-table .chip { margin-left: 4px; }
+  .sa-table ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+</style>
+
+<script>
+  import { post, forgetSiteData, teacherKey, ERR } from '../../scripts/sitedata.js';
+  import { loadSchedule, localSchedule, LOCAL_KEY } from '../../scripts/sched.js';
+  import { plan, clean, mondayOf, monthWeek, whenOfHour } from '../../lib/schedule.js';
+
+  const box = document.querySelector('[data-sched-admin]');
+  if (box) {
+    const $ = (s) => box.querySelector(s);
+    const items = JSON.parse(box.dataset.items);
+    const total = Number(box.dataset.total), perWeek = Number(box.dataset.perweek), max = Number(box.dataset.max);
+    const server = box.dataset.server === '1';
+    const startIn = $('[data-sa-start]'), keyIn = $('[data-sa-key]'), body = $('[data-sa-body]'), msg = $('[data-sa-msg]');
+    const say = (t, bad) => { msg.textContent = t; msg.dataset.state = bad ? 'no' : 'ok'; };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    let weeks = [], notes = [];
+
+    if (!server) { $('[data-sa-keybox]').hidden = true; }
+    keyIn.value = teacherKey();
+
+    const current = () => { const c = clean({ start: startIn.value, weeks, notes }); delete c.exam; return c; };
+
+    function draw() {
+      const s = current();
+      const p = plan({ ...s, weeks: weeks.concat(Array(max).fill(perWeek)).slice(0, max) }, total, perWeek);
+      const rowsN = Math.min(max, Math.max(p.weeks.length + 2, weeks.length));
+      const base = s.start ? mondayOf(s.start) : null;
+      body.replaceChildren();
+      for (let i = 0; i < rowsN; i += 1) {
+        const w = p.weeks[i];
+        const h = i < weeks.length ? weeks[i] : perWeek;
+        const tr = el('tr', !w ? 'is-after' : (h ? '' : 'is-off'));
+        const mon = base ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7 * i) : null;
+        const fri = mon ? new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4) : null;
+        tr.append(el('th', '', mon ? monthWeek(mon) : `${i + 1}주차`));
+        tr.append(el('td', '', mon ? `${mon.getMonth() + 1}/${mon.getDate()}~${fri.getMonth() + 1}/${fri.getDate()}` : '—'));
+        const hi = el('input'); hi.type = 'number'; hi.min = '0'; hi.max = '9'; hi.value = String(h); hi.setAttribute('aria-label', `${i + 1}주차 시수`);
+        hi.addEventListener('change', () => { while (weeks.length <= i) weeks.push(perWeek); weeks[i] = Math.max(0, Math.min(9, Math.round(Number(hi.value)) || 0)); draw(); });
+        const td3 = el('td'); td3.append(hi); tr.append(td3);
+        const ni = el('input'); ni.type = 'text'; ni.maxLength = 40; ni.value = notes[i] || ''; ni.placeholder = h ? '' : '예: 1차 정기시험'; ni.setAttribute('aria-label', `${i + 1}주차 메모`);
+        ni.addEventListener('change', () => { while (notes.length <= i) notes.push(''); notes[i] = ni.value.trim(); });
+        const td4 = el('td'); td4.append(ni); tr.append(td4);
+        tr.append(el('td', '', w && w.hours ? (w.from === w.to ? String(w.from) : `${w.from}~${w.to}`) : (w ? '수업 없음' : `(${total}차시가 끝난 뒤)`)));
+        const td6 = el('td'); const ul = el('ul');
+        if (w && w.hours) items.filter((d) => d.from <= w.to && d.to >= w.from).forEach((d) => {
+          const li = el('li', '', `${d.code} ${d.title}`); if (d.assess) li.append(el('span', 'chip chip--assess', `수행 ${d.assess}`)); ul.append(li);
+        });
+        td6.append(ul); tr.append(td6); body.append(tr);
+      }
+      const used = p.weeks.filter((w) => w.hours > 0).length;
+      $('[data-sa-sum]').textContent = p.done
+        ? `${total}차시를 ${p.weeks.length}주(수업이 있는 주 ${used}주)에 마쳐요.${base ? ` 마지막 수업 주: ${p.weeks[p.weeks.length - 1].label}` : ''}`
+        : `★ ${max}주 안에 ${p.covered}차시만 들어가요. ${total - p.covered}차시가 모자라요.`;
+      // 평가계획서에 옮길 값
+      const ab = $('[data-sa-assess]'); ab.replaceChildren();
+      items.filter((d) => d.assess).forEach((d) => {
+        const tr = el('tr'); tr.append(el('th', '', `수행 ${d.assess} ${d.name}`), el('td', '', `${d.from}차시`), el('td', '', whenOfHour(p, d.from) || '(계획 밖)')); ab.append(tr);
+      });
+      const byMonth = new Map();
+      if (base) p.weeks.forEach((w) => { const m = w.label.split(' ')[0]; byMonth.set(m, (byMonth.get(m) || 0) + (w.hours ? w.to - w.from + 1 : 0)); });
+      $('[data-sa-months]').textContent = base ? [...byMonth].map(([m, h]) => `${m} ${h}`).join(', ') : '1주차의 월요일을 넣으면 계산돼요.';
+    }
+
+    function fill(s) {
+      const c = clean(s || {});
+      startIn.value = c.start; weeks = c.weeks.slice(); notes = c.notes.slice(); draw();
+    }
+
+    startIn.addEventListener('change', draw);
+
+    $('[data-sa-save]').addEventListener('click', async () => {
+      const s = current();
+      if (!server) {
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); say('이 기기에만 저장했어요. 기록 서버(TRACK_URL)를 연결하면 모든 학생의 화면에 반영할 수 있어요.'); } catch { say('저장하지 못했어요.', true); }
+        return;
+      }
+      const key = keyIn.value;
+      if (!key) { say('교사용 열쇠를 입력해 주세요.', true); return; }
+      say('저장하는 중…');
+      try {
+        const d = await post({ action: 'schedule-set', key, schedule: s });
+        if (!d.ok) { say(ERR[d.error] || `저장하지 못했어요. (${d.error})`, true); return; }
+        if (!d.schedule || !Array.isArray(d.schedule.weeks)) { say('기록 서버가 예전 판이라 일정이 저장되지 않았어요. backend/Code.gs 를 새 판으로 바꾸고 새 버전으로 배포해 주세요.', true); return; }
+        teacherKey(key); forgetSiteData();
+        say('저장했어요. 학생 화면에는 30초쯤 뒤부터 새 일정이 보여요.');
+      } catch { say('기록 서버에 닿지 못했어요. 인터넷 연결과 TRACK_URL을 확인해 주세요.', true); }
+    });
+
+    $('[data-sa-load]').addEventListener('click', async () => {
+      say('불러오는 중…');
+      const s = server ? await loadSchedule(true) : localSchedule();
+      fill(s); say(s ? '저장된 일정을 불러왔어요.' : '저장된 일정이 없어요. 기본값을 보여 줘요.');
+    });
+
+    $('[data-sa-reset]').addEventListener('click', async () => {
+      if (!window.confirm('저장한 일정을 지우고 기본값으로 되돌릴까요?')) return;
+      if (!server) { try { localStorage.removeItem(LOCAL_KEY); } catch { /* 무시 */ } fill(null); say('기본값으로 되돌렸어요.'); return; }
+      const key = keyIn.value;
+      if (!key) { say('교사용 열쇠를 입력해 주세요.', true); return; }
+      try {
+        const d = await post({ action: 'schedule-set', key, schedule: null });
+        if (!d.ok) { say(ERR[d.error] || `하지 못했어요. (${d.error})`, true); return; }
+        forgetSiteData(); fill(null); say('기본값으로 되돌렸어요.');
+      } catch { say('기록 서버에 닿지 못했어요.', true); }
+    });
+
+    (async () => {
+      const s = server ? await loadSchedule(true) : localSchedule();
+      fill(s);
+      say(server ? (s ? '기록 서버에 저장된 일정이에요.' : '저장된 일정이 없어 기본값을 보여 줘요.') : '기록 서버가 아직 연결되지 않았어요. 저장하면 이 기기에만 남아요(미리 계산해 보는 용도).');
+    })();
+  }
+</script>

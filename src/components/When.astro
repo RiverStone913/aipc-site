@@ -1,0 +1,10 @@
+---
+// 수행평가 시기. 빌드할 때는 course.js 의 기본 글을 넣고, 교사가 일정을 저장해 두었으면
+// 브라우저에서 그 일정으로 계산한 글("5월 4주")로 바뀐다(scripts/sched.js).
+// no: 수행평가 번호(1~4)
+import { assessments, days } from '../data/course.js';
+const { no } = Astro.props;
+const a = assessments[no];
+const d = days.find((x) => x.assess === Number(no));
+---
+<span data-when={String(no)} data-hour={d ? d.from : undefined}>{a.when}</span>{a.after && <span> ({a.after})</span>}

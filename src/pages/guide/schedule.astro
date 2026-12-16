@@ -1,35 +1,34 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { course, days, assessments, TOTAL_HOURS, WEEKS } from '../../data/course.js';
+import { course, days, assessments, TOTAL_HOURS } from '../../data/course.js';
+import { plan } from '../../lib/schedule.js';
 import { u, dayUrl } from '../../lib/url.js';
 
-// 한 주에 perWeek 차시씩 차례로 채운 계획표. 두 주에 걸치는 소단원은 두 주에 모두 나온다.
-const weeks = Array.from({ length: WEEKS }, (_, i) => {
-  const from = i * course.perWeek + 1;
-  const to = Math.min(from + course.perWeek - 1, TOTAL_HOURS);
-  return { n: i + 1, from, to, items: days.filter((d) => d.from <= to && d.to >= from) };
-});
+// 빌드할 때는 기본값(매주 perWeek 시간)으로 그린다. 교사가 일정을 저장해 두었으면 브라우저에서 그 일정으로 다시 그린다.
+const p = plan(null, TOTAL_HOURS, course.perWeek);
+const items = days.map((d) => ({ n: d.n, code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', url: dayUrl(d.n) }));
+const inWeek = (w) => items.filter((d) => w.hours > 0 && d.from <= w.to && d.to >= w.from);
 ---
-<Base title="진도 계획" description={`${course.term} 「${course.title}」 주차별 진도 계획. 한 주에 ${course.perWeek}차시씩 ${WEEKS}주.`} section="schedule" crumbs={[{ label: '수업 안내', href: u('guide/') }, { label: '진도 계획' }]}>
+<Base title="진도 계획" description={`${course.term} 「${course.title}」 주차별 진도 계획. 모두 ${TOTAL_HOURS}차시.`} section="schedule" crumbs={[{ label: '수업 안내', href: u('guide/') }, { label: '진도 계획' }]}>
   <span class="eyebrow">수업 안내</span>
   <h1>진도 계획</h1>
-  <p class="lead">한 주에 {course.perWeek}차시씩, 모두 {TOTAL_HOURS}차시를 {WEEKS}주에 걸쳐 배워요. 수업이 있는 주만 세었어요.</p>
+  <p class="lead" data-sched-lead>한 주에 {course.perWeek}차시씩, 모두 {TOTAL_HOURS}차시를 {p.weeks.length}주에 걸쳐 배워요. 수업이 있는 주만 세었어요.</p>
 
   <div class="table-wrap">
-    <table class="sched-table">
-      <thead><tr><th>주차</th><th>차시</th><th>배우는 것</th></tr></thead>
+    <table class="sched-table" data-sched-table data-items={JSON.stringify(items)}>
+      <thead><tr><th>주</th><th>차시</th><th>배우는 것</th></tr></thead>
       <tbody>
-        {weeks.map((w) => (
+        {p.weeks.map((w) => (
           <tr>
-            <th scope="row">{w.n}주차</th>
+            <th scope="row">{w.label}</th>
             <td>{w.from}~{w.to}</td>
             <td>
               <ul class="sched-items">
-                {w.items.map((d) => (
+                {inWeek(w).map((d) => (
                   <li>
-                    <a href={dayUrl(d.n)}><b>{d.code}</b> {d.title}</a>
-                    {d.assess && <span class="chip chip--assess">수행평가 {assessments[d.assess].no}</span>}
+                    <a href={d.url}><b>{d.code}</b> {d.title}</a>
+                    {d.assess && <span class="chip chip--assess">수행평가 {d.assess}</span>}
                   </li>
                 ))}
               </ul>
@@ -47,9 +46,45 @@ const weeks = Array.from({ length: WEEKS }, (_, i) => {
 
 <style is:global>
   .sched-table th[scope='row'] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sched-table th[scope='row'] small { display: block; font-weight: 500; color: var(--text-soft); }
   .sched-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+  .sched-table tr.is-off td, .sched-table tr.is-off th { background: var(--bg); color: var(--text-soft); }
   .sched-items { list-style: none; margin: 0; padding: 0; }
   .sched-items li { margin: 2px 0; }
   .sched-items b { color: var(--teal-2); margin-right: 4px; }
   .sched-items .chip { margin-left: 6px; }
+  .sched-note { font-size: 0.85rem; color: var(--orange-deep); font-weight: 600; }
 </style>
+
+<script>
+  // 저장된 일정이 있으면 표를 다시 그린다(scripts/sched.js 가 sched:ready 를 알린다).
+  const table = document.querySelector('[data-sched-table]');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function redraw(detail) {
+    if (!table || !detail) return;
+    const p = detail.plan;
+    const items = JSON.parse(table.dataset.items);
+    const body = table.tBodies[0];
+    body.replaceChildren();
+    p.weeks.forEach((w) => {
+      const tr = el('tr', w.hours ? '' : 'is-off');
+      const th = el('th'); th.scope = 'row'; th.textContent = w.label;
+      if (w.dates) th.append(el('small', '', w.dates));
+      const td2 = el('td', '', w.hours ? (w.from === w.to ? String(w.from) : `${w.from}~${w.to}`) : '수업 없음');
+      const td3 = el('td'); const ul = el('ul', 'sched-items');
+      if (w.hours) items.filter((d) => d.from <= w.to && d.to >= w.from).forEach((d) => {
+        const li = el('li'); const a = el('a'); a.href = d.url; a.append(el('b', '', d.code), ` ${d.title}`); li.append(a);
+        if (d.assess) li.append(el('span', 'chip chip--assess', `수행평가 ${d.assess}`));
+        ul.append(li);
+      });
+      td3.append(ul);
+      if (w.note) td3.append(el('div', 'sched-note', w.note));
+      tr.append(th, td2, td3); body.append(tr);
+    });
+    const lead = document.querySelector('[data-sched-lead]');
+    const on = p.weeks.filter((w) => w.hours > 0).length;
+    if (lead) lead.textContent = `학교 일정에 맞춘 계획이에요. 수업이 있는 ${on}주 동안 모두 ${p.covered}차시를 배워요.`;
+  }
+  document.addEventListener('sched:ready', (ev) => redraw(ev.detail));
+  redraw(window.__sched);
+</script>

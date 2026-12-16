@@ -194,8 +194,10 @@ function codesSet_(body) {
 }
 
 // ---------- 수업 일정 ----------
-// 스크립트 속성 'schedule'에 { '2027-04-28': { on: false, note: '…' }, … } 를 저장한다.
-// 저장한 적이 없으면 null 을 돌려주고, 사이트는 자기 기본값(src/lib/schedule.js)을 쓴다.
+// 스크립트 속성 'schedule'에 { start, weeks, notes } 를 저장한다(사이트의 src/lib/schedule.js 와 같은 모양).
+//   start: 1주차 월요일('2027-03-01'), weeks: 주마다 수업 시수, notes: 주마다 메모
+// 저장한 적이 없으면 null 을 돌려주고, 사이트는 기본값(매주 3시간)을 쓴다.
+// (사이트 버전 1.6에서 날짜별 모양에서 이 모양으로 바꿨다. 예전 모양으로 저장된 값은 사이트가 쓰지 않는다.)
 function scheduleState_() {
   const raw = PropertiesService.getScriptProperties().getProperty('schedule');
   if (!raw) return null;
@@ -211,12 +213,12 @@ function scheduleSet_(body) {
     return { ok: true, schedule: null };
   }
   const src = body.schedule && typeof body.schedule === 'object' ? body.schedule : {};
-  const clean = {};
-  Object.keys(src).slice(0, 60).forEach(function (date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    const v = src[date] || {};
-    clean[date] = { on: v.on !== false, note: String(v.note == null ? '' : v.note).replace(/[\u0000-\u001f]/g, ' ').slice(0, 60) };
-  });
+  const txt = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n); };
+  const clean = {
+    start: /^\d{4}-\d{2}-\d{2}$/.test(src.start || '') ? src.start : '',
+    weeks: (Array.isArray(src.weeks) ? src.weeks : []).slice(0, 30).map(function (v) { return Math.max(0, Math.min(9, Math.round(Number(v)) || 0)); }),
+    notes: (Array.isArray(src.notes) ? src.notes : []).slice(0, 30).map(function (v) { return txt(v, 40); }),
+  };
   props.setProperty('schedule', JSON.stringify(clean));
   return { ok: true, schedule: clean };
 }
