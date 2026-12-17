@@ -1,7 +1,8 @@
-// 교사용 "학생별 분석"의 설정(학생별 활동 분석 설계안 1단계).
-// - 차시(쪽)마다 대표 성취기준 하나를 정한다. 소단원에 성취기준이 하나뿐이면 그것을, 여럿이면 그 차시의 활동 내용과
-//   가장 가까운 것을 PICK 에 직접 적는다 [사용자 2026-12-16: "활동 내용과 가장 유사한 성취기준을 골라서 제시"].
-// - 성취기준이 없는 차시(시작, 마무리)는 '' → 성취기준별 표에는 들어가지 않고 "그 밖의 차시"로 센다.
+// 교사용 "학생별 분석"의 설정(학생별 활동 분석 설계안).
+// - 분석과 피드백은 차시(쪽) 단위로 한다. 차시마다 "그 차시에 들어 있는 성취기준"(하나 또는 여럿)을 붙여 피드백의 근거로 쓴다
+//   [사용자 2026-12-17: 성취기준별 표가 수업 진행과 맞지 않음 → 차시별로 보이고, 그 차시의 성취기준을 기준으로 피드백].
+// - 기본은 소단원의 성취기준 모두. 소단원에 성취기준이 여럿이고 차시마다 다루는 것이 다르면 PICK 에 그 차시의 것만 적는다(하나 또는 배열).
+// - 성취기준이 없는 차시(시작, 마무리)는 [] → "그 밖의 차시"로 센다.
 import { days, standards } from './course.js';
 import { pad } from '../lib/url.js';
 
@@ -15,20 +16,22 @@ const PICK = {
   d34p1: '12인피03-03', // 마우스 상태를 DATA 형식으로 보드에 보내기
 };
 
+/** 차시(쪽) → 그 차시에 들어 있는 성취기준 목록 */
+export const LESSON_STDS = {};
+/** 차시 → 기록 서버 "요약" 시트의 성취기준 칸에 적는 값(쉼표로 이음) */
 export const MAIN_STD = {};
 for (const d of days) {
   for (const p of d.periods || []) {
     const id = `d${pad(d.n)}p${p.n}`;
-    const list = d.std || [];
-    if (list.length > 1 && !PICK[id]) throw new Error(`analysis.js: ${id}(${d.code})는 성취기준이 ${list.length}개예요. PICK 에 대표 성취기준을 정해 주세요.`);
-    const s = PICK[id] || list[0] || '';
-    if (s && !standards[s]) throw new Error(`analysis.js: ${id}의 성취기준 ${s} 가 standards 에 없어요.`);
-    MAIN_STD[id] = s;
+    const list = PICK[id] ? [].concat(PICK[id]) : d.std || [];
+    list.forEach((s) => { if (!standards[s]) throw new Error(`analysis.js: ${id}의 성취기준 ${s} 가 standards 에 없어요.`); });
+    LESSON_STDS[id] = list;
+    MAIN_STD[id] = list.join(',');
   }
 }
 
 /** 성취기준 목록(차례대로)과 문장 */
-export const STD_LIST = Object.keys(standards).filter((s) => Object.values(MAIN_STD).includes(s));
+export const STD_LIST = Object.keys(standards).filter((s) => Object.values(LESSON_STDS).some((l) => l.includes(s)));
 export const stdText = (s) => standards[s] || '';
 /** 표의 머리에 쓰는 짧은 이름: '12인피02-01' → '02-01' */
 export const stdShort = (s) => s.replace(/^12인피/, '');
