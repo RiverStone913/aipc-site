@@ -6,6 +6,8 @@ import { SCHOOLS } from '../../data/config.js';
 import { u, pad } from '../../lib/url.js';
 
 const ready = days.filter((d) => d.ready);
+// 차시 고르기: 소단원의 차시 수 가운데 가장 큰 것까지(Ⅲ-02-4 는 4차시) [2026-12-17 고침: 전에는 1·2차시만]
+const maxP = Math.max(2, ...ready.map((d) => (d.periods || []).length));
 ---
 <Base title="교사용 · 풀이 모니터링" noindex={true} teacher={true} wide={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '풀이 모니터링' }]}>
   <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
@@ -24,8 +26,7 @@ const ready = days.filter((d) => d.ready);
     <label>차시
       <select name="period">
         <option value="">전체</option>
-        <option value="1">1차시</option>
-        <option value="2">2차시</option>
+        {Array.from({ length: maxP }, (_, i) => <option value={String(i + 1)}>{i + 1}차시</option>)}
       </select>
     </label>
     <label hidden={SCHOOLS.length < 2}>학교
@@ -55,6 +56,11 @@ const ready = days.filter((d) => d.ready);
     <p><button type="button" class="btn btn--ghost" data-mon-unteacher>이 기기의 교사용 표시 지우기</button></p>
   </Callout>
 </Base>
+
+<style is:global>
+  .mon-h { color: #8a5a00; font-weight: 700; }
+  .mon-syn { font-size: 0.78rem; white-space: nowrap; color: #2f6a4a; }
+</style>
 
 <script>
   import '../../scripts/monitor.js';

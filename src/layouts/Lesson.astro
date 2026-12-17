@@ -26,6 +26,7 @@ const memoHere = memosOf(day, period).length + sheetsOf(day, period).length;
 const dayRec = isLast ? memosOf(day).length + sheetsOf(day).length : 0;
 const daySheets = isLast ? sheetsOf(day).length : 0;
 const multi = d.periods.length > 1;
+import Extras from '../components/Extras.astro';
 ---
 <Base
   title={`${here} ${p.title}`}
@@ -57,6 +58,8 @@ const multi = d.periods.length > 1;
   </details>
 
   <slot />
+
+  <Extras day={day} period={period} />
 
   {memoHere > 0 && !isLast && (
     <p class="memo-save">이 차시에 쓴 메모와 활동지는 이 기기에만 남아요. 학교 PC는 다시 켜면 지워져요. <strong>수업이 끝나기 전에</strong> <a href={u(`print/memo/?day=${day}&period=${period}`)} target="_blank" rel="noopener">이 차시의 기록을 PDF로 저장</a>해 구글 클래스룸에 올려요.</p>
