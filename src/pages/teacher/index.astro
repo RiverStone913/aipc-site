@@ -24,6 +24,7 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
   <ul>
     <li><a href={u('teacher/prep/')}><strong>학기 전 준비</strong></a> — 실물로 확인할 것, 핀 번호, 라이브러리 파일, 클래스룸 게시물, Ⅳ단원 기준 코드를 모았어요.</li>
     <li><a href={u('teacher/codes/')}>예제 코드 공개</a> — 차시 쪽의 예제 코드를 하나씩 학생 화면에 보일지 숨길지 골라요.</li>
+    <li><a href={u('teacher/worksheet/')}><strong>학습지 만들기</strong></a> — 차시(또는 소단원 전체)의 수업 쪽을 인쇄용 학습지로 바꿔 PDF로 저장해요. 학생용과 교사용(정답·해설)이 있어요.</li>
     <li><a href={u('teacher/forms/')}>설문지 연결</a> — 첫 시간 설문과 활동 기록(구글 설문지)의 주소와 문항을 봐요.</li>
     <li><a href={u('teacher/schedule/')}><strong>일정 고치기</strong></a> — 학사 일정에 맞춰 주마다 수업 시수를 넣으면 <a href={u('guide/schedule/')}>진도 계획</a>과 수행평가 시기가 다시 계산돼요. 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
     <li><a href={u('teacher/versions/')}>버전 기록</a> — 지금 버전은 <strong>{current.v}</strong>({current.date})이에요. 사이트가 언제 어떻게 바뀌었는지 적어요.</li>
