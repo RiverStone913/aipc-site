@@ -42,11 +42,11 @@ let sending = false;
 let flushTimer = 0;
 
 // 코드 블록의 빈칸 판([data-codefill])은 쪽의 어디에 있든 맨 뒤 번호를 받는다(빈칸 판을 더해도 앞 문항의 번호가 밀리지 않게).
-const scored = page ? [...$$('[data-quiz], [data-classify], [data-order], [data-fill]'), ...$$('[data-codefill]')] : [];
+const scored = page ? [...$$('[data-quiz], [data-classify], [data-order], [data-fill], [data-short]'), ...$$('[data-codefill]')] : [];
 scored.forEach((w, i) => { w.dataset.qid = `${page}-${i + 1}`; });
 
 const isCode = (w) => 'codefill' in w.dataset;
-const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : isCode(w) ? '코드 빈칸' : '빈칸');
+const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : 'short' in w.dataset ? '단답' : isCode(w) ? '코드 빈칸' : '빈칸');
 const labelOf = (w) => (isCode(w)
   ? '코드 빈칸: ' + (w.closest('.code')?.querySelector('.code__bar span')?.textContent || '')
   : w.querySelector('.widget__q')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -429,7 +429,13 @@ $$('[data-order]').forEach((box) => {
 
 /* 빈칸 채우기 */
 // 띄어쓰기, 대소문자, 전각 문자(ＰＷＭ), 앞뒤에 붙은 문장 부호와 괄호는 구분하지 않는다
-const norm = (s) => s.normalize('NFKC').replace(/[\s.,!?~'"`()\[\]·:;]+/g, '').toLowerCase();
+// 다만 수 안의 소수점은 남기고(2.25와 22.5를 가른다), 수와 수 사이의 띄어쓰기·쉼표는 한 칸으로 남긴다(81 4와 814를 가른다). 정보 사이트와 같은 규칙.
+const norm = (s) => s.normalize('NFKC').toLowerCase()
+  .replace(/(\d),(?=\d{3}(?!\d))/g, '$1') // 1,000 → 1000
+  .replace(/(\d)\s*[,\s]\s*(?=\d)/g, '$1\u0001') // 수와 수 사이의 띄어쓰기·쉼표
+  .replace(/(\d)\.(?=\d)/g, '$1\u0002') // 수 안의 소수점
+  .replace(/[\s.,!?~'"`()\[\]·:;]+/g, '')
+  .replace(/\u0001/g, ' ').replace(/\u0002/g, '.');
 // 힌트: 답을 적었는데 틀린 칸은 "확인"을 누를 때마다 한 단계씩, 셋까지 열린다. 비워 둔 칸은 열리지 않는다.
 // 수업 쪽에서 <Blank hints={[…]} /> 로 적은 힌트를 쓰고, 없으면 정답에서 글자 수 → 첫 글자 → 첫 글자와 끝 글자를 만든다.
 const HINT_MAX = 3;
@@ -501,6 +507,57 @@ $$('[data-fill], [data-codefill]').forEach((box) => {
     if (fb) fb.hidden = true;
     renderHints(); // 이미 연 힌트는 남겨 둔다
   });
+});
+
+/* 단답형: 틀린 답을 낼 때마다 힌트가 한 단계씩 열린다(최대 3단계) */
+$$('[data-short]').forEach((box) => {
+  const inp = box.querySelector('input[data-answer]');
+  const fb = box.querySelector('[data-fb]');
+  const hintBox = box.querySelector('[data-hints]');
+  const hints = $$('[data-hint]', box);
+  const explain = box.querySelector('[data-explain]');
+  const answers = inp.dataset.answer.split('|').map(norm);
+  const wrong = new Set(); // 이번에 낸 오답(같은 오답을 되풀이해 힌트를 여는 것을 막는다)
+  let open = 0;
+  const showHints = () => {
+    hints.forEach((h, i) => { h.hidden = i >= open; });
+    if (hintBox) hintBox.hidden = open === 0;
+  };
+  const say = (ok, text) => { fb.textContent = text; fb.dataset.state = ok ? 'ok' : 'no'; fb.hidden = false; };
+  const btn = box.querySelector('[data-check]');
+  // 맞힌 뒤에는 답 칸을 잠근다(힌트와 해설은 그대로 보인다).
+  const solved = () => { inp.dataset.state = 'ok'; inp.readOnly = true; btn.disabled = true; if (explain) explain.hidden = false; };
+  // 앞서 푼 기록이 있으면 그때까지 열린 힌트를 다시 연다(틀린 횟수만큼).
+  const p = prog[box.dataset.qid];
+  if (p) {
+    open = Math.min(hints.length, p.ok ? p.tries - 1 : p.tries);
+    showHints();
+    if (p.ok) { solved(); say(true, '앞서 맞힌 문제예요.'); }
+  }
+  const check = () => {
+    if (btn.disabled) return;
+    const v = norm(inp.value);
+    if (!v) { delete inp.dataset.state; say(false, '답을 적고 확인을 눌러요.'); return; }
+    if (answers.includes(v)) {
+      solved();
+      say(true, open === 0 ? '맞았어요. 힌트 없이 풀었어요.' : `맞았어요. (힌트 ${open}개를 보고 풀었어요.)`);
+      record(box, true, 1, 1, open);
+      return;
+    }
+    inp.dataset.state = 'no';
+    if (wrong.has(v)) { say(false, '앞에서 낸 답과 같아요. 다른 답을 적어 보세요.'); return; }
+    wrong.add(v);
+    if (open < hints.length) {
+      open += 1;
+      showHints();
+      say(false, `아직 아니에요. 힌트 ${open}번을 열었어요.${open === hints.length ? ' 마지막 힌트예요.' : ''}`);
+    } else {
+      say(false, hints.length ? '아직 아니에요. 힌트를 다시 읽고 한 번 더 생각해 봐요.' : '아직 아니에요. 다시 생각해 봐요.');
+    }
+    record(box, false, 0, 1, open);
+  };
+  btn.addEventListener('click', check);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
 });
 
 /* 체크리스트 (이 기기에 저장) */

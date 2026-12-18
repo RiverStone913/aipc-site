@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -98,9 +99,13 @@ const ready = [
     </table>
   </div>
   <p>Ⅲ-1-④에서 카메라 화면의 가운데 부분을 모니터 전체로 넓힌 것, Ⅳ-1-②에서 콧등의 움직임을 화면으로 넓힌 것과 같은 종류의 계산이에요. 인공지능과 장치를 이을 때 가장 자주 쓰는 계산이에요.</p>
-  <Quiz q="map(80, 0, 100, 60, 120)의 결과는?" options={['96', '108', '120', '140']} answer={1}>
-    새 범위의 폭은 60이에요. 80%만큼 가면 60 × 0.8 = 48이고, 처음 값 60에 더해 108이에요.
-  </Quiz>
+  <Short q="map(80, 0, 100, 60, 120)의 결과는 얼마일까요? 수만 적어요." answer="108|108도" hints={[
+    '80은 0~100 범위에서 <strong>80%</strong> 되는 자리예요.',
+    '새 범위 60~120의 폭은 60이에요. 그 80%는 48이에요.',
+    '새 범위의 처음 값 60에 48을 더해요.',
+  ]}>
+    <p slot="explain">새 범위의 폭은 60이에요. 80%만큼 가면 60 × 0.8 = 48이고, 처음 값 60에 더해 108이에요.</p>
+  </Short>
 
   <h3 id="sim">시뮬레이션: map 움직여 보기</h3>
   <p>Ⅰ-2-③에서 손끝의 거리를 0~100으로 바꿀 때 본 것과 같은 계산이에요. 이번에는 0~100을 받침대의 각도로 바꿔요.</p>

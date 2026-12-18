@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -105,9 +106,13 @@ const ready = [
     <li><strong>랜드마크의 흔들림</strong>: 가만히 있어도 콧등의 좌표가 프레임마다 1~2픽셀씩 달라져요.</li>
     <li><strong>넓히기</strong>: 콧등의 60픽셀을 모니터의 1920픽셀로 넓혔어요. 32배예요. 콧등의 1픽셀 흔들림이 커서의 32픽셀 떨림이 돼요.</li>
   </ul>
-  <Quiz q="모니터의 가로가 1920픽셀이고 RANGE_X가 60이에요. 콧등의 좌표가 2픽셀 흔들리면 커서는 몇 픽셀 떨릴까요?" options={['2픽셀', '32픽셀', '64픽셀', '120픽셀']} answer={2}>
-    1920 ÷ 60 = 32배로 넓히므로 2 × 32 = 64픽셀이에요. 작은 아이콘 하나의 크기와 비슷해서, 이대로는 아이콘 위에 커서를 올려 두기 어려워요.
-  </Quiz>
+  <Short q="모니터의 가로가 1920픽셀이고 RANGE_X가 60이에요. 콧등의 좌표가 2픽셀 흔들리면 커서는 몇 픽셀 떨릴까요? 수만 적어요." answer="64" hints={[
+    '콧등이 RANGE_X(60픽셀)만큼 움직이면 커서는 화면 끝에서 끝(1920픽셀)까지 가요.',
+    '그러니 콧등 1픽셀은 커서 1920 ÷ 60 = 32픽셀이에요.',
+    '2픽셀 흔들리면 2 × 32예요.',
+  ]}>
+    <p slot="explain">1920 ÷ 60 = 32배로 넓히므로 2 × 32 = 64픽셀이에요. 작은 아이콘 하나의 크기와 비슷해서, 이대로는 아이콘 위에 커서를 올려 두기 어려워요.</p>
+  </Short>
 
   <h2 id="fix">떨림을 줄이는 두 가지 방법</h2>
   <ul class="cards cards--2">

@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -143,9 +144,13 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <Quiz q="지금 커서가 x = 100에 있고 가야 할 곳이 x = 200이에요. SMOOTH가 0.3이면 다음 프레임에 커서의 x는?" options={['130', '170', '200', '230']} answer={0}>
-    100 + (200 − 100) × 0.3 = 130이에요. 그다음 프레임에는 130 + 70 × 0.3 = 151로, 가까워질수록 천천히 다가가요. 랜드마크의 작은 떨림은 30%만 전해져서 커서가 덜 떨려요.
-  </Quiz>
+  <Short q="지금 커서가 x = 100에 있고 가야 할 곳이 x = 200이에요. SMOOTH가 0.3이면 다음 프레임에 커서의 x는 얼마일까요? 수만 적어요." answer="130|130.0" hints={[
+    '코드의 <code>cx = cx + (tx - cx) * SMOOTH</code> 줄을 써요.',
+    '남은 거리(tx − cx)는 100이에요. 그 가운데 30%만 다가가요.',
+    '100 + 100 × 0.3을 계산해요.',
+  ]}>
+    <p slot="explain">100 + (200 − 100) × 0.3 = 130이에요. 그다음 프레임에는 130 + 70 × 0.3 = 151로, 가까워질수록 천천히 다가가요. 랜드마크의 작은 떨림은 30%만 전해져서 커서가 덜 떨려요.</p>
+  </Short>
   <Memo id="d27p1-tune" label="SMOOTH를 1.0, 0.3, 0.1로 바꿔 가며 써 보고 차이를 적어요. 어느 값이 가장 쓰기 편했나요?" rows={4} placeholder={`1.0: \n0.3: \n0.1: \n내가 고른 값과 까닭: `} />
 
   <h2 id="sim">시뮬레이션: 조금씩 다가가기</h2>

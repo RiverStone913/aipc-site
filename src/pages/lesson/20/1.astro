@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -128,9 +129,13 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <Quiz q="'도'(262 Hz)보다 한 옥타브 높은 '도'의 주파수는 약 얼마일까요?" options={['131 Hz', '362 Hz', '523 Hz', '1262 Hz']} answer={2}>
-    한 옥타브 올라가면 주파수가 두 배가 돼요. 262 × 2 = 524로, 표의 '높은도' 523과 거의 같아요.
-  </Quiz>
+  <Short q="'도'(262 Hz)보다 한 옥타브 높은 '도'의 주파수는 약 몇 Hz일까요? 수만 적어요." answer="524|523|524 Hz|523 Hz|524헤르츠|523헤르츠" hints={[
+    "위의 '음의 높이' 카드를 다시 읽어요. 440 Hz의 '라'와 한 옥타브 높은 '라'는 몇 배 차이인가요?",
+    '한 옥타브 올라가면 주파수가 <strong>두 배</strong>가 돼요.',
+    "262 × 2를 계산해요. 표의 '높은도'와 견주어 봐요.",
+  ]}>
+    <p slot="explain">한 옥타브 올라가면 주파수가 두 배가 돼요. 262 × 2 = 524로, 표의 '높은도' 523과 거의 같아요.</p>
+  </Short>
 
   <h2 id="alarm">실습 3: 상태를 알리는 소리</h2>
   <p>알림음은 가락보다 <strong>횟수, 높이, 길이</strong>로 뜻을 전해요. 위 코드의 <code>for</code> 부분을 지우고 아래를 이어 적어요(<code>tone</code> 함수까지는 그대로 둬요).</p>

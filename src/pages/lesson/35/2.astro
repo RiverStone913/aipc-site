@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -106,9 +107,13 @@ const ready = [
 
   <h2 id="time">보드에서 시간 재기</h2>
   <p>②와 ③은 "얼마나 지났는가"를 알아야 해요. 노트북에서는 <code>time.time()</code>을 썼어요. 보드에서는 전원이 켜진 뒤로 흐른 시간을 밀리초(1000분의 1초)로 알려 주는 <code>ticks_ms()</code>를 쓰고, 두 시각의 차이는 <code>ticks_diff(나중, 먼저)</code>로 구해요.</p>
-  <Quiz q="LCD_GAP이 500일 때, if ticks_diff(now, last_lcd) >= LCD_GAP: 은 LCD를 1초에 몇 번 고치게 할까요?" options={['2번', '10번', '500번']} answer={0}>
-    500밀리초는 0.5초예요. 0.5초가 지났을 때만 고치므로 1초에 2번이에요. 사람이 숫자를 읽기에는 충분해요.
-  </Quiz>
+  <Short q="LCD_GAP이 500일 때, if ticks_diff(now, last_lcd) >= LCD_GAP: 은 LCD를 1초에 몇 번 고치게 할까요? 수만 적어요." answer="2" hints={[
+    'ticks_ms()의 단위는 <strong>밀리초</strong>예요.',
+    '500밀리초는 몇 초인가요?',
+    '0.5초마다 한 번이면 1초에는 몇 번일까요?',
+  ]}>
+    <p slot="explain">500밀리초는 0.5초예요. 0.5초가 지났을 때만 고치므로 1초에 2번이에요. 사람이 숫자를 읽기에는 충분해요.</p>
+  </Short>
   <Callout title="왜 LCD가 반응을 늦출까">
     <p>LCD에 글자를 쓰는 일은 서보모터에 각도를 주는 일보다 훨씬 오래 걸려요. 글자 하나마다 I2C로 신호를 여러 번 보내야 하기 때문이에요. 1초에 10번 오는 데이터마다 두 줄을 다시 쓰면, 그동안 다음 데이터를 읽지 못하고 밀려요. <strong>오래 걸리는 일은 꼭 필요한 만큼만</strong> 해요.</p>
   </Callout>

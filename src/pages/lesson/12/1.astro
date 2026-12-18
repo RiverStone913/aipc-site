@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -57,9 +58,13 @@ const ready = [
   <p>바르게 앉으면 두 어깨의 높이가 같아요. 화면 좌표로는 두 어깨의 <strong>y가 같다</strong>는 뜻이에요. 기울수록 두 y의 차이가 커져요.</p>
   <p>그런데 차이를 픽셀로만 쓰면 카메라와의 거리에 따라 값이 달라져요. Ⅰ-3에서 한 것처럼 비율로 만들어요. 높이 차이를 두 어깨 사이의 가로 거리로 나눠요.</p>
   <p class="formula"><strong>tilt = 두 어깨의 높이 차이 ÷ 두 어깨 사이의 가로 거리</strong></p>
-  <Quiz q="한쪽 어깨가 (200, 300), 반대쪽 어깨가 (400, 330)에 있어요. tilt는?" options={['0.10', '0.15', '0.30', '30']} answer={1}>
-    높이 차이는 |300 − 330| = 30, 가로 거리는 |200 − 400| = 200이에요. 30 ÷ 200 = 0.15예요.
-  </Quiz>
+  <Short q="한쪽 어깨가 (200, 300), 반대쪽 어깨가 (400, 330)에 있어요. tilt는 얼마일까요? 소수로 적어요." answer="0.15" hints={[
+    'tilt는 두 어깨의 <strong>높이 차이</strong>를 <strong>가로 거리</strong>로 나눈 값이에요.',
+    '높이 차이는 y끼리, 가로 거리는 x끼리 빼서 abs()를 해요.',
+    '높이 차이는 |300 − 330| = 30, 가로 거리는 |200 − 400| = 200이에요.',
+  ]}>
+    <p slot="explain">높이 차이는 |300 − 330| = 30, 가로 거리는 |200 − 400| = 200이에요. 30 ÷ 200 = 0.15예요.</p>
+  </Short>
   <p><code>abs()</code>는 절댓값이에요. 어느 쪽 어깨가 더 높든 차이를 양수로 만들어 줘요.</p>
 
   <h2 id="tilt">실습 1: 어깨의 기울기 재기</h2>

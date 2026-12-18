@@ -506,3 +506,13 @@ kbd { font-family: var(--mono); font-size: 0.85em; background: var(--teal-soft);
 .lab-warn p { margin: 0; }
 
 .formula { background: var(--teal-soft); border-radius: 10px; padding: 10px 16px; text-align: center; }
+
+/* 단답형(Short) — 정보 사이트와 같은 모양 */
+.short__body { margin: 0 0 10px; }
+.short__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.short__input { width: 12em; min-height: 40px; text-align: left; font-family: var(--mono); }
+.short .btn:disabled { opacity: 0.45; cursor: default; }
+.short__hints { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.short__hints li { margin: 0; padding: 8px 14px; background: var(--orange-soft); border-left: 4px solid var(--orange); border-radius: 8px; font-size: 0.94rem; line-height: 1.6; }
+.short__hints li[hidden], .short__hints[hidden] { display: none; }
+.short__hints b { display: inline-block; margin-right: 10px; font-size: 0.8rem; color: var(--orange-deep); white-space: nowrap; }

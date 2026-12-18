@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -119,9 +120,13 @@ const ready = [
     <li><strong>상태 변수</strong>: 서보모터는 자기가 지금 몇 도인지 알려 주지 않아요. 그래서 <code>pan_angle</code>, <code>tilt_angle</code>에 지금의 각도를 기억해 두고, 명령이 오면 그 값에서 조금 더하거나 빼요.</li>
     <li><strong>범위 가두기</strong>: <code>max(최소, min(최대, 값))</code>으로 값이 범위를 벗어나지 않게 해요. 화면에서는 막대가 밖으로 나가는 정도였지만, 여기서는 부품이 망가지는 것을 막아요.</li>
   </ul>
-  <Quiz q="pan_angle이 160이고 PAN_MAX가 160일 때 a를 한 번 더 입력하면 pan_angle은?" options={['150', '160', '170', '180']} answer={1}>
-    160 + 10 = 170이 되지만, 바로 아래의 <code>max(PAN_MIN, min(PAN_MAX, pan_angle))</code>이 160으로 되돌려요. 그래서 끝에서는 더 움직이지 않아요.
-  </Quiz>
+  <Short q="pan_angle이 160이고 PAN_MAX가 160일 때 a를 한 번 더 입력하면 pan_angle은 얼마가 될까요? 수만 적어요." answer="160" hints={[
+    'a를 입력하면 먼저 <code>pan_angle = pan_angle + STEP</code>이 실행돼요.',
+    '그다음 줄 <code>max(PAN_MIN, min(PAN_MAX, pan_angle))</code>이 무엇을 하는지 봐요.',
+    'min(160, 170)은 얼마인가요?',
+  ]}>
+    <p slot="explain">160 + 10 = 170이 되지만, 바로 아래의 <code>max(PAN_MIN, min(PAN_MAX, pan_angle))</code>이 160으로 되돌려요. 그래서 끝에서는 더 움직이지 않아요.</p>
+  </Short>
   <p>a와 d, w와 s의 방향이 생각과 반대라면 <code>+</code>와 <code>-</code>를 서로 바꿔요. 서보모터를 어느 쪽으로 붙였는지에 따라 달라져요.</p>
 
   <h2 id="activity">활동: 가리키는 장치 만들기</h2>

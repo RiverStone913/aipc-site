@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -165,9 +166,13 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <Quiz q="move_slow(0, 90, 0.02)는 다 움직이는 데 약 몇 초 걸릴까요?" options={['0.02초', '0.9초', '1.8초', '90초']} answer={2}>
-    0도에서 90도까지 1도씩 91번 움직이고, 한 번마다 0.02초를 쉬어요. 91 × 0.02 ≈ 1.8초예요.
-  </Quiz>
+  <Short q="move_slow(0, 90, 0.02)는 다 움직이는 데 약 몇 초 걸릴까요? 소수 첫째 자리까지 적어요." answer="1.8|1.82|1.8초|1.82초" hints={[
+    'move_slow는 1도씩 움직일 때마다 <code>step_sec</code>초를 쉬어요.',
+    '0도에서 90도까지는 <code>range(0, 91)</code>이라 91번 움직여요.',
+    '91 × 0.02를 계산해요.',
+  ]}>
+    <p slot="explain">0도에서 90도까지 1도씩 91번 움직이고, 한 번마다 0.02초를 쉬어요. 91 × 0.02 ≈ 1.8초예요.</p>
+  </Short>
 
   <h2 id="activity">활동: 움직임으로 알리기</h2>
   <Activity title="서보모터로 만드는 표시 장치" time="약 12분" kind="개인 활동">

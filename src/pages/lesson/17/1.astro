@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -124,9 +125,13 @@ const ready = [
   <p>Ⅰ-2-③에서 손가락 사이의 거리를 0~100으로 바꿔 화면에 막대로 보여 줬어요. 같은 막대를 OLED에 그려요. 지금은 값을 스스로 올렸다 내리지만, Ⅲ단원에서는 이 값이 노트북에서 와요.</p>
   <CodeBlock code={gauge} blanks lang="python" title="막대 게이지" result="LEVEL 숫자와 함께 막대가 왼쪽에서 오른쪽으로 찼다가 줄어들기를 되풀이해요." />
   <p><code>draw_gauge(level)</code>은 <strong>값 하나를 받아 화면 전체를 다시 그리는 함수</strong>예요. 이렇게 "값 → 화면"을 함수 하나로 묶어 두면, 나중에 값이 어디에서 오든 이 함수만 부르면 돼요.</p>
-  <Quiz q="level이 50일 때 막대의 길이(bar)는 몇 픽셀일까요?" options={['50', '60', '64', '120']} answer={1}>
-    bar = 50 × 120 ÷ 100 = 60이에요. 0~100의 범위를 0~120의 범위로 늘린 거예요. 범위를 바꾸는 계산은 Ⅰ-2-③에서 한 것과 같은 방법이에요.
-  </Quiz>
+  <Short q="level이 50일 때 막대의 길이(bar)는 몇 픽셀일까요? 수만 적어요." answer="60" hints={[
+    '코드의 <code>bar = int(level * 120 / 100)</code> 줄을 봐요.',
+    '0~100의 범위를 0~120의 범위로 늘리는 계산이에요.',
+    '50 × 120 ÷ 100을 계산해요.',
+  ]}>
+    <p slot="explain">bar = 50 × 120 ÷ 100 = 60이에요. 0~100의 범위를 0~120의 범위로 늘린 거예요. 범위를 바꾸는 계산은 Ⅰ-2-③에서 한 것과 같은 방법이에요.</p>
+  </Short>
 
   <h2 id="activity">활동: 내 화면 만들기</h2>
   <Activity title="좌표로 그리기" time="약 12분" kind="개인 활동">

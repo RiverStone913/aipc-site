@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -130,9 +131,13 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <Quiz q="NUM이 12일 때 show_level(50)은 LED를 몇 개 켤까요?" options={['5개', '6개', '12개', '50개']} answer={1}>
-    n = 50 × 12 ÷ 100 = 6이에요. 0~100의 범위를 0~12의 범위로 바꾼 거예요.
-  </Quiz>
+  <Short q="NUM이 12일 때 show_level(50)은 LED를 몇 개 켤까요? 수만 적어요." answer="6" hints={[
+    'show_level 안의 <code>n = int(level * NUM / 100)</code> 줄을 봐요.',
+    '0~100의 범위를 0~NUM(12)의 범위로 바꾸는 계산이에요.',
+    '50 × 12 ÷ 100을 계산해요.',
+  ]}>
+    <p slot="explain">n = 50 × 12 ÷ 100 = 6이에요. 0~100의 범위를 0~12의 범위로 바꾼 거예요.</p>
+  </Short>
   <p>이 두 함수는 Ⅲ단원에서 그대로 다시 써요. 그때는 <code>n</code>과 <code>level</code>이 노트북의 손 인식 결과에서 와요.</p>
 
   <h2 id="activity">활동: 불빛으로 알리기</h2>

@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -112,9 +113,13 @@ const ready = [
   <p><code>lm = result.pose_landmarks.landmark</code> 아래에 이어서 적어요.</p>
   <CodeBlock code={raise} blanks lang="python" title="손 들기 판단" result="두 손을 들면 BOTH HANDS UP, 한 손만 들면 ONE HAND UP, 내리면 DOWN이 나와요." />
   <p><code>and</code>는 둘 다 맞을 때, <code>or</code>는 하나라도 맞을 때 참이에요. 둘 다 든 경우를 먼저 물어봐야 해요.</p>
-  <Quiz q="if의 순서를 바꿔 'a_up or b_up'을 먼저 물어보면 두 손을 들었을 때 무엇이 나올까요?" options={['BOTH HANDS UP', 'ONE HAND UP', 'DOWN']} answer={1}>
-    두 손을 들면 "하나라도 들었다"도 참이에요. 먼저 물어본 조건에 걸려서 ONE HAND UP이 나오고 아래 조건은 보지 않아요. 더 좁은 조건을 먼저 물어봐야 해요.
-  </Quiz>
+  <Short q="if의 순서를 바꿔 'a_up or b_up'을 먼저 물어보면, 두 손을 들었을 때 화면에 어떤 글이 나올까요? 영어로 그대로 적어요." answer="ONE HAND UP" hints={[
+    '두 손을 들면 a_up과 b_up이 모두 True예요. 그러면 <code>a_up or b_up</code>은?',
+    'if … elif …는 위에서부터 보다가 <strong>처음 맞는 하나</strong>만 실행해요.',
+    '맨 위로 옮긴 <code>a_up or b_up</code> 조건 아래에 적힌 text 값이 답이에요.',
+  ]}>
+    <p slot="explain">두 손을 들면 "하나라도 들었다"도 참이에요. 먼저 물어본 조건에 걸려서 ONE HAND UP이 나오고 아래 조건은 보지 않아요. 더 좁은 조건을 먼저 물어봐야 해요.</p>
+  </Short>
   <Callout title="보이지 않는 관절은 믿지 않기">
     <p>손이 화면 밖에 있을 때 엉뚱한 판단이 나오면 visibility를 조건에 더해요.</p>
     <CodeBlock code={vis} lang="python" title="보이는 관절만 믿기" />

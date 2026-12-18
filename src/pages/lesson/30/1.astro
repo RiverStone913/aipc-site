@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -108,9 +109,13 @@ const ready = [
     </table>
   </div>
   <p><code>RANGE_X</code>가 작을수록 고개를 조금만 움직여도 커서가 많이 가요(민감해요). 크면 고개를 많이 움직여야 해요.</p>
-  <Quiz q="RANGE_X가 60일 때 콧등이 기준점에서 왼쪽으로 12픽셀 움직였어요. rx는?" options={['0.3', '0.5', '0.7', '−0.2']} answer={0}>
-    0.5 + (−12) / 60 = 0.5 − 0.2 = 0.3이에요. 커서는 화면의 왼쪽에서 30% 되는 곳으로 가요.
-  </Quiz>
+  <Short q="RANGE_X가 60일 때 콧등이 기준점에서 왼쪽으로 12픽셀 움직였어요. rx는 얼마일까요? 소수로 적어요." answer="0.3" hints={[
+    '코드의 <code>rx = 0.5 + (nx - ref_x) / RANGE_X</code> 줄을 써요.',
+    '왼쪽으로 움직였으니 <code>nx - ref_x</code>는 <strong>−12</strong>예요.',
+    '0.5 + (−12) ÷ 60을 계산해요.',
+  ]}>
+    <p slot="explain">0.5 + (−12) / 60 = 0.5 − 0.2 = 0.3이에요. 커서는 화면의 왼쪽에서 30% 되는 곳으로 가요.</p>
+  </Short>
 
   <h2 id="code">실습 1: 얼굴로 커서 움직이기</h2>
   <p>Thonny의 인터프리터가 <strong>로컬 Python 3</strong>인지 확인해요. 실행하면 먼저 1초쯤 <strong>가만히 화면 가운데를 보고 있어야</strong> 해요. 그동안 기준점을 잡아요.</p>

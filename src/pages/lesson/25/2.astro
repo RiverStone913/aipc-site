@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -118,9 +119,13 @@ const ready = [
   <h2 id="change">바뀐 순간에만 보내요</h2>
   <p><code>if detected != face_present:</code>를 지우고 프레임마다 보내면 어떻게 될까요? 1초에 30번씩 a가 건너가요. 보드는 받은 것을 하나씩 처리하는데, 처리하는 것보다 받는 것이 빠르면 <strong>밀린 데이터가 쌓여요.</strong> 그러면 얼굴이 사라진 뒤에도 쌓여 있던 a를 처리하느라 한참 뒤에야 꺼져요.</p>
   <p>이 방법은 Ⅰ-3-①에서 고개를 돌린 횟수를 셀 때 쓴 것과 같아요. <strong>지난 상태를 변수에 기억해 두고, 달라졌을 때만 일을 해요.</strong></p>
-  <Quiz q="얼굴이 5초 동안 계속 보였어요. 이 프로그램은 그동안 a를 몇 번 보낼까요?" options={['1번', '5번', '약 150번']} answer={0}>
-    얼굴이 나타난 순간에 한 번만 보내요. 그 뒤로는 <code>detected</code>와 <code>face_present</code>가 같아서 보내지 않아요.
-  </Quiz>
+  <Short q="얼굴이 5초 동안 계속 보였어요. 이 프로그램은 그동안 a를 몇 번 보낼까요? 수만 적어요." answer="1" hints={[
+    'a를 보내는 줄은 <code>if detected != face_present:</code> 안에 있어요.',
+    '처음 얼굴이 나타난 프레임에서 <code>face_present</code>가 무엇으로 바뀌나요?',
+    '그 뒤의 프레임에서는 detected와 face_present가 같아요. 그러면 if 안으로 들어갈까요?',
+  ]}>
+    <p slot="explain">얼굴이 나타난 순간에 한 번만 보내요. 그 뒤로는 <code>detected</code>와 <code>face_present</code>가 같아서 보내지 않아요.</p>
+  </Short>
   <Memo id="d25p2-test" label="아래를 해 보고 LED가 어떻게 되는지, 셸에 무엇이 나오는지 적어요." rows={4} placeholder={`얼굴을 천천히 화면 밖으로 뺐을 때: \n얼굴을 화면 가장자리에 걸쳤을 때: \n고개를 옆으로 완전히 돌렸을 때: `} />
   <p>가장자리에서 LED가 빠르게 깜박였다면, 인식이 "있다"와 "없다"를 오가고 있는 거예요. Ⅰ-4-②에서 배운 것처럼 <strong>상태가 얼마 동안 이어질 때만</strong> 바뀐 것으로 치면 줄일 수 있어요.</p>
 

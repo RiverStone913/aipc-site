@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Order from '../../../components/Order.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
@@ -64,9 +65,13 @@ const ready = [
     <li><strong>코끝의 x</strong>: 1번의 x</li>
   </ul>
   <p>코끝이 한가운데보다 왼쪽에 있으면(x가 작으면) 왼쪽을, 오른쪽에 있으면 오른쪽을 본다고 판단해요.</p>
-  <Quiz q="두 눈의 바깥 끝이 x = 250과 350에 있고 코끝이 x = 322에 있어요. 코끝은 한가운데에서 얼마나 벗어났을까요?" options={['오른쪽으로 22', '왼쪽으로 22', '오른쪽으로 72', '벗어나지 않았다']} answer={0}>
-    한가운데는 (250 + 350) ÷ 2 = 300이에요. 코끝은 322이니 오른쪽으로 22만큼 벗어났어요.
-  </Quiz>
+  <Short q="두 눈의 바깥 끝이 x = 250과 350에 있고 코끝이 x = 322에 있어요. ratio = (코끝 − 두 눈의 한가운데) ÷ 두 눈 사이의 거리는 얼마일까요? 소수로 적어요." answer="0.22|+0.22" hints={[
+    '먼저 두 눈의 한가운데 <code>center_x</code>를 구해요. 두 값을 더해 2로 나눠요.',
+    '한가운데는 300, 두 눈 사이의 거리 <code>eye_width</code>는 |350 − 250| = 100이에요.',
+    '(322 − 300) ÷ 100을 계산해요.',
+  ]}>
+    <p slot="explain">한가운데는 (250 + 350) ÷ 2 = 300, 코끝은 오른쪽으로 22만큼 벗어났어요. 이것을 두 눈 사이의 거리 100으로 나누면 0.22예요. 카메라에서 멀어져도 두 값이 함께 줄어 ratio는 거의 그대로예요.</p>
+  </Short>
 
   <h2 id="ratio">거리 말고 비율</h2>
   <p>위 문제에서 "22픽셀 벗어났다"는 값을 그대로 쓰면 문제가 생겨요. Ⅰ-2-③에서 본 것처럼, 카메라에서 멀어지면 얼굴이 작게 찍혀서 같은 만큼 고개를 돌려도 벗어난 픽셀 수가 작아져요.</p>

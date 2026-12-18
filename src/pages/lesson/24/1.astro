@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -76,9 +77,13 @@ const ready = [
       </tbody>
     </table>
   </div>
-  <Quiz q="parts = '120,80'.split(',') 뒤에 parts[0] + parts[1]을 계산하면?" options={['200', "'12080'", '오류가 난다']} answer={1}>
-    자른 결과는 아직 <strong>글자</strong>예요. 글자끼리 더하면 이어 붙여져 <code>'12080'</code>이 돼요. 계산하려면 <code>int()</code>로 숫자로 바꿔야 해요. 받은 값을 숫자로 바꾸지 않아 생기는 오류가 통신 프로그램에서 가장 흔해요.
-  </Quiz>
+  <Short q="parts = '120,80'.split(',') 뒤에 parts[0] + parts[1]을 계산하면 무엇이 나올까요? 나온 그대로 적어요." answer="12080" hints={[
+    'split으로 자른 조각은 숫자일까요, 글자일까요?',
+    "자른 조각은 아직 <strong>글자</strong>예요. parts[0]은 '120', parts[1]은 '80'이에요.",
+    '글자끼리 <code>+</code>를 하면 더하지 않고 <strong>이어 붙여요</strong>.',
+  ]}>
+    <p slot="explain">자른 결과는 아직 <strong>글자</strong>예요. 글자끼리 더하면 이어 붙여져 <code>'12080'</code>이 돼요. 계산하려면 <code>int()</code>로 숫자로 바꿔야 해요. 받은 값을 숫자로 바꾸지 않아 생기는 오류가 통신 프로그램에서 가장 흔해요.</p>
+  </Short>
 
   <h2 id="ways">선으로, 선 없이</h2>
   <p>이 단원에서는 두 가지 통신을 써요.</p>

@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -144,9 +145,13 @@ const ready = [
     </table>
   </div>
   <p>글자가 보이지 않고 네모만 보이거나 화면이 텅 비어 있으면, LCD 뒷면의 파란 가변 저항(십자 홈이 있는 부품)을 작은 드라이버로 조금 돌려 글자의 진하기를 맞춰요.</p>
-  <Quiz q="둘째 줄의 여섯째 칸부터 글자를 쓰려고 해요. 알맞은 것은?" options={['lcd.setcursor(6, 2)', 'lcd.setcursor(5, 1)', 'lcd.setcursor(1, 5)']} answer={1}>
-    칸과 줄 모두 0부터 세요. 여섯째 칸은 5, 둘째 줄은 1이에요. 순서는 (칸, 줄)이에요.
-  </Quiz>
+  <Short q="둘째 줄의 여섯째 칸부터 글자를 쓰려고 해요. lcd.setcursor( ) 괄호 안에 들어갈 두 수를 차례대로 적어요. 예: 3, 0" answer="5, 1" hints={[
+    '괄호 안의 순서는 <strong>(칸, 줄)</strong>이에요.',
+    '칸과 줄 모두 <strong>0부터</strong> 세요. 첫째 줄은 0이에요.',
+    '여섯째 칸은 0, 1, 2, 3, 4, ? 이고, 둘째 줄은 ? 예요.',
+  ]}>
+    <p slot="explain">칸과 줄 모두 0부터 세요. 여섯째 칸은 5, 둘째 줄은 1이에요. 순서는 (칸, 줄)이에요.</p>
+  </Short>
 
   <h2 id="counter">실습 3: 바뀌는 숫자 보여 주기</h2>
   <p>Ⅲ단원에서는 노트북이 보낸 값을 LCD에 보여 줘요. 그 준비로, 바뀌는 숫자를 같은 자리에 계속 고쳐 써 봐요.</p>

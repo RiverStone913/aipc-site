@@ -2,6 +2,7 @@
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
@@ -110,9 +111,13 @@ const ready = [
   <p class="formula"><strong>단계 = (d − 최소) ÷ (최대 − 최소) × 100</strong></p>
   <p>원을 그리는 줄 아래에 이어서 적어요. <code>D_MIN</code>과 <code>D_MAX</code>에는 위에서 내가 잰 값을 넣어요.</p>
   <CodeBlock code={level} blanks lang="python" title="단계 막대와 PINCH 판단" result="막대가 손끝의 거리에 따라 늘었다 줄었다 해요. 두 손끝을 붙이면 PINCH가 나와요." />
-  <Quiz q="D_MIN이 30, D_MAX가 200일 때 d가 115이면 단계는?" options={['25', '50', '58', '115']} answer={1}>
-    (115 − 30) ÷ (200 − 30) × 100 = 85 ÷ 170 × 100 = 50이에요. 최소와 최대의 한가운데라서 50이 나와요.
-  </Quiz>
+  <Short q="D_MIN이 30, D_MAX가 200일 때 d가 115이면 level은 얼마일까요? 수만 적어요." answer="50" hints={[
+    'level은 d가 D_MIN과 D_MAX 사이의 <strong>어디쯤</strong>인지를 0~100으로 나타낸 값이에요.',
+    '<code>(d - D_MIN) / (D_MAX - D_MIN) * 100</code>에 값을 넣어요.',
+    '(115 − 30) ÷ (200 − 30) = 85 ÷ 170이에요. 여기에 100을 곱해요.',
+  ]}>
+    <p slot="explain">(115 − 30) ÷ (200 − 30) × 100 = 85 ÷ 170 × 100 = 50이에요. 최소와 최대의 한가운데라서 50이 나와요.</p>
+  </Short>
   <p><code>max(0, min(100, level))</code>은 지난 시간에 굵기에서 쓴 것과 같은 방법이에요. d가 최소보다 작아 음수가 나오면 0으로, 최대보다 커서 100을 넘으면 100으로 잘라요.</p>
   <h3>기준값</h3>
   <p><code>if d &lt; 40:</code>의 40처럼, 이쪽과 저쪽을 가르는 값을 <strong>기준값</strong>(임계값)이라고 해요. 기준값은 정답이 있는 것이 아니라 <strong>재 보고 정하는</strong> 값이에요. 너무 작으면 손끝을 붙여도 알아채지 못하고, 너무 크면 붙이지 않았는데도 붙였다고 해요.</p>
