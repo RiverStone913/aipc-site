@@ -4,6 +4,7 @@ import When from '../../../components/When.astro';
 import Callout from '../../../components/Callout.astro';
 import { days, getDay, assessments, course, standards } from '../../../data/course.js';
 import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
+import { assessGuide, assessRules } from '../../../data/assessGuide.js';
 
 export function getStaticPaths() {
   return days.map((d) => ({ params: { day: pad(d.n) } }));
@@ -15,6 +16,8 @@ const next = getDay(d.n + 1);
 const a = d.assess ? assessments[d.assess] : null;
 const span = d.hours > 1 ? `${d.from}~${d.to}번째 시간` : `${d.from}번째 시간`;
 const week = Math.ceil(d.from / course.perWeek);
+const g = d.assess ? assessGuide[d.assess] : null;
+const rv = (n) => { const x = getDay(n); return { url: dayUrl(n), label: `${x.code} ${x.title}`, hrs: x.from === x.to ? `${x.from}차시` : `${x.from}${x.to - x.from > 1 ? '~' : '·'}${x.to}차시`}; };
 ---
 <Base title={`${d.code} ${d.title}`} description={d.topics.join(', ')} day={d.n} crumbs={[{ label: d.code }]}>
   <span class="eyebrow">{d.code} · {week}주차쯤 ({span})</span>
@@ -23,7 +26,7 @@ const week = Math.ceil(d.from / course.perWeek);
     <li class="chip">{d.hours}차시</li>
     {d.textbook && <li class="chip">교과서 {d.textbook}</li>}
     {a && <li class="chip chip--assess">수행평가 {a.no} {a.type}</li>}
-    {!d.ready && <li class="chip chip--planned">준비 중</li>}
+    {!d.ready && !g && <li class="chip chip--planned">준비 중</li>}
   </ul>
 
   {d.ready ? (
@@ -37,6 +40,24 @@ const week = Math.ceil(d.from / course.perWeek);
           </li>
         ))}
       </ol>
+    </>
+  ) : g ? (
+    <>
+      <Callout type="think" title="이 시간은 수행평가예요">
+        <p><strong>수행평가 {a.no} {a.name}</strong> · {a.type} · {g.score}점 · {g.minutes}분 · <When no={d.assess} /></p>
+        <p>문제와 채점 기준은 평가 시간에 과제지로 받아요. 이 쪽에서는 평가가 어떻게 진행되는지와 무엇을 준비하면 좋은지를 안내해요.</p>
+      </Callout>
+      <h2 id="flow">평가 시간의 흐름</h2>
+      <ol class="flow flow--plain">{g.flow.map(([t, m, x]) => <li><b>{t}{m !== '-' ? ` (${m})` : ''}</b>{x}</li>)}</ol>
+      <h2 id="look">무엇을 보나요</h2>
+      <ul>{g.look.map((x) => <li>{x}</li>)}</ul>
+      <h2 id="review">미리 복습할 소단원</h2>
+      <ul>{g.review.map((n) => { const r = rv(n); return <li><a href={r.url}>{r.label}</a> ({r.hrs})</li>; })}</ul>
+      <h2 id="rules">볼 수 있는 것과 지킬 것</h2>
+      <p>{g.allow}</p>
+      <ul>{assessRules.concat(g.extra).map((x) => <li>{x}</li>)}</ul>
+      <h2 id="check">평가 전 점검</h2>
+      <ul class="checklist">{g.check.map((x) => <li><label><input type="checkbox" /> {x}</label></li>)}</ul>
     </>
   ) : d.exam ? (
     <Callout type="think" title="수행평가 시간이에요">
@@ -65,7 +86,7 @@ const week = Math.ceil(d.from / course.perWeek);
     </>
   )}
 
-  {a && (
+  {a && !g && (
     <>
       <h2 id="assess">평가</h2>
       <p><strong>수행평가 {a.no} {a.name}</strong> ({a.type}, <When no={d.assess} />). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
