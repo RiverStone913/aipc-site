@@ -5,6 +5,7 @@ import Callout from '../../../components/Callout.astro';
 import { days, getDay, assessments, course, standards } from '../../../data/course.js';
 import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
 import { assessGuide, assessRules } from '../../../data/assessGuide.js';
+import AssessGate from '../../../components/AssessGate.astro';
 
 export function getStaticPaths() {
   return days.map((d) => ({ params: { day: pad(d.n) } }));
@@ -47,6 +48,7 @@ const rv = (n) => { const x = getDay(n); return { url: dayUrl(n), label: `${x.co
         <p><strong>수행평가 {a.no} {a.name}</strong> · {a.type} · {g.score}점 · {g.minutes}분 · <When no={d.assess} /></p>
         <p>문제와 채점 기준은 평가 시간에 과제지로 받아요. 이 쪽에서는 평가가 어떻게 진행되는지와 무엇을 준비하면 좋은지를 안내해요.</p>
       </Callout>
+      <AssessGate no={d.assess}>
       <h2 id="flow">평가 시간의 흐름</h2>
       <ol class="flow flow--plain">{g.flow.map(([t, m, x]) => <li><b>{t}{m !== '-' ? ` (${m})` : ''}</b>{x}</li>)}</ol>
       <h2 id="look">무엇을 보나요</h2>
@@ -58,6 +60,7 @@ const rv = (n) => { const x = getDay(n); return { url: dayUrl(n), label: `${x.co
       <ul>{assessRules.concat(g.extra).map((x) => <li>{x}</li>)}</ul>
       <h2 id="check">평가 전 점검</h2>
       <ul class="checklist">{g.check.map((x) => <li><label><input type="checkbox" /> {x}</label></li>)}</ul>
+      </AssessGate>
     </>
   ) : d.exam ? (
     <Callout type="think" title="수행평가 시간이에요">

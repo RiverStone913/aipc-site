@@ -5,6 +5,8 @@ import { days } from '../../data/course.js';
 import { noteDays } from '../../data/teacherNotes.js';
 import { u, pad } from '../../lib/url.js';
 import { current } from '../../data/versions.js';
+import AssessSwitch from '../../components/AssessSwitch.astro';
+import { assessments } from '../../data/course.js';
 
 // 교사 안내가 있는 소단원만 (src/data/teacherNotes.js 에 적은 것)
 const withNotes = days.filter((d) => noteDays.includes(d.n));
@@ -29,6 +31,15 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
     <li><a href={u('teacher/schedule/')}><strong>일정 고치기</strong></a> — 학사 일정에 맞춰 주마다 수업 시수를 넣으면 <a href={u('guide/schedule/')}>진도 계획</a>과 수행평가 시기가 다시 계산돼요. 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
     <li><a href={u('teacher/versions/')}>버전 기록</a> — 지금 버전은 <strong>{current.v}</strong>({current.date})이에요. 사이트가 언제 어떻게 바뀌었는지 적어요.</li>
   </ul>
+
+  <h2 id="assess">수행평가 안내 공개</h2>
+  <p>수행평가 차시 쪽(18·29·36·42차시)의 학생용 안내(평가 시간의 흐름, 무엇을 보나, 복습할 소단원, 지킬 것, 평가 전 점검)는 아래 단추로 공개해야 학생에게 보여요. 형식·시기만 담은 첫 상자는 늘 보여요. 교사 로그인(또는 교사용 열쇠)이 있어야 바뀌고, 학생 화면은 30초 안에 반영돼요.</p>
+  {[1, 2, 3, 4].map((no) => (
+    <>
+      <h3>수행평가 {assessments[no].no} {assessments[no].name}</h3>
+      <AssessSwitch no={no} />
+    </>
+  ))}
 
   <h2 id="notes">소단원별·차시별 교사 안내</h2>
   <p>수업 전에 선생님이 할 일, 차시별 시간 배분과 운영 메모, 학생이 자주 막히는 곳을 적어 두었어요. 수업 쪽의 오른쪽 위 "교사용 기기" 단추를 누르면 그 차시의 안내로 바로 와요.</p>
