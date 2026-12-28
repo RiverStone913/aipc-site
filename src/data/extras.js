@@ -661,3 +661,304 @@ export const CHALLENGE = {
     check: "모드 상태 변수, tone 호출 조건, 사용자 관점 설명",
   },
 };
+
+// ② 심화 도전마다 CH_HELP[쪽] = { hints: [단계별 힌트 1~3개], example: 예시(HTML) } — 학생이 눌러야 보인다. (2026-12-28, 데이터 과학과 같은 틀)
+// 힌트는 그 차시까지 실습에서 쓴 이름과 함수만 쓴다. 예시는 꼴만 보여 주고 답을 그대로 주지 않는다.
+export const CH_HELP = {
+  d04p1: {
+    hints: [
+      `<code>key = cv2.waitKey(1)</code>로 눌린 키를 변수에 한 번만 받아 두고, <code>if key == ord('q') or key == 27:</code>로 두 번 견줘요.`,
+      `되풀이 앞에 <code>count = 0</code>, 프레임을 읽을 때마다 <code>count = count + 1</code>. 되풀이가 끝난 뒤 <code>print('읽은 장 수:', count)</code>`,
+      `1초에 몇 장인지는 장 수 ÷ 켜 둔 초예요.`,
+    ],
+    example: `<p>5초 켜 두고 Esc → "읽은 장 수: 148" → 148 ÷ 5 ≈ 30장/초</p>`,
+  },
+  d05p1: {
+    hints: [
+      `<code>cv2.flip(frame, 1)</code>, <code>cv2.flip(frame, 0)</code>, <code>cv2.flip(frame, -1)</code>을 각각 다른 변수에 받아요.`,
+      `창마다 이름을 다르게 해서 <code>cv2.imshow('flip 1', a)</code>처럼 네 번 보여 줘요.`,
+      `<code>cv2.putText(a, '1', (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)</code> — 색은 (파랑, 초록, 빨강) 차례예요.`,
+    ],
+    example: `<p>창 4개: 원본 / flip 1(좌우) / flip 0(위아래) / flip -1(둘 다)<br>거울과 같은 창: ○ — 오른손을 들면 화면에서도 오른쪽에 보이는 창</p>`,
+  },
+  d05p2: {
+    hints: [
+      `<code>for i in range(5):</code>로 돌면 <code>TIPS[i]</code>와 <code>COLORS[i]</code>가 같은 손가락끼리 짝이 돼요.`,
+      `랜드마크 값은 0~1 비율이에요. <code>x = int(lm[TIPS[i]].x * w)</code>, <code>y = int(lm[TIPS[i]].y * h)</code>로 픽셀로 바꿔요.`,
+      `<code>cv2.circle(frame, (x, y), 10, COLORS[i], -1)</code>로 원을, <code>putText</code>로 번호를 그 옆에 써요.`,
+    ],
+    example: `<p>i = 1일 때: TIPS[1] = 8(검지 끝), COLORS[1] = (0, 255, 0) → 검지 끝에 초록 원과 "8"</p>`,
+  },
+  d06p1: {
+    hints: [
+      `되풀이 앞에 <code>eraser = False</code>. <code>if key == ord('e'): eraser = not eraser</code>로 켜고 꺼요.`,
+      `선을 그리는 줄은 하나로 두고, 색과 굵기만 바꿔요: 지우개면 <code>(0, 0, 0)</code>과 30, 아니면 원래 색과 굵기.`,
+      `모드 글자는 <code>'ERASER' if eraser else 'PEN'</code>으로 골라 putText로 써요.`,
+    ],
+    example: `<p>e 누름 → 왼쪽 위에 ERASER, 검지가 지나간 자리가 굵게 지워짐 → e 다시 → PEN</p>`,
+  },
+  d06p2: {
+    hints: [
+      `세 손가락이 펴졌는지: <code>three = is_up(lm, 8) and is_up(lm, 12) and is_up(lm, 16)</code>`,
+      `"편 순간"은 이번 프레임에는 참이고 지난 프레임에는 거짓일 때예요. 되풀이 앞에 <code>prev = False</code>, 판단 뒤에 <code>prev = three</code>.`,
+      `색은 리스트에 담고 순간마다 번호를 1 늘려 <code>% 3</code>으로 0, 1, 2를 돌아요.`,
+    ],
+    example: `<p><code>colors = [(0, 255, 0), (0, 0, 255), (255, 0, 0)]</code><br>편 순간 3번 → 번호 1 → 2 → 0 → 초록 다음 빨강, 파랑, 다시 초록</p>`,
+  },
+  d07p1: {
+    hints: [
+      `화면 y는 아래로 갈수록 커져요. 막대 바닥을 <code>h - 50</code>, 꼭대기를 <code>h - 50 - level * 3</code>처럼 level이 클수록 위로 올라가게 정해요.`,
+      `<code>cv2.rectangle(frame, (w - 60, 꼭대기), (w - 30, 바닥), color, -1)</code>로 꽉 찬 막대를 그려요.`,
+      `<code>color = (0, 0, 255) if level &gt;= 70 else (0, 255, 0)</code>. D_MIN·D_MAX는 손을 오므리고 벌려 거리를 여러 번 재어 정해요.`,
+    ],
+    example: `<p>잰 값 예: 오므림 28, 31, 29 / 벌림 195, 210, 202 (각 3번) → D_MIN 30, D_MAX 200으로 정함</p>`,
+  },
+  d08p1: {
+    hints: [
+      `실습 2처럼 번호 하나만 점을 찍어 보고, 원하는 곳에 올 때까지 번호를 바꿔 가며 찾아요. 찾은 번호는 바로 표에 적어요.`,
+      `찾은 번호와 이름을 두 리스트(또는 딕셔너리)에 담아요: <code>IDS = [○, ○, ○]</code>, <code>NAMES = ['BR', 'ML', 'CH']</code>`,
+      `<code>for i in range(3):</code>로 점과 이름을 함께 그려요.`,
+    ],
+    example: `<table><tr><th>곳</th><th>번호</th><th>약자</th></tr><tr><td>왼쪽 눈썹</td><td>○</td><td>BR</td></tr><tr><td>입꼬리</td><td>○</td><td>ML</td></tr><tr><td>턱 끝</td><td>○</td><td>CH</td></tr></table>`,
+  },
+  d08p2: {
+    hints: [
+      `실습 2의 좌우 판단을 세로로 바꿔요: 콧등(6)과 코끝(1)의 <code>y</code> 차이를 두 눈 사이 거리로 나누면 카메라와의 거리에 상관없는 비율이 돼요.`,
+      `정면을 볼 때의 비율을 여러 번 출력해 보고, 고개를 숙일 때와 들 때 값이 어떻게 바뀌는지 보며 기준값을 정해요.`,
+      `횟수는 실습의 <code>direction != prev_direction</code>처럼 DOWN이 된 순간에만 1 늘려요.`,
+    ],
+    example: `<p>잰 값 예: 정면 0.42 안팎, 숙임 0.60 넘음, 듦 0.25 아래 → DOWN 기준 0.55, UP 기준 0.30<br>화면: DOWN / 끄덕임 3</p>`,
+  },
+  d09p1: {
+    hints: [
+      `되풀이 앞에 <code>start = time.time()</code>을 적어 시작 시각을 기억해요.`,
+      `프레임마다 <code>time.time() - start</code>가 지난 초예요. 60보다 작을 동안만 하품을 세요.`,
+      `60초가 지나면 횟수로 if/elif/else를 나눠 결과를 써요. putText는 한글을 못 쓰니 CLEAR, SLEEPY, REST처럼 영어 낱말로 써도 돼요.`,
+    ],
+    example: `<p>화면 예: 남은 시간 23초 / 하품 1 → 60초 뒤 "조금 졸림"</p>`,
+  },
+  d10p1: {
+    hints: [
+      `코끝(1)을 픽셀로 바꾼 <code>(nx, ny)</code>를 기준점으로 삼아요.`,
+      `수염 길이를 <code>L = int(face_w * 0.4)</code>처럼 얼굴 너비의 비율로 정하면 가까이 가도 어울려요.`,
+      `오른쪽 수염 끝은 <code>nx + L</code>, 왼쪽은 <code>nx - L</code>. 세 가닥은 끝의 y를 조금씩(−, 0, +) 다르게 해요.`,
+    ],
+    example: `<p><code>cv2.line(frame, (nx + 10, ny), (nx + L, ny - 10), (255, 255, 255), 2)</code> — 위쪽 한 가닥. 같은 꼴로 가운데, 아래, 그리고 부호만 바꿔 왼쪽 세 가닥.</p>`,
+  },
+  d11p1: {
+    hints: [
+      `어깨너비는 <code>abs(어깨11 x − 어깨12 x)</code>. 높이 차이(손목 y − 어깨 y)를 이 너비로 나누면 거리에 상관없는 비율이 돼요.`,
+      `조건 ①: 두 손목의 높이 차이 비율이 모두 작다. 조건 ②: 손목 사이 거리가 어깨너비의 몇 배 이상. 둘을 <code>and</code>로 이어요.`,
+      `직접 T자 자세와 팔을 내린 자세에서 값을 출력해 보고 기준값을 정해요.`,
+    ],
+    example: `<p>잰 값 예: T자일 때 높이 비율 0.05~0.15, 손목 거리 2.8배 / 팔 내림 0.9, 1.1배 → 기준: 높이 0.25 미만, 거리 2배 이상</p>`,
+  },
+  d12p1: {
+    hints: [
+      `어깨 기울기 계산을 귀(7, 8)에도 그대로 써요. 같은 계산이 두 번이니 <code>def tilt_of(a, b):</code>로 묶으면 편해요.`,
+      `<code>bad = 어깨기울기 &gt;= TILT_MAX or 고개기울기 &gt;= HEAD_MAX</code>`,
+      `어깨는 그대로 두고 고개만 기울여 보며 두 값이 어떻게 달라지는지 적어요.`,
+    ],
+    example: `<p>화면 예: SHOULDER 0.03 / HEAD 0.21 → TILTED<br>시험 기록: 고개만 기울였더니 어깨 값은 그대로, 고개 값만 0.2 넘게 커짐</p>`,
+  },
+  d12p2: {
+    hints: [
+      `바른 자세가 시작된 시각을 <code>good_start</code>에 기억해요. 자세가 흐트러지면 <code>good_start = time.time()</code>으로 다시 맞춰요.`,
+      `<code>time.time() - good_start &gt; 20</code>이면 STRETCH!를 띄워요.`,
+      `소리는 한 번만: <code>alerted = False</code>를 두고 알릴 때 True로, 자세가 흐트러져 다시 잴 때 False로 돌려요.`,
+    ],
+    example: `<p>0초 바른 자세 시작 → 20초 STRETCH! + 소리 1번 → 그대로 있어도 소리 없음 → 자세 흐트러짐 → 다시 0초부터</p>`,
+  },
+  d13p1: {
+    hints: [
+      `<code>parts = text.split()</code>이면 '3 더하기 5'가 ['3', '더하기', '5']가 돼요.`,
+      `<code>a = int(parts[0])</code>, <code>b = int(parts[2])</code>를 <code>try:</code> 안에 넣고, <code>except:</code>에서 '다시 말해 줘요'를 출력해요.`,
+      `연산은 <code>if '더하기' in text:</code>, <code>elif '빼기' in text:</code>로 골라요.`,
+    ],
+    example: `<p>"7 빼기 2" → 5<br>"칠 빼기 이" → int('칠')에서 오류 → 다시 말해 줘요</p>`,
+  },
+  d15p2: {
+    hints: [
+      `<code>for ch in 'KS':</code>로 이니셜 글자를 하나씩, 그 안에서 <code>for s in MORSE[ch]:</code>로 점·선을 하나씩 꺼내요.`,
+      `<code>if s == '.':</code>이면 켜고 0.2초, 아니면 0.6초 쉰 뒤 끄고 잠깐(0.2초) 쉬어요.`,
+      `글자 하나가 끝나면 1초 쉬어요. 바깥 for 안, 안쪽 for 뒤에 둬요.`,
+    ],
+    example: `<p>'K' = '-.-' → 켬 0.6 / 끔 0.2 / 켬 0.2 / 끔 0.2 / 켬 0.6 / 끔 0.2 → 1초 쉼 → 다음 글자</p>`,
+  },
+  d16p1: {
+    hints: [
+      `거꾸로 세기: <code>for n in range(10, -1, -1):</code> — 10, 9, …, 0`,
+      `<code>lcd.setcursor(0, 1)</code>로 둘째 줄 맨 앞에 가서 <code>lcd.putstr(str(n) + ' ')</code>. 뒤에 빈칸을 붙이면 10의 0이 남지 않아요.`,
+      `되풀이가 끝나면 <code>lcd.clear()</code> 뒤 TIME UP!을 써요.`,
+    ],
+    example: `<p>빈칸이 없으면 10 → 9가 "90"으로 보여요(앞 글자 꼬리). 빈칸을 붙이면 "9 "</p>`,
+  },
+  d17p1: {
+    hints: [
+      `한 바퀴마다 <code>x = x + dx</code>, <code>y = y + dy</code>로 움직여요.`,
+      `벽에 닿으면 방향의 부호만 바꿔요: <code>if x &lt;= 0 or x &gt;= 124: dx = -dx</code> (공이 4픽셀이라 128 − 4). y는 0과 60.`,
+      `그리는 차례: <code>oled.fill(0)</code> → <code>oled.fill_rect(x, y, 4, 4, 1)</code> → <code>oled.show()</code> → 잠깐 sleep`,
+    ],
+    example: `<p>x가 122, dx 2 → 124에 닿음 → dx = -2 → 122, 120, … 왼쪽으로 돌아감</p>`,
+  },
+  d18p1: {
+    hints: [
+      `<code>def breathe(color):</code> — color는 'r', 'g', 'b' 같은 글자로 받아요.`,
+      `밝기를 0→255로 올리는 for, 255→0으로 내리는 for를 하나씩. 예: <code>for v in range(0, 256, 5):</code>`,
+      `색에 따라 <code>rgb(v, 0, 0)</code>, <code>rgb(0, v, 0)</code>, <code>rgb(0, 0, v)</code>를 골라 불러요. 그다음 breathe('r'), breathe('g'), breathe('b').`,
+    ],
+    example: `<p>breathe('g') → 초록이 1초쯤 걸려 밝아졌다가 어두워짐 → 다음 색</p>`,
+  },
+  d19p1: {
+    hints: [
+      `<code>for left in range(12, -1, -1):</code> — 남은 개수가 12, 11, …, 0`,
+      `실습의 <code>show_count(left, color)</code>를 다시 써요. 1초마다 한 번.`,
+      `색은 <code>(255, 0, 0) if left &lt;= 3 else (0, 255, 0)</code>처럼 남은 개수로 골라요.`,
+    ],
+    example: `<p>12개 초록 → 1초마다 하나씩 꺼짐 → 남은 3개부터 빨강 → 0개</p>`,
+  },
+  d20p1: {
+    hints: [
+      `<code>for name, beat in SONG:</code>으로 돌면 짝이 두 변수로 풀려요.`,
+      `<code>tone(NOTES[name], beat * 0.4)</code> — NOTES에서 주파수를 찾고, 박자 × 0.4초만큼 내요.`,
+      `음 사이에 아주 짧게(0.05초) 쉬면 같은 음이 이어질 때 구분돼요.`,
+    ],
+    example: `<p>('미', 2) → 330Hz를 0.8초<br>NOTES에 없는 음 이름을 쓰면 오류가 나니 NOTES의 이름과 똑같이 써요.</p>`,
+  },
+  d21p1: {
+    hints: [
+      `입력이 'n'이면 자연풍, 숫자면 실습처럼. <code>if text == 'n':</code>을 숫자 처리보다 먼저 둬요.`,
+      `오르기 <code>for s in range(40, 101, 5):</code>, 내리기 <code>for s in range(100, 39, -5):</code>, 사이에 sleep. 이 둘을 <code>for i in range(3):</code>으로 세 번.`,
+      `내가 찾은 돌기 시작하는 값보다 낮아지지 않게 <code>fan.rotate('cw', speed=max(MIN_SPEED, s))</code>처럼 보내요.`,
+    ],
+    example: `<p>돌기 시작하는 값이 45였다면 MIN_SPEED = 45 → 40 대신 45부터 오르내림</p>`,
+  },
+  d22p1: {
+    hints: [
+      `<code>for angle in range(0, 181, 15):</code> — 0, 15, …, 180`,
+      `각도마다 <code>servo.rotate(angle)</code>로 돌리고 1초 쉬어요.`,
+      `이것을 <code>while True:</code> 안에 두면 180 다음에 다시 0부터 시작해요. 0→180이 몇 칸(몇 초)인지 세어 봐요.`,
+    ],
+    example: `<p>15도씩이면 0에서 180까지 ○칸 → ○초, 180에서 0으로 돌아가는 시간도 조금 더해짐</p>`,
+  },
+  d22p2: {
+    hints: [
+      `<code>elif cmd == 'r':</code>를 더해요.`,
+      `실습의 <code>PAN_MIN</code>, <code>PAN_MAX</code>를 그대로 써서 <code>for a in range(PAN_MIN, PAN_MAX + 1, 2):</code>로 천천히(짧은 sleep) 움직여요.`,
+      `끝나면 90도로 돌리고 <code>pan_angle = 90</code>도 맞춰요. 그래야 다음 a/d 명령이 90에서 시작해요.`,
+    ],
+    example: `<p>r → 20도로 이동 → 2도씩 160도까지 → 90도로 돌아옴 → a를 누르면 80도</p>`,
+  },
+  d24p1: {
+    hints: [
+      `보내는 쪽: <code>msg = 'HAND,' + str(n) + ',' + str(x) + ',' + str(y)</code>`,
+      `받는 쪽: <code>parts = msg.split(',')</code> → <code>len(parts) == 4</code>이고 <code>parts[0] == 'HAND'</code>인지 먼저 봐요.`,
+      `숫자로 바꾸는 줄은 <code>try:</code> 안에, <code>except ValueError:</code>에서 '숫자가 아님'을 출력해요.`,
+    ],
+    example: `<p>'HAND,3,62' → 조각 3개 → 버림<br>'HAND,세,62,40' → int('세')에서 ValueError → 버림<br>'HAND,3,62,40' → 3, 62, 40</p>`,
+  },
+  d25p1: {
+    hints: [
+      `색 명령은 elif를 늘려요: <code>elif cmd == 'r': fill((255, 0, 0))</code>, g, b도 같은 꼴.`,
+      `숫자 명령은 <code>try:</code> 안에서 <code>n = int(cmd)</code>, <code>0 &lt;= n &lt;= 12</code>이면 <code>show_count(n, 색)</code>.`,
+      `어디에도 맞지 않으면 마지막 <code>else:</code>(또는 except)에서 <code>print('?')</code>`,
+    ],
+    example: `<p>'g' → 모두 초록 / '5' → 앞에서 5개 / '15' → ? / 'x' → ?</p>`,
+  },
+  d25p2: {
+    hints: [
+      `손가락 수를 글자로 정해요(약속): 1 → 'r', 2 → 'g', 3 → 'b', 그 밖 → 'o'(끄기).`,
+      `실습의 <code>face_present</code>처럼 <code>prev_cmd</code>를 두고, 이번 글자가 다를 때만 실습처럼 <code>uart.write((cmd + '\\n').encode())</code>로 보내요.`,
+      `보드 쪽은 받은 글자 처리를 <code>try:</code>로 감싸 모르는 글자가 와도 멈추지 않게 해요.`,
+    ],
+    example: `<p>손가락 2개를 3초 들고 있어도 'g'는 한 번만 감 → 3개로 바꾸는 순간 'b' 한 번</p>`,
+  },
+  d26p1: {
+    hints: [
+      `<code>level = 0</code>을 두고 '+'면 1 늘리고 '-'면 1 줄여요.`,
+      `범위를 벗어나지 않게 <code>level = max(0, min(5, level))</code>`,
+      `밝기는 <code>level * 51</code>처럼 단계 × 간격(0~255)으로 계산하고, 바뀔 때마다 print로 단계를 알려요.`,
+    ],
+    example: `<p>+ + + → 3단계(밝기 153) / - 네 번 → 0단계에서 멈춤<br>비교 예: 선이 없어 편했다 / 연결이 가끔 늦게 됐다</p>`,
+  },
+  d26p2: {
+    hints: [
+      `거리를 0~100으로: 실습 7차시의 level 계산과 같은 꼴로 D_MIN·D_MAX를 쓰고 <code>max(0, min(100, …))</code>로 잘라요.`,
+      `보내기: <code>'DIST,' + str(v)</code>. 보드는 'DIST'로 시작하고 조각이 2개인지 확인한 뒤 <code>v * 12 // 100</code>개를 켜요.`,
+      `SEND_GAP을 0.05와 0.3으로 바꿔 손을 빠르게 벌렸다 오므리며 반응을 견줘요.`,
+    ],
+    example: `<p>v = 50 → 12 × 50 // 100 = 6개 켬<br>관찰 예: 0.05초는 부드럽지만 ○, 0.3초는 ○</p>`,
+  },
+  d27p1: {
+    hints: [
+      `검지 끝 y 비율(0~1)을 그대로 써요: <code>y &lt; 0.2</code>면 위쪽 구역, <code>y &gt; 0.8</code>이면 아래쪽 구역.`,
+      `<code>pyautogui.scroll(양수)</code>는 위로, <code>pyautogui.scroll(음수)</code>는 아래로 굴려요. 예: 100, -100`,
+      `너무 빨리 넘어가지 않게 마지막으로 굴린 시각을 기억하고 0.3초쯤 지났을 때만 굴려요.`,
+    ],
+    example: `<p>손가락을 화면 맨 위로 → 0.3초마다 위로 한 칸 / 가운데 → 멈춤</p>`,
+  },
+  d29p1: {
+    hints: [
+      `사용자를 한 사람으로 좁혀요: 누구인지, 무엇이 불편한지, 언제·어디서 컴퓨터를 쓰는지.`,
+      `질문은 "예/아니요"보다 경험을 묻게 써요. 예: "마우스를 쓸 때 가장 힘든 순간은?"`,
+      `질문마다 → 그 답에 따라 바뀔 내 설계(기준값, 움직임 범위, 클릭 방법, 멈춤 기능 등)를 짝지어 적어요.`,
+    ],
+    example: `<table><tr><th>질문</th><th>바뀔 수 있는 설계</th></tr><tr><td>고개를 좌우로 얼마나 편하게 돌릴 수 있나요?</td><td>RANGE_X(움직임 범위)</td></tr><tr><td>눈을 오래 감고 있기 힘든가요?</td><td>클릭 방법(감는 시간 기준)</td></tr></table>`,
+  },
+  d30p1: {
+    hints: [
+      `세 단계 값을 리스트로 묶어요: <code>LEVELS = [(90, 45), (60, 30), (40, 20)]</code>`,
+      `키 1, 2, 3을 누르면 <code>RANGE_X, RANGE_Y = LEVELS[0]</code>처럼 바꿔요(키 번호 − 1).`,
+      `지금 단계 번호를 putText로 보여 주고, 단계마다 화면 네 귀퉁이까지 가 보며 편한 정도를 적어요.`,
+    ],
+    example: `<p>화면: LEVEL 2 (60/30)<br>선택 예: 2단계 — 1단계는 고개를 많이 돌려야 하고, 3단계는 조금만 움직여도 커서가 튐</p>`,
+  },
+  d30p2: {
+    hints: [
+      `지난 프레임의 커서 위치를 기억해 두고, 이번 위치와의 거리 <code>math.hypot(x - px, y - py)</code>를 합계에 더해요.`,
+      `시작 시각을 기억하고 5초가 지나면 합계를 출력한 뒤 멈춰요.`,
+      `SMOOTH·STILL을 세 가지로 바꿔 같은 자세로 재고 표로 적어요. 떨림이 적은 것과 움직임이 굼뜬 것 사이에서 골라요.`,
+    ],
+    example: `<table><tr><th>SMOOTH, STILL</th><th>5초 이동 합</th><th>느낌</th></tr><tr><td>1.0, 0</td><td>○ px</td><td>○</td></tr><tr><td>0.3, 0</td><td>○ px</td><td>○</td></tr><tr><td>0.3, 8</td><td>○ px</td><td>○</td></tr></table>`,
+  },
+  d31p1: {
+    hints: [
+      `두 눈을 감기 시작한 시각을 기억하고, 계속 감은 채로 1.5초가 넘으면 멈춤을 바꿔요: <code>paused = not paused</code>`,
+      `감은 채로 있는 동안 계속 바뀌지 않게 <code>toggled = True</code>로 표시하고, 눈을 뜨면 False로 돌려요.`,
+      `더블·오른쪽 클릭 조건 앞에 <code>not paused and</code>를 붙여요.`,
+    ],
+    example: `<p>두 눈 2초 감기 → 화면에 CLICK PAUSED, 클릭 안 됨 → 다시 2초 감기 → 클릭 됨<br>필요한 사람 예: 오래 글을 읽는 동안 눈 깜박임으로 잘못 클릭되는 사람</p>`,
+  },
+  d34p1: {
+    hints: [
+      `보드에 카운터 세 개: <code>d_count</code>, <code>r_count</code>, <code>bad</code>. 받은 데이터의 클릭 값이 1일 때 1씩 늘려요.`,
+      `형식 검사(조각 수, 숫자 변환)를 <code>try:</code>로 하고, 실패하면 <code>bad = bad + 1</code> 뒤 <code>print('bad', bad)</code>`,
+      `<code>lcd.setcursor(0, 1)</code> → <code>lcd.putstr('D:' + str(d_count) + ' R:' + str(r_count) + '  ')</code> — 뒤 빈칸으로 꼬리를 지워요.`,
+    ],
+    example: `<p>LCD 둘째 줄: D:3 R:1<br>시리얼: bad 2</p>`,
+  },
+  d35p1: {
+    hints: [
+      `맨 위에 <code>REVERSE_X = True</code> 한 줄을 둬요.`,
+      `실습의 <code>map(px, 0, 100, PAN_MAX, PAN_MIN)</code>에서 끝 두 값의 차례가 방향을 정해요.`,
+      `<code>if REVERSE_X:</code>이면 끝 값을 한 차례로, 아니면 반대로 넣어 map을 불러요.`,
+    ],
+    example: `<p>REVERSE_X = False → 얼굴을 오른쪽으로 → 받침대 오른쪽<br>받침대를 거꾸로 달았으면 True로 한 줄만 바꾸면 끝</p>`,
+  },
+  d35p2: {
+    hints: [
+      `실습처럼 마지막 데이터가 온 시각과 지금의 차이 <code>ticks_diff(now, last_data)</code>로 끊김을 판단해요.`,
+      `"끊긴 순간"(이어짐 → 끊김)에 횟수를 1 늘리고, "다시 이어진 순간"에 끊겼던 길이를 재요. 상태 변수 <code>lost</code>로 순간을 잡아요.`,
+      `잰 길이가 지금까지 가장 긴 값보다 크면 바꿔 적고, LCD에 <code>'LOST ' + str(n) + ' MAX ' + str(mx)</code>`,
+    ],
+    example: `<p>노트북 프로그램을 3초 껐다 켬 → LOST 1 MAX 3100 → 1초 껐다 켬 → LOST 2 MAX 3100</p>`,
+  },
+  d36p1: {
+    hints: [
+      `<code>sound = True</code>를 두고 명령 'M'이 오면 <code>sound = not sound</code>`,
+      `알림을 낼 때 <code>if sound:</code>일 때만 tone()을 불러요. 빛은 늘 켜요.`,
+      `바뀔 때 LCD에 'LIGHT+SOUND' 또는 'LIGHT ONLY'를 잠깐(1~2초) 보여 주고 원래 화면으로 돌아가요.`,
+    ],
+    example: `<p>M → LCD "LIGHT ONLY" → 알림 때 빛만 / M → "LIGHT+SOUND"<br>필요한 사람 예: 도서관처럼 조용해야 하는 곳에서 쓰는 사람</p>`,
+  },
+};
