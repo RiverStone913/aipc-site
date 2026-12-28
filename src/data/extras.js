@@ -883,7 +883,7 @@ export const CH_HELP = {
   },
   d26p2: {
     hints: [
-      `거리를 0~100으로: 실습 7차시의 level 계산과 같은 꼴로 D_MIN·D_MAX를 쓰고 <code>max(0, min(100, …))</code>로 잘라요.`,
+      `거리를 0~100으로: Ⅰ-2-③(9차시) 손끝 사이의 거리에서 만든 level 계산과 같은 꼴로 D_MIN·D_MAX를 쓰고 <code>max(0, min(100, …))</code>로 잘라요.`,
       `보내기: <code>'DIST,' + str(v)</code>. 보드는 'DIST'로 시작하고 조각이 2개인지 확인한 뒤 <code>v * 12 // 100</code>개를 켜요.`,
       `SEND_GAP을 0.05와 0.3으로 바꿔 손을 빠르게 벌렸다 오므리며 반응을 견줘요.`,
     ],
