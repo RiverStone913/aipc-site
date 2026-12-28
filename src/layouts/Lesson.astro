@@ -27,6 +27,10 @@ const dayRec = isLast ? memosOf(day).length + sheetsOf(day).length : 0;
 const daySheets = isLast ? sheetsOf(day).length : 0;
 const multi = d.periods.length > 1;
 import Extras from '../components/Extras.astro';
+import { PAGE_SYNTAX, CHALLENGE } from '../data/extras.js';
+// [2026-12-28] 더 해 보기가 있는 차시는 메모가 없어도 PDF 저장 안내를 보인다(더 해 보기도 PDF에 들어간다)
+const exHere = ((PAGE_SYNTAX[`d${pad(day)}p${period}`] || []).length > 0) || !!CHALLENGE[`d${pad(day)}p${period}`];
+const exDay = d.periods.some((x) => ((PAGE_SYNTAX[`d${pad(day)}p${x.n}`] || []).length > 0) || !!CHALLENGE[`d${pad(day)}p${x.n}`]);
 ---
 <Base
   title={`${here} ${p.title}`}
@@ -61,22 +65,22 @@ import Extras from '../components/Extras.astro';
 
   <Extras day={day} period={period} />
 
-  {memoHere > 0 && !isLast && (
-    <p class="memo-save">이 차시에 쓴 메모와 활동지는 이 기기에만 남아요. 학교 PC는 다시 켜면 지워져요. <strong>수업이 끝나기 전에</strong> <a href={u(`print/memo/?day=${day}&period=${period}`)} target="_blank" rel="noopener">이 차시의 기록을 PDF로 저장</a>해 구글 클래스룸에 올려요.</p>
+  {(memoHere > 0 || exHere) && !isLast && (
+    <p class="memo-save">이 차시에 쓴 메모와 활동지, 더 해 보기에서 한 것은 이 기기에만 남아요. 학교 PC는 다시 켜면 지워져요. <strong>수업이 끝나기 전에</strong> <a href={u(`print/memo/?day=${day}&period=${period}`)} target="_blank" rel="noopener">이 차시의 기록을 PDF로 저장</a>해 구글 클래스룸에 올려요.</p>
   )}
 
-  {isLast && (dayRec > 0 || rec) && (
+  {isLast && (dayRec > 0 || exDay || rec) && (
     <section class="actlog" aria-labelledby="actlog">
       <h2 id="actlog">이 소단원의 기록</h2>
-      {dayRec > 0 && (
+      {(dayRec > 0 || exDay) && (
         <>
-          <p><strong>① 기록 저장하기</strong>: {multi ? '오늘 이 PC에서' : '이 시간에'} 쓴 {daySheets > 0 ? '활동지와 메모' : '메모'}를 PDF 하나로 모아 저장하고, 구글 클래스룸의 {d.code} 게시물에 올려요. 학교 PC는 다시 켜면 지워져요.{daySheets > 0 && ' 활동지 쪽에서 이미 PDF로 올렸다면 활동지는 빼고 저장해도 돼요.'}</p>
+          <p><strong>① 기록 저장하기</strong>: {multi ? '오늘 이 PC에서' : '이 시간에'} 쓴 {daySheets > 0 ? '활동지와 메모' : dayRec > 0 ? '메모' : '기록'}{exDay ? '(더 해 보기 포함)' : ''}를 PDF 하나로 모아 저장하고, 구글 클래스룸의 {d.code} 게시물에 올려요. 학교 PC는 다시 켜면 지워져요.{daySheets > 0 && ' 활동지 쪽에서 이미 PDF로 올렸다면 활동지는 빼고 저장해도 돼요.'}</p>
           <p><a class="btn btn--ghost" style="display:inline-block;text-decoration:none" href={u(`print/memo/?day=${day}`)} target="_blank" rel="noopener">{d.code} 기록 PDF로 저장 (새 창)</a></p>
         </>
       )}
       {rec && (
         <>
-          <p><strong>{dayRec > 0 ? '② ' : ''}활동 기록 쓰기</strong>: 수업을 마치기 전에 한 일을 구글 설문지에 적어요. 잘 쓴 글보다 <strong>실제로 한 것, 바꿔 본 값, 막힌 곳</strong>이 적힌 기록이 좋은 기록이에요.</p>
+          <p><strong>{(dayRec > 0 || exDay) ? '② ' : ''}활동 기록 쓰기</strong>: 수업을 마치기 전에 한 일을 구글 설문지에 적어요. 잘 쓴 글보다 <strong>실제로 한 것, 바꿔 본 값, 막힌 곳</strong>이 적힌 기록이 좋은 기록이에요.</p>
           <p><strong>적을 것</strong>: {rec.hint}</p>
           <FormButton id={formId(day)} label={`${d.code} 활동 기록 쓰기`} />
         </>
