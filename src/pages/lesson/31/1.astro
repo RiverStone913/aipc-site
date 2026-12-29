@@ -87,6 +87,7 @@ const ready = [
   { title: '평소의 눈 깜빡임으로는 클릭이 되지 않는다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_facemouse3.py' },
 ];
+import EarSim from '../../../components/EarSim.astro';
 ---
 <Lesson day={31} period={1} goals={goals}>
   <h2 id="idea">손을 쓰지 않고 누르기</h2>
@@ -145,7 +146,9 @@ const ready = [
     <code>now - since &gt;= LONG</code>(0.4초)가 참이 되기 전에 눈을 떠서 상태가 open으로 바뀌어요. 짧은 깜빡임은 걸러져요.
   </Quiz>
 
-  <h2 id="freeze">실습 3: 누르는 동안 커서 붙잡기</h2>
+  <EarSim id="l31p1-ear" />
+
+<h2 id="freeze">실습 3: 누르는 동안 커서 붙잡기</h2>
   <p>눈을 감으면 얼굴이 조금 움직여요. 그러면 누르려던 곳에서 커서가 벗어나요. <strong>눈을 감고 있는 동안에는 커서를 옮기지 않게</strong> 해요. 커서를 움직이는 세 줄을 아래처럼 고쳐요.</p>
   <CodeBlock code={add4} blanks lang="python" title="고칠 것: 커서를 움직이는 부분" result="커서를 원하는 곳에 두고 눈을 감으면, 커서가 그 자리에 멈춘 채 클릭돼요." />
   <Callout type="warn" title="안전한 곳에서 시험해요">

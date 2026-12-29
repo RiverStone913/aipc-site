@@ -1,0 +1,75 @@
+---
+// 얼굴 방향 비율 시뮬레이션: ratio = (코끝 x − 두 눈의 한가운데 x) ÷ 두 눈 사이의 거리 (Ⅰ-3-① 2차시와 같은 식).
+// 고개를 돌리는 정도와 카메라와의 거리를 바꿔, 픽셀 거리는 바뀌어도 ratio 는 거의 그대로인 것과
+// 기준값 TURN, "바뀐 순간에만 세기"를 본다. LEFT/RIGHT 방향은 이 시뮬레이션 기준(화면에서 코가 왼쪽으로 가면 LEFT).
+const { id = 'facedir', title = '시뮬레이션: 고개의 방향을 비율로 판단하기' } = Astro.props;
+---
+<div class="widget facedirsim" data-facedir={id}>
+  <p class="widget__q">{title}</p>
+  <div class="facedirsim__wrap">
+    <canvas width="300" height="260" data-cv aria-label="얼굴과 눈, 코끝 점"></canvas>
+    <div class="facedirsim__side">
+      <label>고개 돌리기 <input type="range" min="-45" max="45" value="0" data-turn /> <b data-turnv></b></label>
+      <label>카메라와의 거리 <input type="range" min="40" max="120" value="60" data-dist /> <b data-distv></b></label>
+      <label>기준값 TURN <input type="range" min="0.02" max="0.5" step="0.01" value="0.15" data-th /> <b data-thv></b></label>
+      <div class="table-wrap"><table><tbody>
+        <tr><th>코끝이 벗어난 거리</th><td data-px></td></tr>
+        <tr><th>두 눈 사이의 거리</th><td data-eye></td></tr>
+        <tr><th>ratio</th><td data-ratio></td></tr>
+        <tr><th>판단</th><td data-dir></td></tr>
+      </tbody></table></div>
+      <p class="facedirsim__count">바뀐 순간에만 센 횟수 <b data-c1>0</b> · 화면이 바뀔 때마다 센 횟수 <b data-c2>0</b> <button type="button" class="btn btn--ghost" data-reset>0으로</button></p>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .facedirsim__wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .facedirsim canvas { width: 300px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .facedirsim__side { flex: 1 1 260px; display: grid; gap: 6px; font-size: 0.92rem; }
+  .facedirsim__side input[type=range] { width: 150px; vertical-align: middle; }
+  .facedirsim td { text-align: right; font-variant-numeric: tabular-nums; }
+  .facedirsim__count { margin: 0; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d');
+    let prev = 'CENTER', c1 = 0, c2 = 0;
+    function update(fromTurn) {
+      const deg = +$('[data-turn]').value, dist = +$('[data-dist]').value, TURN = +$('[data-th]').value;
+      const s = 70 / dist;                          // 멀수록 작게 찍힘
+      const a = (deg * Math.PI) / 180, cx = 150, cy = 130, fr = 70 * s;
+      const eyeHalf = 30 * s * Math.cos(a), shift = 34 * s * Math.sin(a);
+      const lx = cx - eyeHalf + shift * 0.35, rx = cx + eyeHalf + shift * 0.35, nose = cx + shift;
+      const mid = (lx + rx) / 2, eye = rx - lx, ratio = (nose - mid) / eye;
+      const dir = ratio < -TURN ? 'LEFT' : ratio > TURN ? 'RIGHT' : 'CENTER';
+      g.clearRect(0, 0, 300, 260);
+      g.fillStyle = '#fbe3cf'; g.beginPath(); g.ellipse(cx + shift * 0.2, cy, fr * 0.8, fr, 0, 0, 7); g.fill();
+      g.fillStyle = '#333'; [lx, rx].forEach((x) => { g.beginPath(); g.arc(x, cy - 15 * s, 4, 0, 7); g.fill(); });
+      g.fillStyle = '#2e7d32'; g.beginPath(); g.arc(nose, cy + 12 * s, 5, 0, 7); g.fill();
+      g.strokeStyle = '#1a7f86'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(mid, cy - 45 * s); g.lineTo(mid, cy + 40 * s); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.beginPath(); g.moveTo(mid, cy + 12 * s); g.lineTo(nose, cy + 12 * s); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = '#555'; g.font = '11px sans-serif'; g.fillText('파란 점선: 두 눈의 한가운데', 6, 252); g.fillText('빨간 선: 코끝이 벗어난 거리', 6, 238);
+      $('[data-turnv]').textContent = deg === 0 ? '정면' : `${deg < 0 ? '왼쪽' : '오른쪽'} ${Math.abs(deg)}°`;
+      $('[data-distv]').textContent = dist + ' cm'; $('[data-thv]').textContent = TURN.toFixed(2);
+      $('[data-px]').textContent = (nose - mid).toFixed(1) + ' px'; $('[data-eye]').textContent = eye.toFixed(1) + ' px';
+      $('[data-ratio]').textContent = (ratio >= 0 ? '+' : '') + ratio.toFixed(2); $('[data-dir]').textContent = dir;
+      if (fromTurn) {
+        if (dir !== 'CENTER') c2++;
+        if (dir !== 'CENTER' && dir !== prev) c1++;
+        prev = dir;
+      }
+      $('[data-c1]').textContent = c1; $('[data-c2]').textContent = c2;
+      $('[data-say]').textContent = c2 > c1 + 5 ? '화면이 바뀔 때마다 세면, 고개를 한 번 돌리고 있는 동안에도 수가 계속 올라가요. 그래서 CENTER에서 LEFT·RIGHT로 "바뀐 순간"에만 세요.'
+        : '카메라와의 거리를 바꿔 보세요. 픽셀 거리는 크게 바뀌지만 ratio 는 거의 그대로예요. 기준값 TURN을 너무 작게 하면 정면에서도 흔들려 잘못 판단해요.';
+    }
+    $('[data-turn]').addEventListener('input', () => update(true));
+    $('[data-dist]').addEventListener('input', () => update(false));
+    $('[data-th]').addEventListener('input', () => update(false));
+    $('[data-reset]').addEventListener('click', () => { c1 = c2 = 0; update(false); });
+    update(false);
+  }
+  document.querySelectorAll('[data-facedir]').forEach(setup);
+</script>

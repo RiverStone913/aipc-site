@@ -1,0 +1,89 @@
+---
+// 눈 감음(EAR)과 클릭 시뮬레이션 (Ⅳ-1-③과 같은 규칙).
+// EAR = (세로1 + 세로2) ÷ (2 × 가로), EAR_CLOSE 보다 작으면 감음.
+// 감은 시간이 LONG(0.4초) 이상일 때만 클릭: 왼쪽 눈만 → 더블 클릭, 두 눈 → 오른쪽 클릭. 깜빡임(0.1~0.3초)은 무시.
+const { id = 'ear', title = '시뮬레이션: 눈 감음으로 클릭하기' } = Astro.props;
+---
+<div class="widget earsim" data-ear={id}>
+  <p class="widget__q">{title}</p>
+  <div class="earsim__ctl">
+    <label>기준값 EAR_CLOSE <input type="range" min="0.05" max="0.35" step="0.01" value="0.2" data-th /> <b data-thv></b></label>
+    <label>LONG <input type="range" min="0.1" max="1" step="0.05" value="0.4" data-long /> <b data-longv></b></label>
+  </div>
+  <div class="earsim__btns">
+    <button type="button" class="btn" data-act="blink">깜빡이기(0.2초)</button>
+    <button type="button" class="btn" data-act="wink">왼쪽 윙크(0.6초)</button>
+    <button type="button" class="btn" data-act="both">두 눈 감기(0.6초)</button>
+    <button type="button" class="btn btn--ghost" data-act="squint">눈 가늘게 뜨기(1초)</button>
+  </div>
+  <canvas width="640" height="200" data-cv aria-label="시간에 따른 왼쪽·오른쪽 EAR 그래프"></canvas>
+  <div class="table-wrap"><table><thead><tr><th>동작</th><th>왼쪽 감은 시간</th><th>오른쪽 감은 시간</th><th>결과</th></tr></thead><tbody data-log></tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .earsim__ctl, .earsim__btns { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
+  .earsim__ctl input[type=range] { width: 150px; vertical-align: middle; }
+  .earsim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const FPS = 30, SPAN = 2.4, NAMES = { blink: '깜빡이기', wink: '왼쪽 윙크', both: '두 눈 감기', squint: '눈 가늘게 뜨기' };
+    let L = [], R = [], last = null;
+    // 프레임마다 EAR 값. 뜬 눈 0.30 근처, 감은 눈 0.10 근처, 가늘게 뜬 눈 0.21 근처. 작은 흔들림을 넣는다.
+    function make(act) {
+      L = []; R = [];
+      const n = Math.round(SPAN * FPS), s = Math.round(0.6 * FPS);
+      const dur = { blink: 0.2, wink: 0.6, both: 0.6, squint: 1.0 }[act], e = s + Math.round(dur * FPS);
+      for (let i = 0; i < n; i++) {
+        const j = () => (Math.random() - 0.5) * 0.03, inside = i >= s && i < e;
+        let l = 0.3 + j(), r = 0.3 + j();
+        if (inside) {
+          if (act === 'squint') { l = 0.215 + j() * 0.6; r = 0.215 + j() * 0.6; }
+          else { l = 0.1 + j() * 0.5; if (act !== 'wink') r = 0.1 + j() * 0.5; }
+        }
+        L.push(l); R.push(r);
+      }
+      last = act; judge();
+    }
+    function closedTime(arr, th) { let best = 0, run = 0; for (const v of arr) { run = v < th ? run + 1 : 0; best = Math.max(best, run); } return best / FPS; }
+    function judge() {
+      const th = +$('[data-th]').value, LONG = +$('[data-long]').value;
+      $('[data-thv]').textContent = th.toFixed(2); $('[data-longv]').textContent = LONG.toFixed(2) + '초';
+      draw(th);
+      if (!last) { $('[data-say]').textContent = '단추를 눌러 눈을 움직여 보세요. 그래프의 빨간 점선이 EAR_CLOSE 예요.'; return; }
+      const lt = closedTime(L, th), rt = closedTime(R, th);
+      const lc = lt >= LONG, rc = rt >= LONG;
+      const res = lc && rc ? '오른쪽 클릭' : lc ? '더블 클릭' : rc ? '(오른쪽 눈만: 동작 없음)' : '없음(무시)';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${NAMES[last]}</td><td>${lt.toFixed(2)}초</td><td>${rt.toFixed(2)}초</td><td>${res}</td>`;
+      const log = $('[data-log]'); log.prepend(tr); while (log.children.length > 5) log.lastChild.remove();
+      $('[data-say]').textContent = last === 'blink' && res !== '없음(무시)' ? 'LONG이 너무 짧아서 그냥 깜빡인 것도 클릭이 되었어요. LONG을 늘려 보세요.'
+        : last === 'blink' ? '깜빡임은 0.1~0.3초라서 LONG보다 짧아 클릭이 되지 않아요. 이게 LONG을 두는 까닭이에요.'
+        : last === 'squint' && res !== '없음(무시)' ? 'EAR_CLOSE를 너무 높게 잡아서 눈을 가늘게 뜬 것도 감은 것으로 판단했어요.'
+        : last === 'squint' ? '가늘게 뜬 눈(약 0.21)은 기준값 0.2보다 커서 감은 것이 아니에요. 기준값을 0.25로 올리면 어떻게 될까요?'
+        : `${NAMES[last]} → ${res}. 감은 시간이 LONG(${LONG.toFixed(2)}초) 이상이라서 동작으로 판단했어요.`;
+    }
+    function draw(th) {
+      g.clearRect(0, 0, W, H);
+      const pl = 36, pr = 8, pt = 10, pb = 22, pw = W - pl - pr, ph = H - pt - pb, Y = (v) => pt + (1 - v / 0.4) * ph;
+      g.strokeStyle = '#ddd'; g.fillStyle = '#666'; g.font = '11px sans-serif';
+      [0, 0.1, 0.2, 0.3, 0.4].forEach((v) => { g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(W - pr, Y(v)); g.stroke(); g.fillText(v.toFixed(1), 4, Y(v) + 4); });
+      for (let t = 0; t <= SPAN; t += 0.4) g.fillText(t.toFixed(1) + '초', pl + (t / SPAN) * pw - 8, H - 6);
+      g.strokeStyle = '#c0392b'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(pl, Y(th)); g.lineTo(W - pr, Y(th)); g.stroke(); g.setLineDash([]);
+      [[L, '#1a7f86', '왼쪽 눈'], [R, '#e67e22', '오른쪽 눈']].forEach(([arr, c, name], k) => {
+        if (!arr.length) return;
+        g.strokeStyle = c; g.lineWidth = 2; g.beginPath();
+        arr.forEach((v, i) => { const x = pl + (i / (arr.length - 1)) * pw; i ? g.lineTo(x, Y(v)) : g.moveTo(x, Y(v)); });
+        g.stroke(); g.lineWidth = 1; g.fillStyle = c; g.fillText(name, W - 70, 20 + k * 14);
+      });
+    }
+    root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => make(b.dataset.act)));
+    $('[data-th]').addEventListener('input', () => { if (last) $('[data-log]').firstChild?.remove(); judge(); });
+    $('[data-long]').addEventListener('input', () => { if (last) $('[data-log]').firstChild?.remove(); judge(); });
+    judge();
+  }
+  document.querySelectorAll('[data-ear]').forEach(setup);
+</script>

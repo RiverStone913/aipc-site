@@ -1,0 +1,82 @@
+---
+// 손가락 폈는지 판단 시뮬레이션 (Ⅰ-2-② 2차시와 같은 규칙).
+// 화면 y는 아래로 갈수록 커지므로, 끝 마디 y < 두 칸 아래 마디 y 이면 "폈다".
+// 쌍: 검지 8/6, 중지 12/10, 약지 16/14, 새끼 20/18. 손을 거꾸로 들면 규칙이 틀린다는 것도 보여 준다.
+const { id = 'finger', title = '시뮬레이션: 손가락을 폈는지 좌표로 판단하기' } = Astro.props;
+---
+<div class="widget fingersim" data-finger={id}>
+  <p class="widget__q">{title}</p>
+  <div class="fingersim__wrap">
+    <canvas width="280" height="300" data-cv aria-label="손 랜드마크 점과 번호"></canvas>
+    <div class="fingersim__side">
+      <p class="fingersim__hint">손가락 단추를 눌러 접었다 폈다 해 보세요.</p>
+      <div class="fingersim__btns">
+        <button type="button" class="btn" data-f="0" aria-pressed="true">검지</button>
+        <button type="button" class="btn" data-f="1" aria-pressed="true">중지</button>
+        <button type="button" class="btn" data-f="2" aria-pressed="true">약지</button>
+        <button type="button" class="btn" data-f="3" aria-pressed="true">새끼</button>
+      </div>
+      <label><input type="checkbox" data-flip /> 손을 거꾸로 들기(손가락이 아래로)</label>
+      <div class="table-wrap"><table><thead><tr><th>손가락</th><th>끝 y</th><th>아래 마디 y</th><th>판단</th></tr></thead><tbody data-tb></tbody></table></div>
+      <p>편 손가락 수: <b data-n></b></p>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .fingersim__wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .fingersim canvas { width: 280px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .fingersim__side { flex: 1 1 260px; display: grid; gap: 6px; font-size: 0.92rem; }
+  .fingersim__side p { margin: 0; }
+  .fingersim__btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fingersim td { text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d');
+    const NAMES = ['검지', '중지', '약지', '새끼'], TIPS = [8, 12, 16, 20], BASE_X = [100, 135, 168, 198];
+    const open = [true, true, true, true];
+    function landmarks(flip) {
+      // 손바닥을 카메라에 보이게 세운 손(화면 좌표, 위가 작은 y). 엄지는 판단에서 빼지만 그림에는 둔다.
+      const lm = []; lm[0] = [150, 270];
+      lm[1] = [110, 245]; lm[2] = [85, 220]; lm[3] = [68, 198]; lm[4] = [55, 178];
+      TIPS.forEach((tip, f) => {
+        const x = BASE_X[f], mcp = 175, len = [38, 30, 26];
+        lm[tip - 3] = [x, mcp];
+        if (open[f]) { lm[tip - 2] = [x, mcp - len[0]]; lm[tip - 1] = [x, mcp - len[0] - len[1]]; lm[tip] = [x, mcp - len[0] - len[1] - len[2]]; }
+        else { lm[tip - 2] = [x, mcp - 32]; lm[tip - 1] = [x + 4, mcp - 12]; lm[tip] = [x + 2, mcp + 4]; }
+      });
+      if (flip) return lm.map(([x, y]) => [x, 300 - y]);
+      return lm;
+    }
+    function update() {
+      const flip = $('[data-flip]').checked, lm = landmarks(flip);
+      g.clearRect(0, 0, 280, 300);
+      const chains = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
+      g.strokeStyle = '#9bb'; g.lineWidth = 2;
+      chains.forEach((c) => { g.beginPath(); c.forEach((k, i) => (i ? g.lineTo(...lm[k]) : g.moveTo(...lm[k]))); g.stroke(); });
+      g.lineWidth = 1; g.font = '10px sans-serif';
+      lm.forEach(([x, y], k) => {
+        const tip = TIPS.includes(k), pip = TIPS.includes(k + 2);
+        g.fillStyle = tip ? '#c0392b' : pip ? '#1a7f86' : '#888'; g.beginPath(); g.arc(x, y, tip || pip ? 5 : 3, 0, 7); g.fill();
+        if (tip || pip) { g.fillStyle = '#333'; g.fillText(String(k), x + 6, y + 3); }
+      });
+      let n = 0, wrong = 0; const rows = [];
+      TIPS.forEach((tip, f) => {
+        const ty = lm[tip][1], jy = lm[tip - 2][1], up = ty < jy; if (up) n++;
+        if (up !== open[f]) wrong++;
+        rows.push(`<tr><td>${NAMES[f]} (${tip}/${tip - 2})</td><td>${ty}</td><td>${jy}</td><td>${up ? '폈다' : '접었다'}</td></tr>`);
+      });
+      $('[data-tb]').innerHTML = rows.join(''); $('[data-n]').textContent = n;
+      root.querySelectorAll('[data-f]').forEach((b) => { const on = open[+b.dataset.f]; b.className = on ? 'btn' : 'btn btn--ghost'; b.setAttribute('aria-pressed', String(on)); b.textContent = NAMES[+b.dataset.f] + (on ? ' 펴짐' : ' 접힘'); });
+      $('[data-say]').textContent = wrong ? `손을 거꾸로 들었더니 ${wrong}개 손가락을 반대로 판단했어요. 이 규칙은 손가락이 위를 향한다는 가정 위에서만 맞아요. 이럴 때는 손목(0번)에서 끝까지의 거리를 견주는 방법이 있어요.`
+        : '화면 y는 아래로 갈수록 커져요. 그래서 끝 마디(빨간 점)의 y가 두 칸 아래 마디(파란 점)의 y보다 작으면 편 손가락이에요.';
+    }
+    root.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { open[+b.dataset.f] = !open[+b.dataset.f]; update(); }));
+    $('[data-flip]').addEventListener('change', update);
+    update();
+  }
+  document.querySelectorAll('[data-finger]').forEach(setup);
+</script>

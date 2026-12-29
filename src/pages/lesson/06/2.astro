@@ -59,6 +59,7 @@ const ready = [
   { title: '내가 정한 기능을 하나 더했다', desc: '' },
   { title: '코드 파일과 그림 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
 ];
+import FingerSim from '../../../components/FingerSim.astro';
 ---
 <Lesson day={6} period={2} goals={goals}>
   <h2 id="why">키보드에서 손을 떼고 싶어요</h2>
@@ -97,7 +98,9 @@ const ready = [
     <p>이 조건은 손끝이 위를 향하도록 손을 <strong>세웠을 때</strong>만 맞아요. 손을 옆으로 눕히거나 아래로 향하면 틀려요. 엄지는 옆으로 펴지는 손가락이라 y로는 판단하기 어려워요. 그래서 여기서는 엄지를 빼고 네 손가락만 써요.</p>
   </Callout>
 
-  <h2 id="gesture">실습 1: 손 모양으로 펜 올리고 내리기</h2>
+  <FingerSim id="l06p2-finger" />
+
+<h2 id="gesture">실습 1: 손 모양으로 펜 올리고 내리기</h2>
   <p>지난 시간의 <code>학번_sketch.py</code>를 열어요. 준비 부분에 색과 굵기를 담을 변수를 더해요.</p>
   <CodeBlock code={`color = (0, 255, 0)     # 선의 색 (B, G, R)
 thick = 4               # 선의 굵기`} lang="python" title="준비 부분에 더할 줄" />
