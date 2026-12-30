@@ -13,6 +13,14 @@ export const REPO = 'https://github.com/RiverStone913/aipc-site';
 
 export const versions = [
   {
+    v: '1.25.1',
+    date: '2026-12-30',
+    title: '눈 감음 클릭 시뮬레이션: 인식 구간 표시',
+    changes: [
+      ['수업 쪽', 'Ⅳ-1-③(40차시) 눈 감음(EAR)과 클릭 시뮬레이션: 그래프 아래에 왼쪽·오른쪽 눈을 감았다고 인식한 구간을 빨간 띠로 표시(LONG 이상 이어지면 진한 빨강 = 클릭)'],
+    ],
+  },
+  {
     v: '1.25',
     date: '2026-12-30',
     title: '웹 시뮬레이션 3개(손가락 판단·얼굴 방향·눈 감음 클릭)',

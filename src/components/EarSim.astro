@@ -16,7 +16,7 @@ const { id = 'ear', title = '시뮬레이션: 눈 감음으로 클릭하기' } =
     <button type="button" class="btn" data-act="both">두 눈 감기(0.6초)</button>
     <button type="button" class="btn btn--ghost" data-act="squint">눈 가늘게 뜨기(1초)</button>
   </div>
-  <canvas width="640" height="200" data-cv aria-label="시간에 따른 왼쪽·오른쪽 EAR 그래프"></canvas>
+  <canvas width="640" height="240" data-cv aria-label="시간에 따른 왼쪽·오른쪽 EAR 그래프"></canvas>
   <div class="table-wrap"><table><thead><tr><th>동작</th><th>왼쪽 감은 시간</th><th>오른쪽 감은 시간</th><th>결과</th></tr></thead><tbody data-log></tbody></table></div>
   <p class="fb" data-say aria-live="polite"></p>
 </div>
@@ -68,17 +68,28 @@ const { id = 'ear', title = '시뮬레이션: 눈 감음으로 클릭하기' } =
     }
     function draw(th) {
       g.clearRect(0, 0, W, H);
-      const pl = 36, pr = 8, pt = 10, pb = 22, pw = W - pl - pr, ph = H - pt - pb, Y = (v) => pt + (1 - v / 0.4) * ph;
+      const pl = 36, pr = 8, pt = 10, pb = 58, pw = W - pl - pr, ph = H - pt - pb, Y = (v) => pt + (1 - v / 0.4) * ph;
       g.strokeStyle = '#ddd'; g.fillStyle = '#666'; g.font = '11px sans-serif';
       [0, 0.1, 0.2, 0.3, 0.4].forEach((v) => { g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(W - pr, Y(v)); g.stroke(); g.fillText(v.toFixed(1), 4, Y(v) + 4); });
-      for (let t = 0; t <= SPAN; t += 0.4) g.fillText(t.toFixed(1) + '초', pl + (t / SPAN) * pw - 8, H - 6);
+      for (let t = 0; t <= SPAN; t += 0.4) g.fillText(t.toFixed(1) + '초', pl + (t / SPAN) * pw - 8, H - pb + 13);
       g.strokeStyle = '#c0392b'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(pl, Y(th)); g.lineTo(W - pr, Y(th)); g.stroke(); g.setLineDash([]);
       [[L, '#1a7f86', '왼쪽 눈'], [R, '#e67e22', '오른쪽 눈']].forEach(([arr, c, name], k) => {
         if (!arr.length) return;
         g.strokeStyle = c; g.lineWidth = 2; g.beginPath();
         arr.forEach((v, i) => { const x = pl + (i / (arr.length - 1)) * pw; i ? g.lineTo(x, Y(v)) : g.moveTo(x, Y(v)); });
         g.stroke(); g.lineWidth = 1; g.fillStyle = c; g.fillText(name, W - 70, 20 + k * 14);
+        // 아래 띠: EAR_CLOSE 보다 작아 "감았다"고 인식한 구간을 빨간색으로(LONG 이상 이어지면 진하게)
+        const y0 = H - pb + 18 + k * 13, LONGF = Math.round(+$('[data-long]').value * FPS), dx = pw / (arr.length - 1);
+        g.fillStyle = '#eee'; g.fillRect(pl, y0, pw, 9); g.fillStyle = '#555'; g.fillText(k ? '오른쪽' : '왼쪽', 2, y0 + 8);
+        let i = 0;
+        while (i < arr.length) {
+          if (arr[i] >= th) { i++; continue; }
+          let j = i; while (j < arr.length && arr[j] < th) j++;
+          g.fillStyle = j - i >= LONGF ? '#c0392b' : 'rgba(192,57,43,0.4)';
+          g.fillRect(pl + i * dx, y0, Math.max(2, (j - i) * dx), 9); i = j;
+        }
       });
+      g.fillStyle = '#666'; g.fillText('빨간 띠: 감았다고 인식한 구간(진한 빨강 = LONG 이상 → 클릭)', pl + 120, H - 4);
     }
     root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => make(b.dataset.act)));
     $('[data-th]').addEventListener('input', () => { if (last) $('[data-log]').firstChild?.remove(); judge(); });
