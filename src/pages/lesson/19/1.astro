@@ -69,6 +69,7 @@ const ready = [
   { title: 'level에 따라 켜진 개수와 밝기가 함께 바뀐다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_neo.py' },
 ];
+import RingSim from '../../../components/RingSim.astro';
 ---
 <Lesson day={19} period={1} goals={goals}>
   <h2 id="why">LED가 열두 개라면</h2>
@@ -140,7 +141,9 @@ const ready = [
   </Short>
   <p>이 두 함수는 Ⅲ단원에서 그대로 다시 써요. 그때는 <code>n</code>과 <code>level</code>이 노트북의 손 인식 결과에서 와요.</p>
 
-  <h2 id="activity">활동: 불빛으로 알리기</h2>
+  <RingSim id="l19p1-ring" lang="py" />
+
+<h2 id="activity">활동: 불빛으로 알리기</h2>
   <Activity title="LED 링 표시등 만들기" time="약 12분" kind="개인 활동">
     <p>아래 가운데 하나를 만들어요.</p>
     <ol>

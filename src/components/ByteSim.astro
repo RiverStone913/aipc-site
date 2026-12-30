@@ -1,0 +1,72 @@
+---
+// 글자와 바이트 시뮬레이션(Ⅲ-1-①): 보내는 쪽의 글자를 encode() 로 바이트로 바꿔 보내고,
+// 받는 쪽에서 decode() → split(',') → int() 로 되돌린다. 한글은 글자 하나가 3바이트(UTF-8)인 것,
+// 바이트 하나가 깨지면 어떻게 되는지도 본다.
+const { id = 'bytes', title = '시뮬레이션: 글자가 바이트가 되어 건너가기' } = Astro.props;
+---
+<div class="widget bytesim" data-bytes={id}>
+  <p class="widget__q">{title}</p>
+  <div class="bytesim__ctl">
+    <label>보낼 글자 <input type="text" value="25,61" maxlength="24" data-text /></label>
+    <label>보기 <select data-base><option value="10">10진수</option><option value="16">16진수</option><option value="2">2진수</option></select></label>
+    <button type="button" class="btn" data-send>보내기</button>
+    <label><input type="checkbox" data-noise /> 바이트 하나 깨뜨리기(잡음)</label>
+  </div>
+  <p class="bytesim__cap">보내는 쪽: <code data-enc></code></p>
+  <div class="bytesim__bytes" data-bytes-out></div>
+  <p class="bytesim__cap">받는 쪽</p>
+  <pre class="bytesim__code" data-recv></pre>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .bytesim__ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; font-size: 0.9rem; }
+  .bytesim__ctl input[type=text] { width: 160px; font-family: var(--mono, monospace); }
+  .bytesim__cap { margin: 6px 0 4px; font-size: 0.9rem; font-weight: 700; }
+  .bytesim__bytes { display: flex; flex-wrap: wrap; gap: 4px; min-height: 44px; }
+  .bytesim__byte { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; text-align: center; font-family: var(--mono, monospace); font-size: 0.8rem; background: #fff; transition: transform 0.25s, opacity 0.25s; }
+  .bytesim__byte small { display: block; color: var(--text-soft); font-family: inherit; }
+  .bytesim__byte.is-multi { background: #f3eefa; }
+  .bytesim__byte.is-bad { background: #fde8e6; border-color: var(--red, #c0392b); }
+  .bytesim__byte.is-fly { transform: translateY(6px); opacity: 0.35; }
+  .bytesim__code { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.84rem; white-space: pre-wrap; min-height: 3em; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), enc = new TextEncoder();
+    let bytes = [], bad = -1;
+    const fmt = (b, base) => base === 16 ? b.toString(16).toUpperCase().padStart(2, '0') : base === 2 ? b.toString(2).padStart(8, '0') : String(b);
+    function charsOf(text) { const out = []; for (const ch of text) { const n = enc.encode(ch).length; for (let k = 0; k < n; k++) out.push({ ch, k, n }); } return out; }
+    function show(flyAll) {
+      const text = $('[data-text]').value, base = +$('[data-base]').value; bytes = [...enc.encode(text)];
+      const info = charsOf(text);
+      $('[data-enc]').textContent = `'${text}'.encode()  →  ${bytes.length}바이트`;
+      $('[data-bytes-out]').innerHTML = bytes.map((b, i) => `<span class="bytesim__byte${info[i].n > 1 ? ' is-multi' : ''}${i === bad ? ' is-bad' : ''}${flyAll ? ' is-fly' : ''}" data-i="${i}">${fmt(b, base)}<small>${info[i].k === 0 ? info[i].ch : '·'}</small></span>`).join('');
+    }
+    function recv() {
+      const arr = Uint8Array.from(bytes), back = new TextDecoder('utf-8', { fatal: false }).decode(arr), parts = back.split(',');
+      const lines = [`back = data.decode()     # '${back}'`, `parts = back.split(',')  # ${JSON.stringify(parts).replace(/"/g, "'")}`];
+      const nums = parts.map((p) => (/^-?\d+$/.test(p.trim()) ? parseInt(p, 10) : NaN));
+      if (nums.length >= 2 && nums.every((x) => !Number.isNaN(x))) lines.push(`x = int(parts[0]); y = int(parts[1])`, `print(x + y)             # ${nums[0] + nums[1]}`);
+      else if (nums.length >= 2) lines.push(`int(parts[…])            # ValueError: 숫자로 바꿀 수 없는 조각이 있어요`);
+      $('[data-recv]').textContent = lines.join('\n');
+      const multi = [...$('[data-text]').value].some((c) => enc.encode(c).length > 1);
+      $('[data-say]').textContent = bad >= 0 ? `${bad + 1}번째 바이트가 잡음으로 바뀌어 받는 쪽 글자가 달라졌어요. 그래서 실제 통신에서는 받은 데이터가 맞는지 확인하는 약속(검사 값)도 함께 정해요.`
+        : multi ? '한글 같은 글자는 하나가 3바이트예요(보라색 칸). 받는 쪽은 바이트를 모아 decode() 해야 글자가 돼요.'
+        : `글자 하나가 숫자(바이트) 하나로 건너갔어요. '2'는 2가 아니라 50이에요. 받은 뒤 split(',')로 자르고 int()로 바꿔야 계산할 수 있어요.`;
+    }
+    function send() {
+      bad = -1; show(true);
+      if ($('[data-noise]').checked && bytes.length) { bad = Math.floor(Math.random() * bytes.length); bytes[bad] = (bytes[bad] ^ (1 << (1 + Math.floor(Math.random() * 5)))) & 0xff; }
+      const els = [...root.querySelectorAll('.bytesim__byte')];
+      els.forEach((e, i) => setTimeout(() => { e.classList.remove('is-fly'); }, 60 * i));
+      setTimeout(() => { const base = +$('[data-base]').value; els.forEach((e, i) => { if (i === bad) { e.classList.add('is-bad'); e.firstChild.textContent = fmt(bytes[i], base); } }); recv(); }, 60 * els.length + 80);
+    }
+    $('[data-text]').addEventListener('input', () => { bad = -1; show(false); $('[data-recv]').textContent = ''; $('[data-say]').textContent = '"보내기"를 눌러 보세요.'; });
+    $('[data-base]').addEventListener('change', () => { const keep = bytes.slice(), b0 = bad; show(false); if (b0 >= 0) { bytes = keep; bad = b0; root.querySelectorAll('.bytesim__byte').forEach((e, i) => { e.firstChild.textContent = fmt(bytes[i], +$('[data-base]').value); if (i === bad) e.classList.add('is-bad'); }); } });
+    $('[data-send]').addEventListener('click', send);
+    show(false); $('[data-say]').textContent = '글자를 바꾸고 "보내기"를 눌러 보세요. 한글도 넣어 보세요.';
+  }
+  document.querySelectorAll('[data-bytes]').forEach(setup);
+</script>

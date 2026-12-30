@@ -38,6 +38,7 @@ const ready = [
   { title: '쉼표로 나눈 값이 글자라는 것을 확인했다', desc: '' },
   { title: '내 시스템이 보낼 데이터의 형식을 정해 적었다', desc: '' },
 ];
+import ByteSim from '../../../components/ByteSim.astro';
 ---
 <Lesson day={24} period={1} goals={goals}>
   <h2 id="why">두 컴퓨터를 잇기</h2>
@@ -85,7 +86,9 @@ const ready = [
     <p slot="explain">자른 결과는 아직 <strong>글자</strong>예요. 글자끼리 더하면 이어 붙여져 <code>'12080'</code>이 돼요. 계산하려면 <code>int()</code>로 숫자로 바꿔야 해요. 받은 값을 숫자로 바꾸지 않아 생기는 오류가 통신 프로그램에서 가장 흔해요.</p>
   </Short>
 
-  <h2 id="ways">선으로, 선 없이</h2>
+  <ByteSim id="l24p1-bytes" />
+
+<h2 id="ways">선으로, 선 없이</h2>
   <p>이 단원에서는 두 가지 통신을 써요.</p>
   <div class="table-wrap">
     <table>

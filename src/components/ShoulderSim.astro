@@ -1,0 +1,68 @@
+---
+// 어깨 기울기 비율 시뮬레이션(Ⅰ-4-②): tilt = 두 어깨의 높이 차이 ÷ 두 어깨 사이의 가로 거리 (abs 사용).
+// 기울이는 정도와 카메라와의 거리를 바꾸고, 랜드마크의 떨림을 켜서 TILT_MAX에 여유가 필요한 까닭을 본다.
+const { id = 'shoulder', title = '시뮬레이션: 어깨의 기울기를 비율로 재기' } = Astro.props;
+---
+<div class="widget shouldersim" data-shoulder={id}>
+  <p class="widget__q">{title}</p>
+  <div class="shouldersim__wrap">
+    <canvas width="300" height="240" data-cv aria-label="두 어깨 점과 기울기"></canvas>
+    <div class="shouldersim__side">
+      <label>몸 기울이기 <input type="range" min="-20" max="20" value="0" data-ang /> <b data-angv></b></label>
+      <label>카메라와의 거리 <input type="range" min="50" max="150" value="80" data-dist /> <b data-distv></b></label>
+      <label>TILT_MAX <input type="range" min="0.02" max="0.3" step="0.01" value="0.10" data-th /> <b data-thv></b></label>
+      <label><input type="checkbox" data-jit /> 랜드마크 떨림 켜기</label>
+      <div class="table-wrap"><table><tbody>
+        <tr><th>높이 차이 diff</th><td data-diff></td></tr>
+        <tr><th>가로 거리 width</th><td data-w></td></tr>
+        <tr><th>tilt</th><td data-tilt></td></tr>
+        <tr><th>판단</th><td data-res></td></tr>
+      </tbody></table></div>
+      <p class="shouldersim__flick">최근 3초 동안 판단이 바뀐 횟수: <b data-flip>0</b></p>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .shouldersim__wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .shouldersim canvas { width: 300px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .shouldersim__side { flex: 1 1 260px; display: grid; gap: 6px; font-size: 0.92rem; }
+  .shouldersim__side input[type=range] { width: 150px; vertical-align: middle; }
+  .shouldersim td { text-align: right; font-variant-numeric: tabular-nums; }
+  .shouldersim__flick { margin: 0; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d');
+    let hist = [], last = null, timer = 0;
+    function frame() {
+      const ang = +$('[data-ang]').value, dist = +$('[data-dist]').value, TH = +$('[data-th]').value, jit = $('[data-jit]').checked;
+      const s = 80 / dist, half = 70 * s, a = (ang * Math.PI) / 180, cx = 150, cy = 120;
+      const n = () => (jit ? (Math.random() - 0.5) * 6 : 0);
+      const ax = Math.round(cx - half * Math.cos(a) + n()), ay = Math.round(cy - half * Math.sin(a) + n());
+      const bx = Math.round(cx + half * Math.cos(a) + n()), by = Math.round(cy + half * Math.sin(a) + n());
+      const diff = Math.abs(ay - by), width = Math.abs(ax - bx), tilt = width > 0 ? diff / width : 0, good = tilt < TH;
+      g.clearRect(0, 0, 300, 240);
+      g.fillStyle = '#eef3f6'; g.beginPath(); g.arc(cx + 0 * Math.sin(a), cy - 55 * s, 26 * s, 0, 7); g.fill();
+      g.strokeStyle = good ? '#2e7d32' : '#c0392b'; g.lineWidth = 4; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); g.lineWidth = 1;
+      g.strokeStyle = '#999'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, ay); g.lineTo(bx, by); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#1f5fa8'; [[ax, ay, '11'], [bx, by, '12']].forEach(([x, y, t]) => { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillText(t, x - 6, y - 10); });
+      g.fillStyle = good ? '#2e7d32' : '#c0392b'; g.font = 'bold 18px sans-serif'; g.fillText(good ? 'GOOD' : 'TILTED', 12, 26); g.font = '11px sans-serif';
+      $('[data-angv]').textContent = ang === 0 ? '똑바로' : `${Math.abs(ang)}° ${ang < 0 ? '왼쪽' : '오른쪽'}`;
+      $('[data-distv]').textContent = dist + ' cm'; $('[data-thv]').textContent = TH.toFixed(2);
+      $('[data-diff]').textContent = `|${ay} − ${by}| = ${diff}`; $('[data-w]').textContent = `|${ax} − ${bx}| = ${width}`;
+      $('[data-tilt]').textContent = `${diff} ÷ ${width} = ${tilt.toFixed(3)}`; $('[data-res]').textContent = good ? 'GOOD (tilt < TILT_MAX)' : 'TILTED';
+      const now = performance.now(); if (last !== null && last !== good) hist.push(now); last = good; hist = hist.filter((t) => now - t < 3000);
+      $('[data-flip]').textContent = hist.length;
+      $('[data-say]').textContent = jit && hist.length >= 2 ? '가만히 있어도 랜드마크가 떨려서 tilt가 TILT_MAX를 넘나들고, 판단이 깜빡여요. 바른 자세의 값보다 여유를 두고 TILT_MAX를 조금 키워 보세요.'
+        : '카메라와의 거리를 바꿔 보세요. 픽셀로 잰 diff와 width는 함께 커지고 작아지지만, 나눈 tilt는 거의 그대로예요.';
+    }
+    function loop() { clearInterval(timer); timer = setInterval(frame, $('[data-jit]').checked ? 150 : 100000); frame(); }
+    root.querySelectorAll('input[type=range]').forEach((i) => i.addEventListener('input', frame));
+    $('[data-jit]').addEventListener('change', () => { hist = []; loop(); });
+    loop();
+  }
+  document.querySelectorAll('[data-shoulder]').forEach(setup);
+</script>

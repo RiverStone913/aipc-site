@@ -13,6 +13,16 @@ export const REPO = 'https://github.com/RiverStone913/aipc-site';
 
 export const versions = [
   {
+    v: '1.26',
+    date: '2026-12-30',
+    title: '웹 시뮬레이션 3개(어깨 기울기·LED 링·글자와 바이트)',
+    changes: [
+      ['수업 쪽', 'Ⅰ-4-② 1차시(15차시) "어깨 기울기 비율" 시뮬레이션: tilt = 높이 차이 ÷ 가로 거리, 거리가 바뀌어도 tilt는 그대로, 떨림을 켜면 TILT_MAX에 여유가 필요한 까닭'],
+      ['수업 쪽', 'Ⅱ-1-⑤(23차시) "LED 링" 시뮬레이션(마이크로파이썬): np[i] 로 정한 뒤 np.write() 로 보내기, show_level 의 n = int(level * NUM / 100)'],
+      ['수업 쪽', 'Ⅲ-1-①(28차시) "글자와 바이트" 시뮬레이션: encode() 로 바이트가 되어 건너가고 decode()·split()·int() 로 되돌리기, 한글은 3바이트, 잡음으로 바이트 하나가 깨지면'],
+    ],
+  },
+  {
     v: '1.25.1',
     date: '2026-12-30',
     title: '눈 감음 클릭 시뮬레이션: 인식 구간 표시',

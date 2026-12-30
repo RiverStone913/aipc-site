@@ -44,6 +44,7 @@ const ready = [
   { title: '기울이면 선이 빨갛게 바뀌고 TILTED가 나온다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_posture.py' },
 ];
+import ShoulderSim from '../../../components/ShoulderSim.astro';
 ---
 <Lesson day={12} period={1} goals={goals}>
   <h2 id="idea">자세를 봐 주는 프로그램</h2>
@@ -67,7 +68,9 @@ const ready = [
   </Short>
   <p><code>abs()</code>는 절댓값이에요. 어느 쪽 어깨가 더 높든 차이를 양수로 만들어 줘요.</p>
 
-  <h2 id="tilt">실습 1: 어깨의 기울기 재기</h2>
+  <ShoulderSim id="l12p1-shoulder" />
+
+<h2 id="tilt">실습 1: 어깨의 기울기 재기</h2>
   <p>지난 시간의 <code>학번_pose.py</code>를 열어 <code>학번_posture.py</code>라는 이름으로 새로 저장해요(<strong>파일 → 다른 이름으로 저장</strong>). 준비 부분에 기준값을 더해요.</p>
   <CodeBlock code={`TILT_MAX = 0.10        # 이보다 작으면 바른 자세로 본다 (재 보고 고친다)`} lang="python" title="준비 부분에 더할 줄" />
   <p>몸을 찾았을 때의 부분을 아래처럼 바꿔요.</p>
