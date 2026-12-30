@@ -1,0 +1,57 @@
+---
+// 바뀐 순간에만 보내기 시뮬레이션(Ⅲ-1-② 2차시): 1초에 30프레임으로 얼굴을 찾을 때,
+// 프레임마다 'a'/'b'를 보내는 방법과 face_present 가 바뀐 순간에만 보내는 방법을 견준다. 단추를 누르고 있는 동안 "얼굴이 보임".
+const { id = 'send', title = '시뮬레이션: 바뀐 순간에만 보내기' } = Astro.props;
+---
+<div class="widget sendsim" data-send={id}>
+  <p class="widget__q">{title}</p>
+  <div class="sendsim__wrap">
+    <button type="button" class="sendsim__cam" data-face aria-label="누르고 있는 동안 얼굴이 카메라에 보인다">🙂<small>누르고 있으면<br />얼굴이 보여요</small></button>
+    <div class="sendsim__cols">
+      <div><b>프레임마다 보내기</b><p>보낸 메시지 <span data-n1>0</span>개</p><pre data-log1></pre></div>
+      <div><b>바뀐 순간에만 보내기</b><p>보낸 메시지 <span data-n2>0</span>개</p><pre data-log2></pre></div>
+    </div>
+    <div class="sendsim__board"><span class="sendsim__led" data-led></span><small>보드의 불</small></div>
+  </div>
+  <button type="button" class="btn btn--ghost" data-reset>0으로</button>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .sendsim__wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+  .sendsim__cam { width: 110px; height: 110px; border-radius: 12px; border: 3px solid #555; background: #eef2f4; font-size: 2.2rem; cursor: pointer; touch-action: none; user-select: none; display: grid; place-items: center; filter: grayscale(1) opacity(0.5); }
+  .sendsim__cam small { font-size: 0.7rem; line-height: 1.2; }
+  .sendsim__cam.is-on { filter: none; background: #fff8e1; border-color: #e67e22; }
+  .sendsim__cols { flex: 1 1 320px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.88rem; }
+  .sendsim__cols p { margin: 2px 0; }
+  .sendsim__cols span { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sendsim__cols pre { margin: 0; height: 120px; overflow: hidden; padding: 6px 8px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.76rem; }
+  .sendsim__board { display: grid; justify-items: center; gap: 4px; font-size: 0.8rem; }
+  .sendsim__led { width: 40px; height: 40px; border-radius: 50%; background: #555; }
+  .sendsim__led.on { background: #ffcc00; box-shadow: 0 0 14px #ffcc00; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    let face = false, present = false, n1 = 0, n2 = 0, l1 = [], l2 = [], frame = 0, led = false;
+    function tick() {
+      frame++;
+      const m = face ? "a" : "b"; n1++; l1.push(`프레임 ${frame}: '${m}\\n'`); l1 = l1.slice(-7);
+      if (face !== present) { present = face; n2++; l2.push(`프레임 ${frame}: '${m}\\n'  ← 바뀜`); l2 = l2.slice(-7); led = face; }
+      $('[data-n1]').textContent = n1; $('[data-n2]').textContent = n2; $('[data-log1]').textContent = l1.join('\n'); $('[data-log2]').textContent = l2.join('\n');
+      $('[data-led]').classList.toggle('on', led);
+      if (frame % 15 === 0) say();
+    }
+    function say() {
+      $('[data-say]').textContent = n2 === 0 ? '얼굴 단추를 누르고 있다가 떼 보세요. 두 방법이 보낸 메시지 수를 견주어 봐요.'
+        : `불은 똑같이 켜지고 꺼지는데, 프레임마다 보내면 ${n1}개, 바뀐 순간에만 보내면 ${n2}개를 보냈어요. 같은 말을 1초에 30번씩 되풀이하면 통신이 붐비고 보드는 받은 글자를 처리하느라 바빠져요. if detected != face_present 로 바뀐 순간만 골라요.`;
+    }
+    const set = (v) => (e) => { e.preventDefault(); face = v; $('[data-face]').classList.toggle('is-on', v); };
+    const b = $('[data-face]'); b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointerleave', set(false));
+    b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') set(true)(e); }); b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') set(false)(e); });
+    $('[data-reset]').addEventListener('click', () => { n1 = n2 = 0; l1 = []; l2 = []; frame = 0; say(); });
+    setInterval(tick, 1000 / 30); say();
+  }
+  document.querySelectorAll('[data-send]').forEach(setup);
+</script>

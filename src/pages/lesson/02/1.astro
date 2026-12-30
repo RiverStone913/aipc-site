@@ -31,6 +31,7 @@ const partItems = [
   { text: '지나간 곳을 기억하고 다음에 갈 길을 정한다', answer: 3 },
   { text: '바퀴 모터, 흡입 모터, 솔', answer: 4 },
 ];
+import AgentSim from '../../../components/AgentSim.astro';
 ---
 <Lesson day={2} period={1} goals={goals}>
   <h2 id="start">같은 일, 다른 방법</h2>
@@ -153,7 +154,9 @@ const partItems = [
     <p>Ⅰ단원에서 센서와 지능적 처리를, Ⅱ단원에서 액추에이터를 다루고, Ⅲ·Ⅳ단원에서 둘을 이어요.</p>
   </Callout>
 
-  <h2 id="activity">활동: 우리 주변의 에이전트 해부하기</h2>
+  <AgentSim id="l02p1-agent" />
+
+<h2 id="activity">활동: 우리 주변의 에이전트 해부하기</h2>
   <Activity title="에이전트 해부하기" time="약 15분" kind="짝 활동">
     <p>짝과 함께 아래에서 하나를 고르거나, 다른 에이전트를 직접 정해요. 그리고 다섯 요소를 찾아 적어요.</p>
     <ul class="cards">

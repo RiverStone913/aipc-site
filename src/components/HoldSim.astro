@@ -1,0 +1,64 @@
+---
+// 이어질 때만 경고하기 시뮬레이션(Ⅰ-4-② 2차시): 1초에 30프레임으로 자세(바름/기욺)를 판단할 때,
+// bad_frames(기운 채로 이어진 프레임 수)가 HOLD_FRAMES 이상이면 경고, 마지막 알림에서 BEEP_GAP초가 지났을 때만 소리.
+// 정해진 하루 장면(잠깐 기지개, 필기하며 잠깐 숙임, 오래 기댐 등)을 돌리고, 기준을 바꾸면 경고·소리 수가 어떻게 바뀌는지 본다.
+const { id = 'hold', title = '시뮬레이션: 오래 이어질 때만 경고하기' } = Astro.props;
+---
+<div class="widget holdsim" data-holdsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="holdsim__ctl">
+    <label>HOLD_FRAMES <input type="range" min="1" max="150" value="60" data-hf /> <b data-hfv></b></label>
+    <label>BEEP_GAP <input type="range" min="0" max="10" value="5" data-gap /> <b data-gapv></b>초</label>
+  </div>
+  <canvas width="640" height="190" data-cv aria-label="20초 동안의 자세 판단, bad_frames, 경고와 소리"></canvas>
+  <div class="table-wrap"><table><tbody>
+    <tr><th>경고가 화면에 뜬 장면</th><td data-warn></td></tr>
+    <tr><th>소리가 난 횟수</th><td data-beep></td></tr>
+  </tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .holdsim__ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; font-size: 0.92rem; }
+  .holdsim__ctl input { width: 170px; vertical-align: middle; }
+  .holdsim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .holdsim td { text-align: right; font-weight: 700; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const FPS = 30, T = 20;
+    // [시작 초, 끝 초, 이름] 기운 구간. 사이사이에 랜드마크 떨림으로 1~2프레임씩 잘못 판단하는 순간도 넣는다.
+    const SCENES = [[1.5, 2.0, '기지개'], [4, 5.2, '필기하며 숙임'], [7, 15, '의자에 오래 기댐'], [16.5, 17.0, '물 마시기']];
+    const GLITCH = [3.1, 3.13, 6.2, 18.4];
+    const bad = Array.from({ length: T * FPS }, (_, i) => { const t = i / FPS; return SCENES.some(([a, b]) => t >= a && t < b) || GLITCH.some((x) => Math.abs(t - x) < 0.034); });
+    function update() {
+      const HF = +$('[data-hf]').value, GAP = +$('[data-gap]').value; $('[data-hfv]').textContent = `${HF} (${(HF / FPS).toFixed(1)}초)`; $('[data-gapv]').textContent = GAP;
+      let bf = 0, last = -1e9; const cnt = [], warn = [], beeps = [];
+      bad.forEach((b, i) => { bf = b ? bf + 1 : 0; cnt.push(bf); const w = bf >= HF; warn.push(w); const now = i / FPS; if (w && now - last >= GAP) { beeps.push(now); last = now; } });
+      const X = (t) => 40 + (t / T) * (W - 50);
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif';
+      for (let s = 0; s <= T; s += 5) { g.fillStyle = '#666'; g.fillText(s + '초', X(s) - 8, H - 4); }
+      g.fillStyle = '#333'; g.fillText('판단', 2, 22); g.fillText('bad_', 2, 80); g.fillText('frames', 0, 92); g.fillText('경고', 2, 150);
+      bad.forEach((b, i) => { if (b) { g.fillStyle = '#e67e22'; g.fillRect(X(i / FPS), 12, (W - 50) / (T * FPS) + 0.5, 14); } });
+      SCENES.forEach(([a, b, n]) => { g.fillStyle = '#555'; g.fillText(n, X(a), 40); });
+      const top = Math.max(HF * 1.2, 60), Y = (v) => 128 - (Math.min(v, top) / top) * 70;
+      g.strokeStyle = '#1f5fa8'; g.lineWidth = 1.5; g.beginPath(); cnt.forEach((v, i) => (i ? g.lineTo(X(i / FPS), Y(v)) : g.moveTo(X(0), Y(v)))); g.stroke(); g.lineWidth = 1;
+      g.strokeStyle = '#c0392b'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(40, Y(HF)); g.lineTo(W - 10, Y(HF)); g.stroke(); g.setLineDash([]); g.fillStyle = '#c0392b'; g.fillText('HOLD_FRAMES', W - 90, Y(HF) - 3);
+      warn.forEach((w, i) => { if (w) { g.fillStyle = 'rgba(192,57,43,0.6)'; g.fillRect(X(i / FPS), 140, (W - 50) / (T * FPS) + 0.5, 14); } });
+      beeps.forEach((t) => { g.fillStyle = '#000'; g.fillText('♪', X(t) - 3, 172); });
+      const scenesWarned = SCENES.filter(([a, b]) => warn.some((w, i) => w && i / FPS >= a && i / FPS < b + 0.05)).map((s) => s[2]);
+      const glitchWarn = GLITCH.some((x) => warn[Math.round(x * FPS)]);
+      $('[data-warn]').textContent = scenesWarned.length ? scenesWarned.join(', ') + (glitchWarn ? ', 떨림(잘못 판단)' : '') : glitchWarn ? '떨림(잘못 판단)' : '없음';
+      $('[data-beep]').textContent = `${beeps.length}번`;
+      $('[data-say]').textContent = HF <= 2 ? '기운 프레임이 하나만 나와도 경고해서, 랜드마크가 잠깐 떨린 순간이나 기지개에도 경고가 떠요.'
+        : !scenesWarned.includes('의자에 오래 기댐') ? 'HOLD_FRAMES가 너무 커서 8초 동안 기대 있어도 경고하지 않아요. 놓치는 경고가 생겼어요.'
+        : GAP === 0 ? 'BEEP_GAP이 0이면 경고가 이어지는 동안 프레임마다 소리를 내서 시끄러워요. 마지막 알림 시각(last_beep)을 기억해 간격을 둬요.'
+        : `잠깐 숙인 장면은 무시하고, 오래 기댄 장면에서만 경고했어요. 소리는 ${GAP}초마다 한 번씩 ${beeps.length}번 났어요. 1초에 30프레임쯤이면 HOLD_FRAMES 60은 약 2초예요.`;
+    }
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+    update();
+  }
+  document.querySelectorAll('[data-holdsim]').forEach(setup);
+</script>

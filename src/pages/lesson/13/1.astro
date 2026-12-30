@@ -78,6 +78,7 @@ const ready = [
   { title: '내 키워드를 하나 더했다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_voice.py' },
 ];
+import KeywordSim from '../../../components/KeywordSim.astro';
 ---
 <Lesson day={13} period={1} goals={goals}>
   <h2 id="idea">카메라 말고 마이크</h2>
@@ -138,7 +139,9 @@ const ready = [
     글에 "켜"가 들어 있어서 켜져요. 키워드를 찾는 방식은 말의 뜻을 이해하는 것이 아니라 글자가 들어 있는지만 봐요. 이 방식의 한계예요.
   </Quiz>
 
-  <h2 id="activity">활동: 내 키워드 더하기</h2>
+  <KeywordSim id="l13p1-keyword" />
+
+<h2 id="activity">활동: 내 키워드 더하기</h2>
   <Activity title="명령 하나 더하고 시험하기" time="약 12분" kind="짝 활동">
     <ol>
       <li>키워드 하나와 그에 따른 동작을 정해 코드에 더해요. (예: "최대"라고 하면 밝기 100, "상태"라고 하면 지금 상태를 한 번 더 알려 주기)</li>

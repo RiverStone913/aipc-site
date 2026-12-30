@@ -71,6 +71,7 @@ const ready = [
   { title: '프로그램이 끝난 뒤 소리가 남아 있지 않다', desc: 'duty(0)으로 껐다.' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_buzzer.py' },
 ];
+import ToneSim from '../../../components/ToneSim.astro';
 ---
 <Lesson day={20} period={1} goals={goals}>
   <h2 id="why">보지 않아도 알 수 있는 신호</h2>
@@ -137,7 +138,9 @@ const ready = [
     <p slot="explain">한 옥타브 올라가면 주파수가 두 배가 돼요. 262 × 2 = 524로, 표의 '높은도' 523과 거의 같아요.</p>
   </Short>
 
-  <h2 id="alarm">실습 3: 상태를 알리는 소리</h2>
+  <ToneSim id="l20p1-tone" lang="py" />
+
+<h2 id="alarm">실습 3: 상태를 알리는 소리</h2>
   <p>알림음은 가락보다 <strong>횟수, 높이, 길이</strong>로 뜻을 전해요. 위 코드의 <code>for</code> 부분을 지우고 아래를 이어 적어요(<code>tone</code> 함수까지는 그대로 둬요).</p>
   <CodeBlock code={alarm} blanks lang="python" title="상태에 맞는 알림음" result="한 번, 두 번, 그리고 낮고 긴 소리 세 번이 1초 간격으로 차례로 나요." />
   <p><code>def beep(times, freq=880, sec=0.1)</code>에서 <code>freq=880</code>처럼 쓴 것은 <strong>기본값</strong>이에요. <code>beep(2)</code>처럼 뒤의 값을 생략하면 880과 0.1이 쓰여요.</p>

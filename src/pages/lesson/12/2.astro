@@ -50,6 +50,7 @@ const ready = [
   { title: '내 알림 방식을 정해 고쳤다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '' },
 ];
+import HoldSim from '../../../components/HoldSim.astro';
 ---
 <Lesson day={12} period={2} goals={goals}>
   <h2 id="idea">알아챈 것을 알려 주기</h2>
@@ -110,7 +111,9 @@ last_beep = 0          # 마지막으로 알린 시각`} lang="python" title="�
     <p>880이라는 숫자는 1초에 880번 떨리는 소리라는 뜻이에요. Ⅱ단원에서 보드에 버저를 달아 소리를 낼 때도 이 숫자로 음높이를 정해요.</p>
   </Callout>
 
-  <h2 id="hangul">더 해 보기: 화면에 한글 쓰기</h2>
+  <HoldSim id="l12p2-hold" />
+
+<h2 id="hangul">더 해 보기: 화면에 한글 쓰기</h2>
   <p><code>cv2.putText</code>는 한글을 쓰지 못해요. 한글이 필요하면 그림을 다루는 다른 라이브러리(Pillow)에 잠깐 맡겨요. 준비 부분에 아래를 더해요. 맨 위에 <code>import numpy as np</code>도 있어야 해요.</p>
   <CodeBlock code={hangul} lang="python" title="한글을 쓰는 함수" />
   <p>쓸 때는 이렇게 해요. 이 함수는 글자를 쓴 <strong>새 영상</strong>을 돌려주므로 <code>frame =</code>으로 받아야 해요.</p>

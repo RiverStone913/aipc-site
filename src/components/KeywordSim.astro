@@ -1,0 +1,74 @@
+---
+// 키워드 찾기 시뮬레이션(Ⅰ-4-③ 실습 2): 인식된 문장(text)에 키워드가 들어 있는지 위에서부터 차례로 검사하는
+// 쪽의 if·elif 와 같은 순서('끝' → '켜' → '꺼' → '밝게' → '어둡게')로 돌린다. 어느 줄이 참이 되었는지와 조명 상태를 본다.
+// 말한 뜻과 다르게 움직이는 문장(예: "꺼지지 않게 켜 줘")도 넣어 키워드 방식의 빈틈을 본다.
+const { id = 'keyword', title = '시뮬레이션: 말 속에서 키워드 찾기' } = Astro.props;
+---
+<div class="widget kwsim" data-keyword={id}>
+  <p class="widget__q">{title}</p>
+  <div class="kwsim__ctl">
+    <label>들은 말 <input type="text" value="불 좀 켜 줄래" maxlength="30" data-text /></label>
+    <button type="button" class="btn" data-go>판단하기</button>
+  </div>
+  <div class="kwsim__presets" data-presets></div>
+  <div class="kwsim__wrap">
+    <pre class="kwsim__code" data-code></pre>
+    <div class="kwsim__state">
+      <div class="kwsim__lamp" data-lamp></div>
+      <p>조명: <b data-light></b><br />밝기: <b data-level></b></p>
+      <button type="button" class="btn btn--ghost" data-reset>처음 상태로</button>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .kwsim__ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 0.92rem; }
+  .kwsim__ctl input { width: 220px; }
+  .kwsim__presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .kwsim__presets button { font-size: 0.82rem; }
+  .kwsim__wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .kwsim__code { flex: 1 1 300px; margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.82rem; white-space: pre; overflow-x: auto; }
+  .kwsim__code .hit { background: rgba(46, 204, 113, 0.35); display: inline-block; width: 100%; }
+  .kwsim__code .no { color: #8a94a0; }
+  .kwsim__state { display: grid; gap: 6px; justify-items: start; font-size: 0.92rem; }
+  .kwsim__state p { margin: 0; }
+  .kwsim__lamp { width: 70px; height: 70px; border-radius: 50%; background: #444; border: 3px solid #ccc; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const PRESETS = ['불 좀 켜 줄래', '조명 꺼', '더 밝게 해 줘', '너무 밝아, 어둡게', '오늘 수업 끝', '꺼지지 않게 켜 줘', '켜진 거 꺼 줘', '불 켜'];
+    PRESETS.forEach((p) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--ghost'; b.textContent = p; b.addEventListener('click', () => { $('[data-text]').value = p; go(); }); $('[data-presets]').append(b); });
+    const RULES = [['끝', 'break                      # 반복을 끝낸다'], ['켜', 'light = True'], ['꺼', 'light = False'], ['밝게', 'level = min(level + 25, 100)'], ['어둡게', 'level = max(level - 25, 0)']];
+    let light = false, level = 50, ended = false;
+    function show(hit, text) {
+      const lines = [`text = '${text}'`, ''];
+      RULES.forEach(([k, act], i) => {
+        const head = `${i === 0 ? 'if' : 'elif'} '${k}' in text:`, state = hit === -2 ? '' : i < hit || hit === -1 ? 'no' : i === hit ? 'hit' : 'no';
+        const mark = hit === -2 ? '' : i < hit || (hit === -1) ? '   # 거짓' : i === hit ? '   # 참 → 아래 줄 실행' : '   # 검사하지 않음';
+        lines.push(`<span class="${state}">${head}${mark}</span>`, `<span class="${i === hit ? 'hit' : state}">    ${act}</span>`);
+      });
+      $('[data-code]').innerHTML = lines.join('\n');
+      $('[data-lamp]').style.background = light ? `rgb(${155 + level},${145 + level},${60 + level})` : '#444';
+      $('[data-lamp]').style.boxShadow = light ? `0 0 ${10 + level / 3}px rgba(255,220,80,0.9)` : 'none';
+      $('[data-light]').textContent = light ? '켜짐' : '꺼짐'; $('[data-level]').textContent = level;
+    }
+    function go() {
+      const text = $('[data-text]').value; if (ended) { light = false; level = 50; ended = false; }
+      const hit = RULES.findIndex(([k]) => text.includes(k));
+      if (hit === 0) ended = true; else if (hit === 1) light = true; else if (hit === 2) light = false; else if (hit === 3) level = Math.min(level + 25, 100); else if (hit === 4) level = Math.max(level - 25, 0);
+      show(hit, text);
+      const k = hit >= 0 ? RULES[hit][0] : null;
+      $('[data-say]').textContent = hit < 0 ? '어느 키워드도 들어 있지 않아서 아무것도 바뀌지 않았어요.'
+        : text.includes('꺼') && text.includes('켜') ? `"${text}"에는 '켜'와 '꺼'가 모두 있어요. 위에서부터 검사하니 먼저 나오는 elif '${k}'가 참이 되고, 나머지는 검사하지 않아요. 말한 뜻과 다르게 움직일 수 있는 키워드 방식의 빈틈이에요.`
+        : hit === 0 ? '"끝"이 들어 있어서 반복을 끝내요. 다시 판단하면 처음 상태에서 시작해요.'
+        : `'${k}'이(가) 문장 안에 들어 있어서(in) 그 줄이 실행됐어요. 뒤의 elif는 검사하지 않아요.`;
+    }
+    $('[data-go]').addEventListener('click', go); $('[data-text]').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    $('[data-reset]').addEventListener('click', () => { light = false; level = 50; ended = false; show(-2, $('[data-text]').value); $('[data-say]').textContent = '처음 상태(조명 꺼짐, 밝기 50)로 돌아갔어요.'; });
+    show(-2, $('[data-text]').value); $('[data-say]').textContent = '문장을 고르거나 직접 적고 "판단하기"를 눌러 보세요.';
+  }
+  document.querySelectorAll('[data-keyword]').forEach(setup);
+</script>

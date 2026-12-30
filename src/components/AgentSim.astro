@@ -1,0 +1,114 @@
+---
+// 로봇 청소기 두 대를 견주는 시뮬레이션: 정해진 길만 도는 청소기와, 먼지가 자주 나온 곳을 기억해 갈 곳을 스스로 정하는 청소기(지능 에이전트).
+// 인식(먼지 감지) → 학습(기억 고치기) → 추론(내일 갈 칸 정하기) → 행동(청소)을 날마다 되풀이한다.
+// 먼지가 생기는 자리는 정해 둔 확률로 만든 가상 상황이다(같은 날에는 언제나 같은 결과).
+const { id = 'agent' } = Astro.props;
+const N = 5;
+const cells = Array.from({ length: N * N }, (_, i) => i);
+---
+<div class="widget agentsim" data-agentsim={id}>
+  <p class="widget__q">로봇 청소기 두 대: 하루에 8칸만 청소할 수 있어요 (가상 상황)</p>
+  <div class="agentsim__grid">
+    <div>
+      <p class="agentsim__label">정해진 길만 도는 청소기</p>
+      <div class="agentsim__board" data-board="rule">{cells.map((i) => <div data-c={i}></div>)}</div>
+      <p class="agentsim__num">오늘 <strong data-today="rule">0</strong>곳 · 지금까지 <strong data-total="rule">0</strong>곳</p>
+    </div>
+    <div>
+      <p class="agentsim__label">기억하고 고르는 청소기 (칸의 수: 먼지가 있을 것 같은 정도)</p>
+      <div class="agentsim__board" data-board="learn">{cells.map((i) => <div data-c={i}></div>)}</div>
+      <p class="agentsim__num">오늘 <strong data-today="learn">0</strong>곳 · 지금까지 <strong data-total="learn">0</strong>곳</p>
+    </div>
+  </div>
+  <p class="agentsim__legend"><span class="agentsim__k agentsim__k--v"></span> 오늘 청소한 칸 <span class="agentsim__dot">●</span> 오늘 먼지가 생긴 칸 <span class="agentsim__k agentsim__k--h"></span> 먼지가 자주 생기는 자리(정답 보기를 켰을 때)</p>
+  <p class="fb" data-say aria-live="polite"></p>
+  <ol class="agentsim__steps" data-steps></ol>
+  <div class="btn-row">
+    <button type="button" class="btn" data-day>하루 지나기</button>
+    <button type="button" class="btn btn--ghost" data-ten>10일 지나기</button>
+    <button type="button" class="btn btn--ghost" data-change>가구 옮기기(먼지 자리가 바뀜)</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+    <label class="agentsim__chk"><input type="checkbox" data-show /> 정답 보기</label>
+  </div>
+</div>
+
+<style is:global>
+  .agentsim__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .agentsim__grid > div { min-width: 0; }
+  @media (max-width: 620px) { .agentsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .agentsim__label { margin: 4px 0; font-size: 0.86rem; font-weight: 700; color: var(--text-soft); }
+  .agentsim__board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; max-width: 300px; }
+  .agentsim__board div { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.72rem; color: var(--text-soft); }
+  .agentsim__board div.v { outline: 3px solid var(--orange); outline-offset: -3px; }
+  .agentsim__board div.d::after { content: '●'; position: absolute; top: 1px; right: 4px; font-size: 0.6rem; color: var(--text); }
+  .agentsim__board div.h { box-shadow: inset 0 0 0 2px var(--green); }
+  .agentsim__num { margin: 6px 0 0; font-size: 0.92rem; }
+  .agentsim__legend { margin: 8px 0 0; font-size: 0.82rem; color: var(--text-soft); }
+  .agentsim__k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-left: 8px; }
+  .agentsim__k--v { outline: 2px solid var(--orange); outline-offset: -2px; margin-left: 0; }
+  .agentsim__k--h { box-shadow: inset 0 0 0 2px var(--green); }
+  .agentsim__dot { margin-left: 8px; font-size: 0.7rem; color: var(--text); }
+  .agentsim__steps { margin: 6px 0 10px; padding-left: 1.4em; font-size: 0.92rem; }
+  .agentsim__steps:empty { display: none; }
+  .agentsim__chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+</style>
+
+<script>
+  const N = 25, K = 8;
+  const HOT = [[0, 1, 5, 24, 19, 23], [4, 9, 3, 12, 20, 15]];
+  // 날과 칸으로 정해지는 가짜 난수(같은 날에는 언제나 같은 값)
+  function rnd(a, b) { let t = (a * 73856093) ^ (b * 19349663) ^ 0x9e3779b9; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const cell = (b, i) => root.querySelector(`[data-board="${b}"] [data-c="${i}"]`);
+    const say = $('[data-say]'), steps = $('[data-steps]'), show = $('[data-show]');
+    let day, env, est, last, total, changedAt;
+    function reset() { day = 0; env = 0; est = Array(N).fill(0.5); last = Array(N).fill(-1); total = { rule: 0, learn: 0 }; changedAt = 0; paint(null); say.textContent = '아직 하루도 지나지 않았어요. 두 청소기 모두 어디에 먼지가 자주 생기는지 몰라요.'; say.dataset.state = ''; steps.replaceChildren(); }
+    function plan() {   // 추론: 먼지가 있을 것 같은 칸 6곳 + 가장 오래 안 가 본 칸 2곳
+      const byEst = [...Array(N).keys()].sort((a, b) => est[b] - est[a] || a - b);
+      const pick = byEst.slice(0, K - 2);
+      const rest = [...Array(N).keys()].filter((i) => !pick.includes(i)).sort((a, b) => last[a] - last[b] || a - b);
+      return { best: pick, look: rest.slice(0, 2) };
+    }
+    function one() {
+      day += 1;
+      const dust = [...Array(N).keys()].map((i) => rnd(day, i + env * 100) < (HOT[env].includes(i) ? 0.8 : 0.08));
+      const rule = [...Array(K).keys()].map((k) => ((day - 1) * K + k) % N);
+      const p = plan(), learn = [...p.best, ...p.look];
+      const got = { rule: rule.filter((i) => dust[i]).length, learn: learn.filter((i) => dust[i]).length };
+      learn.forEach((i) => { est[i] = est[i] * 0.6 + (dust[i] ? 0.4 : 0); last[i] = day; });   // 학습: 기억 고치기
+      total.rule += got.rule; total.learn += got.learn;
+      return { dust, rule, learn, got, look: p.look };
+    }
+    function paint(r) {
+      for (const b of ['rule', 'learn']) for (let i = 0; i < N; i += 1) {
+        const c = cell(b, i);
+        c.className = [r && r[b].includes(i) ? 'v' : '', r && r.dust[i] ? 'd' : '', show.checked && HOT[env].includes(i) ? 'h' : ''].join(' ').trim();
+        if (b === 'learn') { c.textContent = est[i].toFixed(1); c.style.background = `rgba(125, 51, 210, ${Math.min(0.75, est[i] * 0.8).toFixed(2)})`; c.style.color = est[i] > 0.55 ? '#fff' : ''; }
+      }
+      for (const b of ['rule', 'learn']) { root.querySelector(`[data-today="${b}"]`).textContent = r ? String(r.got[b]) : '0'; root.querySelector(`[data-total="${b}"]`).textContent = String(total[b]); }
+    }
+    let lastR = null;
+    function run(n) {
+      let r = null; for (let k = 0; k < n; k += 1) r = one();
+      lastR = r; paint(r);
+      const name = (i) => `${Math.floor(i / 5) + 1}줄 ${i % 5 + 1}칸`;
+      say.textContent = `${day}일째. 지금까지 치운 먼지: 정해진 길 ${total.rule}곳, 기억하고 고르기 ${total.learn}곳.` + (changedAt && day - changedAt <= 3 ? ' 먼지 자리가 바뀐 직후라 기억이 아직 예전 것이에요.' : '');
+      say.dataset.state = total.learn > total.rule ? 'ok' : '';
+      const items = [
+        `인식: 오늘 간 8칸 가운데 ${r.got.learn}칸에서 먼지를 감지했어요.`,
+        '학습: 먼지가 있던 칸의 수는 올리고, 없던 칸의 수는 내려 기억을 고쳤어요.',
+        `추론: 날마다 수가 큰 칸 6곳과, 오래 가 보지 않은 칸 2곳을 가기로 정해요(오늘 고른 2곳: ${r.look.map(name).join(', ')}).`,
+        '행동: 정한 칸으로 가서 청소해요.',
+      ];
+      steps.replaceChildren(...items.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    }
+    $('[data-day]').addEventListener('click', () => run(1));
+    $('[data-ten]').addEventListener('click', () => run(10));
+    $('[data-change]').addEventListener('click', () => { env = 1 - env; changedAt = day; paint(lastR); say.textContent = `${day}일째에 가구를 옮겼어요. 먼지가 자주 생기는 자리가 달라졌어요. 청소기에게는 알려 주지 않았어요.`; say.dataset.state = ''; });
+    $('[data-reset]').addEventListener('click', reset);
+    show.addEventListener('change', () => paint(lastR));
+    reset();
+  }
+  document.querySelectorAll('[data-agentsim]').forEach(setup);
+</script>

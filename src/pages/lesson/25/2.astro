@@ -93,6 +93,7 @@ const ready = [
   { title: '숫자를 받아 그 수만큼 LED가 켜지도록 보드 쪽을 고쳤다', desc: '' },
   { title: '두 코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_face_pc.py, 학번_count_esp.py' },
 ];
+import SendSim from '../../../components/SendSim.astro';
 ---
 <Lesson day={25} period={2} goals={goals}>
   <h2 id="plan">키보드의 자리에 인공지능을</h2>
@@ -129,7 +130,9 @@ const ready = [
   <Memo id="d25p2-test" label="아래를 해 보고 LED가 어떻게 되는지, 셸에 무엇이 나오는지 적어요." rows={4} placeholder={`얼굴을 천천히 화면 밖으로 뺐을 때: \n얼굴을 화면 가장자리에 걸쳤을 때: \n고개를 옆으로 완전히 돌렸을 때: `} />
   <p>가장자리에서 LED가 빠르게 깜박였다면, 인식이 "있다"와 "없다"를 오가고 있는 거예요. Ⅰ-4-②에서 배운 것처럼 <strong>상태가 얼마 동안 이어질 때만</strong> 바뀐 것으로 치면 줄일 수 있어요.</p>
 
-  <h2 id="count">실습 2: 켜고 끄기에서 값으로</h2>
+  <SendSim id="l25p2-send" />
+
+<h2 id="count">실습 2: 켜고 끄기에서 값으로</h2>
   <p>a와 b는 두 가지 상태만 전해요. 이번에는 <strong>숫자</strong>를 보내요. 편 손가락의 수에 따라 LED가 켜지는 개수가 달라지게 해요.</p>
   <p>먼저 보드 쪽이에요. 인터프리터를 <strong>MicroPython (ESP32)</strong>로 바꾸고 지난 시간의 <code>학번_uart_esp.py</code>를 열어요. Ⅱ-1-⑤의 <code>show_count</code> 함수를 <code>fill</code> 아래에 붙여 넣고, <code>while True:</code> 안의 <code>if uart.any():</code> 부분을 아래로 바꿔요.</p>
   <CodeBlock code={espcount} blanks lang="python" title="학번_count_esp.py → 보드에는 main.py로" />
