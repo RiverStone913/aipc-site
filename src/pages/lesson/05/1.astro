@@ -76,6 +76,7 @@ const ready = [
   { title: '내 도장을 만들어 영상 위에 그렸다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_draw.py' },
 ];
+import FlipSim from '../../../components/FlipSim.astro';
 ---
 <Lesson day={5} period={1} goals={goals}>
   <h2 id="start">지난 시간의 코드에서 시작해요</h2>
@@ -113,7 +114,9 @@ const ready = [
   </Quiz>
   <Memo id="d05p1-color" label="흑백 영상의 픽셀 하나는 숫자가 몇 개일까요? 컬러 영상과 견주어 적어요." rows={2} />
 
-  <h2 id="draw">실습 3: 영상 위에 그리기</h2>
+  <FlipSim id="l05p1-flip" />
+
+<h2 id="draw">실습 3: 영상 위에 그리기</h2>
   <p>프레임은 픽셀 숫자가 가로세로로 놓인 표예요. 그 표의 숫자를 고치면 그림이 그려져요. OpenCV에는 그 일을 해 주는 함수가 있어요.</p>
   <CodeBlock code={draw} blanks lang="python" title="원, 사각형, 글자 그리기" result="화면 가운데에 초록 원, 왼쪽 위에 파란 사각형과 화면 크기(예: 640 x 480)가 나와요." />
 

@@ -64,6 +64,7 @@ const ready = [
   { title: '막대가 0에서 100까지 늘었다 줄었다 한다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_oled.py' },
 ];
+import OledSim from '../../../components/OledSim.astro';
 ---
 <Lesson day={17} period={1} goals={goals}>
   <h2 id="why">칸에서 픽셀로</h2>
@@ -121,7 +122,9 @@ const ready = [
     </table>
   </div>
 
-  <h2 id="gauge">실습 3: 값을 막대로 보여 주기</h2>
+  <OledSim id="l17p1-oled" />
+
+<h2 id="gauge">실습 3: 값을 막대로 보여 주기</h2>
   <p>Ⅰ-2-③에서 손가락 사이의 거리를 0~100으로 바꿔 화면에 막대로 보여 줬어요. 같은 막대를 OLED에 그려요. 지금은 값을 스스로 올렸다 내리지만, Ⅲ단원에서는 이 값이 노트북에서 와요.</p>
   <CodeBlock code={gauge} blanks lang="python" title="막대 게이지" result="LEVEL 숫자와 함께 막대가 왼쪽에서 오른쪽으로 찼다가 줄어들기를 되풀이해요." />
   <p><code>draw_gauge(level)</code>은 <strong>값 하나를 받아 화면 전체를 다시 그리는 함수</strong>예요. 이렇게 "값 → 화면"을 함수 하나로 묶어 두면, 나중에 값이 어디에서 오든 이 함수만 부르면 돼요.</p>

@@ -1,0 +1,59 @@
+---
+// 경계 상자와 선글라스 시뮬레이션(Ⅰ-3-③): 얼굴 랜드마크 234·454(양옆), 10(이마 위), 152(턱 끝), 33·263(눈 바깥 끝)을
+// 끌어 옮기면 x1, x2 = min(xs), max(xs) 등으로 경계 상자가 다시 계산되고, 선글라스 알의 크기 r = face_w // 6 이 따라 바뀐다.
+const { id = 'facebox', title = '시뮬레이션: 점을 끌어 경계 상자와 선글라스 보기' } = Astro.props;
+---
+<div class="widget faceboxsim" data-facebox={id}>
+  <p class="widget__q">{title}</p>
+  <div class="faceboxsim__wrap">
+    <canvas width="320" height="300" data-cv aria-label="얼굴 점, 경계 상자, 선글라스. 점을 끌어 옮긴다."></canvas>
+    <div class="faceboxsim__side">
+      <label>얼굴 크기(카메라와의 거리) <input type="range" min="60" max="140" value="100" data-scale /></label>
+      <label><input type="checkbox" checked data-glass /> 선글라스 그리기</label>
+      <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+      <pre class="faceboxsim__code" data-code></pre>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .faceboxsim__wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .faceboxsim canvas { width: 320px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: grab; }
+  .faceboxsim__side { flex: 1 1 240px; display: grid; gap: 6px; font-size: 0.9rem; }
+  .faceboxsim__code { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.8rem; white-space: pre-wrap; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const BASE = { 234: [-62, 0], 454: [62, 0], 10: [0, -95], 152: [0, 92], 33: [-42, -18], 263: [42, -18] };
+    let P, drag = null;
+    function reset() { const s = +$('[data-scale]').value / 100; P = {}; Object.entries(BASE).forEach(([k, [x, y]]) => (P[k] = [160 + x * s, 150 + y * s])); draw(); }
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      const cx = (P[234][0] + P[454][0]) / 2, cy = (P[10][1] + P[152][1]) / 2;
+      g.fillStyle = '#fbe3cf'; g.beginPath(); g.ellipse(cx, cy, Math.abs(P[454][0] - P[234][0]) / 2, Math.abs(P[152][1] - P[10][1]) / 2, 0, 0, 7); g.fill();
+      const xs = [Math.round(P[234][0]), Math.round(P[454][0])], x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.round(P[10][1]), y2 = Math.round(P[152][1]);
+      const fw = x2 - x1, fh = y2 - y1;
+      g.strokeStyle = '#2e7d32'; g.lineWidth = 2; g.strokeRect(x1, y1, fw, fh); g.lineWidth = 1;
+      g.fillStyle = '#2e7d32'; g.font = '12px sans-serif'; g.fillText(`${fw} x ${fh}`, x1, y1 - 6);
+      const [ex1, ey1] = P[33].map(Math.round), [ex2, ey2] = P[263].map(Math.round), r = Math.floor(fw / 6), sh = ex1 < ex2 ? Math.floor(r / 2) : -Math.floor(r / 2);
+      if ($('[data-glass]').checked && fw > 0) {
+        g.fillStyle = 'rgba(30,30,30,0.9)'; g.beginPath(); g.arc(ex1 + sh, ey1, Math.max(1, r), 0, 7); g.fill(); g.beginPath(); g.arc(ex2 - sh, ey2, Math.max(1, r), 0, 7); g.fill();
+        g.strokeStyle = 'rgb(30,30,30)'; g.lineWidth = 4; g.beginPath(); g.moveTo(ex1 + sh, ey1); g.lineTo(ex2 - sh, ey2); g.stroke(); g.lineWidth = 1;
+      }
+      Object.entries(P).forEach(([k, [x, y]]) => { g.fillStyle = k === '33' || k === '263' ? '#8e44ad' : '#c0392b'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = '#333'; g.fillText(k, x + 8, y - 6); });
+      $('[data-code]').textContent = `xs = [${xs[0]}, ${xs[1]}]          # 234, 454번 점의 x\nx1, x2 = min(xs), max(xs)   # ${x1}, ${x2}\ny1 = ${y1}                    # 10번(이마 위)\ny2 = ${y2}                    # 152번(턱 끝)\nface_w, face_h = ${fw}, ${fh}\nr = face_w // 6             # ${r}`;
+      $('[data-say]').textContent = P[234][0] > P[454][0] ? '234번과 454번이 자리를 바꿔도 min과 max를 쓰니 x1은 늘 왼쪽, x2는 늘 오른쪽이에요. 그래서 상자가 뒤집히지 않아요.'
+        : `점을 끌거나 얼굴 크기를 바꿔 보세요. 얼굴이 커지면 face_w가 커지고, 알의 크기 r = face_w // 6 도 함께 커져서 선글라스가 얼굴에 맞게 따라와요.`;
+    }
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+    cv.addEventListener('pointerdown', (e) => { const [x, y] = pos(e); drag = Object.keys(P).find((k) => Math.hypot(P[k][0] - x, P[k][1] - y) < 14) || null; if (drag) cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const [x, y] = pos(e); P[drag] = [Math.max(4, Math.min(W - 4, x)), Math.max(4, Math.min(H - 4, y))]; draw(); });
+    cv.addEventListener('pointerup', () => (drag = null));
+    $('[data-scale]').addEventListener('input', reset); $('[data-glass]').addEventListener('change', draw); $('[data-reset]').addEventListener('click', () => { $('[data-scale]').value = '100'; reset(); });
+    reset();
+  }
+  document.querySelectorAll('[data-facebox]').forEach(setup);
+</script>

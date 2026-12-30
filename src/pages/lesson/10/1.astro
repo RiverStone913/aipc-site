@@ -97,6 +97,7 @@ const ready = [
   { title: '(더 해 보기) 그림 파일을 얼굴 위에 겹쳤다', desc: '' },
   { title: '코드 파일을 클래스룸(또는 드라이브)에 올렸다', desc: '파일 이름 예: 학번_filter.py' },
 ];
+import FaceBoxSim from '../../../components/FaceBoxSim.astro';
 ---
 <Lesson day={10} period={1} goals={goals}>
   <h2 id="idea">필터는 어떻게 얼굴을 따라다닐까</h2>
@@ -134,7 +135,9 @@ const ready = [
     위치는 랜드마크를 따라가지만 크기가 변하지 않아요. 멀어져서 얼굴이 작아지면 선글라스만 커 보여요.
   </Quiz>
 
-  <h2 id="activity">활동: 내 필터 만들기</h2>
+  <FaceBoxSim id="l10p1-box" />
+
+<h2 id="activity">활동: 내 필터 만들기</h2>
   <Activity title="도형으로 필터 하나 더 만들기" time="약 15분" kind="혼자 하는 활동">
     <p>아래에서 하나를 골라 만들어요. 다른 생각이 있으면 그것을 해도 좋아요. 조건은 두 가지예요. <strong>위치는 랜드마크에서, 크기는 <code>face_w</code>나 <code>face_h</code>에서</strong> 계산해요.</p>
     <ol>

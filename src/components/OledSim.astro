@@ -1,0 +1,85 @@
+---
+// OLED 좌표 시뮬레이션(Ⅱ-1-③): 명령을 적고 "show()"를 누르면 128 × 64 화면에 그려진다(쪽의 ssd1306 명령과 같은 모양).
+// 지원: oled.fill(0|1), oled.pixel(x, y, c), oled.line(x1, y1, x2, y2, c), oled.rect(x, y, w, h, c), oled.fill_rect(x, y, w, h, c), oled.text('글', x, y)
+// 화면 위에 마우스를 올리면 그 픽셀의 (x, y)가 보인다.
+const { id = 'oled', title = '시뮬레이션: OLED 화면에 그리기' } = Astro.props;
+const START = `oled.fill(0)
+oled.text('Hi!', 0, 0)
+oled.pixel(64, 32, 1)
+oled.line(0, 63, 127, 20, 1)
+oled.rect(10, 20, 40, 20, 1)
+oled.fill_rect(90, 40, 30, 15, 1)`;
+---
+<div class="widget oledsim" data-oled={id} data-start={START}>
+  <p class="widget__q">{title}</p>
+  <div class="oledsim__wrap">
+    <div>
+      <textarea data-src rows="9" spellcheck="false" aria-label="OLED 명령"></textarea>
+      <div class="oledsim__btns"><button type="button" class="btn" data-show>oled.show()</button><button type="button" class="btn btn--ghost" data-reset>처음 예시</button></div>
+    </div>
+    <div>
+      <canvas width="512" height="256" data-cv aria-label="128 × 64 OLED 화면"></canvas>
+      <p class="oledsim__xy" data-xy>화면 위에 마우스를 올려 보세요.</p>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .oledsim__wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .oledsim textarea { width: 300px; max-width: 100%; font-family: var(--mono, monospace); font-size: 0.85rem; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .oledsim__btns { display: flex; gap: 6px; margin-top: 4px; }
+  .oledsim canvas { width: 384px; max-width: 100%; height: auto; display: block; background: #0b0b14; border: 6px solid #222; border-radius: 6px; cursor: crosshair; image-rendering: pixelated; }
+  .oledsim__xy { margin: 4px 0 0; font-size: 0.85rem; font-family: var(--mono, monospace); }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), S = 4, WW = 128, HH = 64;
+    let buf = new Uint8Array(WW * HH), shown = new Uint8Array(WW * HH);
+    const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < WW && y >= 0 && y < HH) buf[y * WW + x] = c ? 1 : 0; };
+    function line(x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) set(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, c); }
+    // 8×8 글꼴은 브라우저 글꼴을 작은 화면에 그린 뒤 점으로 바꿔 흉내 낸다
+    const tc = document.createElement('canvas'); tc.width = WW; tc.height = HH;
+    function text(s, x, y, c) {
+      const t = tc.getContext && tc.getContext('2d'); if (!t) return;
+      t.clearRect(0, 0, WW, HH); t.fillStyle = '#fff'; t.font = 'bold 8px monospace'; t.textBaseline = 'top';
+      [...s].forEach((ch, i) => t.fillText(ch, x + i * 8 + 1, y));
+      let d; try { d = t.getImageData(0, 0, WW, HH).data; } catch (e) { return; }
+      for (let i = 0; i < WW * HH; i++) if (d[i * 4 + 3] > 110) buf[i] = c;
+    }
+    const errs = [];
+    function run(src) {
+      errs.length = 0; const lines = src.split('\n');
+      lines.forEach((raw, n) => {
+        const l = raw.replace(/#.*$/, '').trim(); if (!l) return;
+        let m;
+        if ((m = l.match(/^oled\.fill\(\s*([01])\s*\)$/))) buf.fill(+m[1]);
+        else if ((m = l.match(/^oled\.text\(\s*(['"])(.*?)\1\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*([01])\s*)?\)$/))) text(m[2], +m[3], +m[4], m[5] == null ? 1 : +m[5]);
+        else if ((m = l.match(/^oled\.pixel\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*([01])\s*\)$/))) set(+m[1], +m[2], +m[3]);
+        else if ((m = l.match(/^oled\.line\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*([01])\s*\)$/))) line(+m[1], +m[2], +m[3], +m[4], +m[5]);
+        else if ((m = l.match(/^oled\.(fill_rect|rect)\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([01])\s*\)$/))) {
+          const [x, y, w, h, c] = [+m[2], +m[3], +m[4], +m[5], +m[6]];
+          if (m[1] === 'fill_rect') { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) set(xx, yy, c); }
+          else { line(x, y, x + w - 1, y, c); line(x, y + h - 1, x + w - 1, y + h - 1, c); line(x, y, x, y + h - 1, c); line(x + w - 1, y, x + w - 1, y + h - 1, c); }
+        } else if (/^oled\.show\(\)$/.test(l)) { /* 단추와 같은 일 */ }
+        else errs.push(`${n + 1}번 줄을 알아보지 못했어요: ${l}`);
+      });
+    }
+    function paint() {
+      g.fillStyle = '#0b0b14'; g.fillRect(0, 0, WW * S, HH * S); g.fillStyle = '#7fd8ff';
+      for (let y = 0; y < HH; y++) for (let x = 0; x < WW; x++) if (shown[y * WW + x]) g.fillRect(x * S, y * S, S - 1, S - 1);
+    }
+    function show() {
+      buf = new Uint8Array(shown); run($('[data-src]').value); shown = buf; paint();
+      $('[data-say]').textContent = errs.length ? errs.join(' / ') + ' 명령의 이름과 괄호 안의 수를 확인해 보세요.'
+        : 'show()를 불러야 그린 것이 화면에 나타나요. (0, 0)은 왼쪽 위이고 x는 오른쪽으로, y는 아래로 커져요. 가장 오른쪽 아래 픽셀은 (127, 63)이에요.';
+    }
+    cv.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * WW), y = Math.floor(((e.clientY - r.top) / r.height) * HH); $('[data-xy]').textContent = `(x, y) = (${x}, ${y})  ${shown[y * WW + x] ? '켜짐' : '꺼짐'}`; });
+    $('[data-show]').addEventListener('click', show);
+    $('[data-src]').addEventListener('input', () => ($('[data-say]').textContent = '명령을 바꿨어요. 아직 화면은 그대로예요. oled.show()를 눌러 보세요.'));
+    $('[data-reset]').addEventListener('click', () => { $('[data-src]').value = root.dataset.start; shown.fill(0); show(); });
+    $('[data-src]').value = root.dataset.start; show();
+  }
+  document.querySelectorAll('[data-oled]').forEach(setup);
+</script>

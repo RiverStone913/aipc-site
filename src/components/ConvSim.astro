@@ -1,0 +1,92 @@
+---
+// 필터(합성곱) 시뮬레이션(Ⅰ-1-②): 작은 흑백 그림(밝기 0~9) 위로 필터를 한 칸씩 옮기며 "곱해서 더한 값"을 구한다.
+// 쪽의 "오른쪽 값 − 내 값"(가로 차) 필터와 세로 차, 3×3 세로 경계·가로 경계 필터를 고를 수 있다.
+const { id = 'conv', title = '시뮬레이션: 필터를 한 칸씩 옮기며 경계 찾기' } = Astro.props;
+---
+<div class="widget convsim" data-conv={id}>
+  <p class="widget__q">{title}</p>
+  <div class="convsim__ctl">
+    <label>필터 <select data-f>
+      <option value="h2">오른쪽 값 − 내 값 (1×2)</option>
+      <option value="v2">아래 값 − 내 값 (2×1)</option>
+      <option value="v3">세로 경계 찾기 (3×3)</option>
+      <option value="h3">가로 경계 찾기 (3×3)</option>
+    </select></label>
+    <label>그림 <select data-img><option value="sq">네모</option><option value="tri">세모</option><option value="st">줄무늬</option></select></label>
+    <button type="button" class="btn" data-step>한 칸 옮기기</button>
+    <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+  </div>
+  <div class="convsim__wrap">
+    <div><p class="convsim__cap">입력 그림(밝기)</p><canvas width="240" height="240" data-in aria-label="입력 그림"></canvas></div>
+    <div><p class="convsim__cap">필터</p><div class="convsim__k" data-k></div><pre class="convsim__calc" data-calc></pre></div>
+    <div><p class="convsim__cap">결과(클수록 진하게)</p><canvas width="240" height="240" data-out aria-label="필터 결과"></canvas></div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .convsim__ctl { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 8px; font-size: 0.9rem; }
+  .convsim__wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .convsim__cap { margin: 0 0 4px; font-weight: 700; font-size: 0.88rem; }
+  .convsim canvas { width: 200px; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .convsim__k { display: inline-grid; gap: 2px; }
+  .convsim__k span { width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); font-variant-numeric: tabular-nums; font-weight: 700; background: #fff8e1; }
+  .convsim__calc { margin: 8px 0 0; padding: 6px 8px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.78rem; white-space: pre-wrap; max-width: 220px; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), ci = $('[data-in]'), co = $('[data-out]'), gi = ci.getContext('2d'), go = co.getContext('2d');
+    const N = 8, CELL = 30;
+    const K = { h2: [[-1, 1]], v2: [[-1], [1]], v3: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], h3: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]] };
+    function img(kind) {
+      return Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+        if (kind === 'sq') return x >= 2 && x <= 5 && y >= 2 && y <= 5 ? 9 : 1;
+        if (kind === 'tri') return y >= 1 && y <= 6 && Math.abs(x - 3.5) <= (y - 1) * 0.7 ? 9 : 1;
+        return x % 4 < 2 ? 8 : 2;
+      }));
+    }
+    let I, k, out, pos, cells;
+    function reset() {
+      I = img($('[data-img]').value); k = K[$('[data-f]').value];
+      const kh = k.length, kw = k[0].length; cells = [];
+      for (let y = 0; y + kh <= N; y++) for (let x = 0; x + kw <= N; x++) cells.push([x, y]);
+      out = cells.map(() => null); pos = -1;
+      $('[data-k]').style.gridTemplateColumns = `repeat(${kw}, 34px)`;
+      $('[data-k]').innerHTML = k.flat().map((v) => `<span>${v}</span>`).join('');
+      $('[data-calc]').textContent = '"한 칸 옮기기"를 눌러 보세요.'; draw(); say();
+    }
+    function calc(i) {
+      const [x, y] = cells[i]; let s = 0; const parts = [];
+      k.forEach((row, dy) => row.forEach((w, dx) => { if (w) { s += w * I[y + dy][x + dx]; parts.push(`${w < 0 ? '−' : '+'}${Math.abs(w) === 1 ? '' : Math.abs(w) + '×'}${I[y + dy][x + dx]}`); } }));
+      return { s, txt: `${parts.join(' ').replace(/^\+/, '')} = ${s}` };
+    }
+    function draw() {
+      gi.clearRect(0, 0, 240, 240); go.clearRect(0, 0, 240, 240); gi.font = go.font = '12px sans-serif';
+      const max = Math.max(1, ...out.filter((v) => v != null).map(Math.abs));
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const v = I[y][x], c = Math.round(255 - v * 25); gi.fillStyle = `rgb(${c},${c},${c})`; gi.fillRect(x * CELL, y * CELL, CELL, CELL);
+        gi.fillStyle = v > 5 ? '#fff' : '#333'; gi.fillText(String(v), x * CELL + 11, y * CELL + 19);
+      }
+      out.forEach((v, i) => {
+        const [x, y] = cells[i];
+        if (v == null) { go.fillStyle = '#f4f4f4'; go.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1); return; }
+        const a = Math.abs(v) / max; go.fillStyle = v >= 0 ? `rgba(192,57,43,${a})` : `rgba(31,95,168,${a})`; go.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1);
+        go.fillStyle = a > 0.6 ? '#fff' : '#333'; go.fillText(String(v), x * CELL + (v < 0 || v > 9 ? 4 : 10), y * CELL + 19);
+      });
+      if (pos >= 0) { const [x, y] = cells[pos]; gi.strokeStyle = '#e67e22'; gi.lineWidth = 3; gi.strokeRect(x * CELL + 1, y * CELL + 1, k[0].length * CELL - 2, k.length * CELL - 2); go.strokeStyle = '#e67e22'; go.lineWidth = 3; go.strokeRect(x * CELL + 1, y * CELL + 1, CELL - 3, CELL - 3); gi.lineWidth = go.lineWidth = 1; }
+    }
+    function say() {
+      const done = out.every((v) => v != null);
+      $('[data-say]').textContent = !done ? '주황 테두리 안의 밝기에 필터의 수를 곱해 모두 더한 값이 결과 한 칸이 돼요. 밝기가 고른 곳은 0에 가깝고, 밝기가 갑자기 바뀌는 곳(경계)은 크게 나와요.'
+        : `결과 그림에서 진한 칸이 경계예요(빨강은 밝아지는 쪽, 파랑은 어두워지는 쪽). 필터를 바꾸면 다른 방향의 경계가 드러나요. CNN은 이런 필터의 수를 스스로 배워요.`;
+    }
+    $('[data-step]').addEventListener('click', () => { if (pos < cells.length - 1) { pos++; const c = calc(pos); out[pos] = c.s; $('[data-calc]').textContent = c.txt; } draw(); say(); });
+    $('[data-all]').addEventListener('click', () => { cells.forEach((_, i) => (out[i] = calc(i).s)); pos = cells.length - 1; $('[data-calc]').textContent = calc(pos).txt; draw(); say(); });
+    $('[data-reset]').addEventListener('click', reset);
+    $('[data-f]').addEventListener('change', reset); $('[data-img]').addEventListener('change', reset);
+    reset();
+  }
+  document.querySelectorAll('[data-conv]').forEach(setup);
+</script>

@@ -39,6 +39,7 @@ const taskItems = [
   { text: '도로 사진에서 차와 신호등을 찾아 위치를 표시한다', answer: 1 },
   { text: '운동하는 사람의 어깨, 팔꿈치, 무릎 위치를 따라간다', answer: 3 },
 ];
+import ConvSim from '../../../components/ConvSim.astro';
 ---
 <Lesson day={3} period={1} goals={goals}>
   <h2 id="start">컴퓨터에게 사진은 숫자표예요</h2>
@@ -114,7 +115,9 @@ const taskItems = [
     이웃한 값의 차가 2, −3, 2, −1이에요. 밝기가 고른 곳에는 경계가 없어서 필터의 결과도 작아요.
   </Quiz>
 
-  <h2 id="cnn">합성곱 신경망(CNN): 필터를 스스로 배우는 모델</h2>
+  <ConvSim id="l03p1-conv" />
+
+<h2 id="cnn">합성곱 신경망(CNN): 필터를 스스로 배우는 모델</h2>
   <p>예전에는 "어떤 필터를 쓸지"를 사람이 정해 주었어요. <strong>합성곱 신경망(CNN)</strong>은 사진을 아주 많이 보면서 <strong>쓸모 있는 필터를 스스로 익혀요.</strong> 그리고 필터를 여러 겹으로 쌓아요.</p>
   <ol class="flow">
     <li><b>앞쪽 층</b>선, 모서리, 굽은 선처럼 단순한 특징을 찾아요.</li>
