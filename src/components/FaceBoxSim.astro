@@ -20,8 +20,9 @@ const { id = 'facebox', title = '시뮬레이션: 점을 끌어 경계 상자와
 <style is:global>
   .faceboxsim__wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
   .faceboxsim canvas { width: 320px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: grab; }
-  .faceboxsim__side { flex: 1 1 240px; display: grid; gap: 6px; font-size: 0.9rem; }
-  .faceboxsim__code { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.8rem; white-space: pre-wrap; }
+  .faceboxsim__side { flex: 1 1 240px; display: grid; gap: 6px; font-size: 0.9rem; align-content: start; }
+  .faceboxsim__side > .btn { justify-self: start; }
+  .faceboxsim__code { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.74rem; white-space: pre; overflow-x: auto; }
 </style>
 
 <script>

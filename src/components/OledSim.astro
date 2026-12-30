@@ -40,13 +40,19 @@ oled.fill_rect(90, 40, 30, 15, 1)`;
     const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < WW && y >= 0 && y < HH) buf[y * WW + x] = c ? 1 : 0; };
     function line(x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) set(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, c); }
     // 8×8 글꼴은 브라우저 글꼴을 작은 화면에 그린 뒤 점으로 바꿔 흉내 낸다
-    const tc = document.createElement('canvas'); tc.width = WW; tc.height = HH;
+    // 글자 한 칸(8 × 8 픽셀)을 8배로 크게 그린 뒤, 8 × 8 묶음마다 절반 넘게 칠해졌으면 그 픽셀을 켠다
+    const Z = 8, tc = document.createElement('canvas'); tc.width = 8 * Z; tc.height = 8 * Z;
     function text(s, x, y, c) {
       const t = tc.getContext && tc.getContext('2d'); if (!t) return;
-      t.clearRect(0, 0, WW, HH); t.fillStyle = '#fff'; t.font = 'bold 8px monospace'; t.textBaseline = 'top';
-      [...s].forEach((ch, i) => t.fillText(ch, x + i * 8 + 1, y));
-      let d; try { d = t.getImageData(0, 0, WW, HH).data; } catch (e) { return; }
-      for (let i = 0; i < WW * HH; i++) if (d[i * 4 + 3] > 110) buf[i] = c;
+      [...s].forEach((ch, i) => {
+        t.clearRect(0, 0, 8 * Z, 8 * Z); t.fillStyle = '#fff'; t.font = `bold ${9 * Z}px monospace`; t.textBaseline = 'top'; t.textAlign = 'center';
+        t.fillText(ch, 4 * Z, -0.6 * Z);
+        let d; try { d = t.getImageData(0, 0, 8 * Z, 8 * Z).data; } catch (e) { return; }
+        for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) {
+          let on = 0; for (let yy = 0; yy < Z; yy++) for (let xx = 0; xx < Z; xx++) if (d[((py * Z + yy) * 8 * Z + px * Z + xx) * 4 + 3] > 128) on++;
+          if (on > Z * Z * 0.3) set(x + i * 8 + px, y + py, c);
+        }
+      });
     }
     const errs = [];
     function run(src) {
