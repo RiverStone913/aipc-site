@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -61,6 +62,7 @@ const ready = [
 ---
 <Lesson day={29} period={1} goals={goals}>
   <h2 id="project">Ⅳ단원: 하나의 장치를 끝까지</h2>
+  <VideoClip id="7ns57QdOkPs" start={0} end={117} title="보조공학사가 소개하는 안구 마우스" channel="전라남도보조기기센터" ask="손을 쓰지 않는 마우스는 누구에게, 어떤 도움이 될까요?" />
   <p>Ⅰ단원에서 인식을, Ⅱ단원에서 출력을, Ⅲ단원에서 통신을 배웠어요. Ⅳ단원에서는 이 셋을 모아 <strong>하나의 장치를 처음부터 끝까지</strong> 만들어요. 만들고 끝이 아니라, 써 보고 문제를 찾아 고치는 데까지 가요.</p>
   <p>만들 것은 두 가지가 이어진 시스템이에요.</p>
   <ul class="cards cards--2">

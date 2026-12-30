@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -70,6 +71,7 @@ const ready = [
 ---
 <Lesson day={11} period={1} goals={goals}>
   <h2 id="idea">손, 얼굴, 그리고 몸</h2>
+  <VideoClip id="_r7KyeXbkOE" start={0} end={148} title="차선 인식부터 PT 자세 교정까지" channel="MTN 머니투데이방송" ask="자세를 판단하려면 몸의 어느 관절을 봐야 할까요?" />
   <p>동작으로 조작하는 게임이나 운동 자세를 봐 주는 앱은 몸 전체를 봐요. MediaPipe의 <strong>포즈</strong> 모델은 몸에서 랜드마크 <strong>33개</strong>를 찾아요. 어깨, 팔꿈치, 손목, 엉덩이, 무릎, 발목 같은 관절이에요.</p>
   <p>코드의 뼈대는 이번에도 같아요. 달라지는 곳만 봐요.</p>
   <div class="table-wrap">

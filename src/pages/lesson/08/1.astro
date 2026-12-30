@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -61,6 +62,7 @@ const ready = [
 ---
 <Lesson day={8} period={1} goals={goals}>
   <h2 id="idea">손에서 얼굴로</h2>
+  <VideoClip id="z-AwBuR0yiQ" start={0} end={107} title="일상생활에 활용된 안면인식 기술" channel="YTN 사이언스" ask="얼굴의 어떤 점들을 보면 사람을 알아볼 수 있을까요?" />
   <p>Ⅰ-2에서 손의 랜드마크 21개로 그림을 그리고 거리를 쟀어요. 이번에는 얼굴이에요. MediaPipe의 <strong>페이스 메시</strong>는 얼굴에서 랜드마크 <strong>468개</strong>를 찾아요. 점이 그물(메시)처럼 얼굴을 덮어서 붙은 이름이에요.</p>
   <p>점이 많다는 것은 눈, 코, 입, 턱선의 모양과 움직임을 자세히 알 수 있다는 뜻이에요. 이 소단원에서 세 가지를 만들어요.</p>
   <ul class="cards">

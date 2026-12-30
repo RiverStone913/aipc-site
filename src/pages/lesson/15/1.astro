@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -24,6 +25,7 @@ const ready = [
 ---
 <Lesson day={15} period={1} goals={goals}>
   <h2 id="start">화면 밖으로 나가기</h2>
+  <VideoClip id="Jtc1dID6_CM" start={0} end={300} title="피지컬 컴퓨팅" channel="SW중심사회" ask="화면 밖으로 나간 결과에는 어떤 것이 있었나요?" />
   <p>Ⅰ단원에서 만든 프로그램은 모두 <strong>화면 안</strong>에서 끝났어요. 손가락을 벌리면 화면의 막대가 길어지고, 자세가 기울면 화면의 선이 빨갛게 바뀌었어요.</p>
   <p>Ⅱ단원부터는 결과가 화면 밖으로 나가요. 진짜 불이 켜지고, 소리가 나고, 모터가 돌아요. 이렇게 컴퓨터가 현실의 물건과 신호를 주고받으며 일하게 하는 것을 <strong>피지컬 컴퓨팅</strong>이라고 해요.</p>
   <Memo id="d15p1-guess" label="Ⅰ단원에서 만든 프로그램 가운데 하나를 골라요. 그 결과가 화면 밖으로 나간다면 무엇이 움직이면 좋을까요?" rows={3} placeholder={`고른 프로그램: \n화면 밖에서 일어날 일: `} />

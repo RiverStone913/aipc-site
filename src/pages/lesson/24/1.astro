@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -42,6 +43,7 @@ import ByteSim from '../../../components/ByteSim.astro';
 ---
 <Lesson day={24} period={1} goals={goals}>
   <h2 id="why">두 컴퓨터를 잇기</h2>
+  <VideoClip id="xDu4-PJhdsI" start={0} end={145} title="시리얼 통신의 역사" channel="시스템베이스" ask="두 기계가 값을 주고받으려면 무엇을 미리 약속해야 할까요?" />
   <p>Ⅰ단원에서는 <strong>노트북</strong>이 손과 얼굴을 알아봤어요. Ⅱ단원에서는 <strong>보드</strong>가 빛과 소리와 움직임을 만들었어요. 그런데 둘은 아직 서로 모르는 사이예요. 노트북이 "손가락 세 개"라고 알아내도 보드는 그 사실을 알 길이 없어요.</p>
   <p>Ⅲ단원에서는 둘 사이에 <strong>통신</strong>을 놓아요. 그러면 하나의 시스템이 돼요.</p>
   <ul class="cards cards--3">

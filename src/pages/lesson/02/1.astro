@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -35,6 +36,7 @@ import AgentSim from '../../../components/AgentSim.astro';
 ---
 <Lesson day={2} period={1} goals={goals}>
   <h2 id="start">같은 일, 다른 방법</h2>
+  <VideoClip id="PlneuOoXlV0" start={100} end={316} title="AI는 이미지를 어떻게 이해할까?" channel="한국글로벌널리지" ask="컴퓨터에게 사진은 어떤 숫자의 모임일까요?" />
   <p>휴대폰에 사진이 3,000장 있어요. 이 가운데 "강아지가 나온 사진"만 모으려고 해요.</p>
   <ul>
     <li><strong>방법 1</strong>: 사진을 찍을 때마다 내가 "강아지"라고 꼬리표를 달아 두고, 꼬리표로 찾는다.</li>
