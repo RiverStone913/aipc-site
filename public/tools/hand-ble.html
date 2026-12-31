@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손 인식 → 블루투스 (설치 없이)</title>
+<style>
+  :root { --ink:#1f2328; --soft:#59636e; --line:#d0d7de; --accent:#0a7d6c; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Pretendard","Malgun Gothic",system-ui,sans-serif; color:var(--ink); background:#fff; line-height:1.55; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .lead { color: var(--soft); margin: 0 0 18px; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap:16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  section { border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; background:#fff; }
+  h2 { font-size:1rem; margin:0 0 10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  input[type=text] { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:7em; }
+  button { font:inherit; padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:var(--bg); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .status { margin:8px 0 0; font-size:.92rem; color:var(--soft); }
+  .status.ok { color: var(--accent); font-weight:600; }
+  .status.bad { color: #b42318; }
+  .stage { position:relative; width:100%; aspect-ratio: 4 / 3; background:#111; border-radius:8px; overflow:hidden; }
+  .stage video, .stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform: scaleX(-1); }
+  .big { font-size:2.2rem; font-weight:700; font-variant-numeric: tabular-nums; }
+  .modes label { display:block; margin:4px 0; }
+  .log { height: 180px; overflow:auto; background:var(--bg); border-radius:6px; padding:8px; font-family: ui-monospace, Consolas, monospace; font-size:.85rem; white-space:pre-wrap; }
+  .note { font-size:.88rem; color:var(--soft); }
+  code { background:var(--bg); padding:0 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>손 인식 → 블루투스 → ESP32 (방법 A: 설치 없이)</h1>
+  <p class="lead">파이썬을 설치하지 못한 노트북에서 쓰는 쪽이에요. 크롬이나 엣지에서 웹캠으로 손을 알아보고, 블루투스로 ESP32에 글자를 보내요. 보드 쪽 코드는 방법 B와 똑같아요.</p>
+
+  <div class="grid">
+    <div>
+      <section>
+        <h2>2. 카메라와 손 인식</h2>
+        <div class="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
+        <div class="row" style="margin-top:10px">
+          <button id="camBtn" class="primary">카메라 켜기</button>
+          <span class="note" id="camState">손 인식 모델을 처음 받을 때 몇 초 걸려요.</span>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>1. 보드에 연결하기</h2>
+        <div class="row">
+          <label>보드 이름 앞부분 <input type="text" id="prefix" value="ES"></label>
+          <button id="connBtn" class="primary">보드 찾아 연결하기</button>
+          <button id="discBtn" disabled>끊기</button>
+        </div>
+        <p class="status" id="bleState">보드에서 E3 또는 E4 코드를 실행한 뒤 눌러요. 목록에서 내 보드 이름(예: ES07)을 골라요.</p>
+      </section>
+
+      <section>
+        <h2>3. 무엇을 보낼까</h2>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="count" checked> 손가락 개수 → 켤 LED 개수 (E4)</label>
+          <label><input type="radio" name="mode" value="pos"> 검지 끝 좌표 <code>POS,가로,세로</code> (E5)</label>
+          <label><input type="radio" name="mode" value="none"> 보내지 않기</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span>지금 값</span><span class="big" id="now">-</span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="note">직접 보내기(E3):</span>
+          <button data-send="r">r</button><button data-send="g">g</button><button data-send="b">b</button><button data-send="0">0</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. 주고받은 글자</h2>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+  </div>
+
+  <section>
+    <h2>안 될 때</h2>
+    <ul class="note">
+      <li><strong>"이 브라우저는 블루투스를 지원하지 않아요"</strong>: 블루투스가 있는 PC의 크롬·엣지에서 열어요. 아이폰·아이패드의 사파리와 크롬에서는 되지 않아요.</li>
+      <li><strong>목록에 내 보드가 없을 때</strong>: 보드의 BLE 코드가 실행 중인지, 다른 노트북·스마트폰이 이미 연결해 두지 않았는지 봐요. 이름 칸을 비우면 모든 기기가 보여요.</li>
+      <li><strong>카메라가 안 켜질 때</strong>: 주소창 왼쪽의 자물쇠에서 카메라를 허용하고, 다른 프로그램(줌, 파이썬 창)이 카메라를 쓰고 있지 않은지 봐요.</li>
+      <li><strong>손 인식 모델을 못 받을 때</strong>: 학교 망에서 <code>cdn.jsdelivr.net</code>, <code>storage.googleapis.com</code>이 막혀 있을 수 있어요. 휴대폰 핫스팟으로 한 번 열어 보세요.</li>
+      <li>카메라 영상은 이 브라우저 안에서만 처리되고 어디에도 보내지 않아요.</li>
+    </ul>
+  </section>
+</main>
+
+<script type="module">
+const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';     // PC → 보드
+const TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';     // 보드 → PC
+const $ = (id) => document.getElementById(id);
+const logBox = $('log');
+function log(kind, text) {
+  const t = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+  logBox.textContent += `${t} ${kind} ${text}\n`;
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function say(text, cls = '') { const el = $('bleState'); el.textContent = text; el.className = 'status ' + cls; }
+
+/* ---------- 블루투스 ---------- */
+let device = null, writer = null, busy = false, pending = null;
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+if (!navigator.bluetooth) {
+  say('이 브라우저는 블루투스를 지원하지 않아요. 블루투스가 있는 PC의 크롬·엣지에서 열어요.', 'bad');
+  $('connBtn').disabled = true;
+}
+
+async function flush() {
+  if (busy || pending == null || !writer) return;
+  const text = pending; pending = null; busy = true;
+  try {
+    await writer.writeValueWithoutResponse(enc.encode(text + '\n'));
+    log('보냄', text);
+  } catch (e) {
+    log('오류', e.message);
+  } finally {
+    busy = false;
+    if (pending != null) flush();
+  }
+}
+function send(text) { pending = String(text); flush(); }   // 밀리면 가장 새 값만 보낸다
+
+$('connBtn').addEventListener('click', async () => {
+  const prefix = $('prefix').value.trim();
+  const options = prefix ? { filters: [{ namePrefix: prefix }], optionalServices: [SERVICE] }
+                         : { acceptAllDevices: true, optionalServices: [SERVICE] };
+  try {
+    say('목록에서 내 보드 이름을 골라요…');
+    device = await navigator.bluetooth.requestDevice(options);
+    device.addEventListener('gattserverdisconnected', () => {
+      writer = null; say('연결이 끊겼어요. 다시 연결하려면 "보드 찾아 연결하기"를 눌러요.', 'bad');
+      $('discBtn').disabled = true; log('알림', '연결 끊김');
+    });
+    say(`${device.name || '이름 없는 기기'}에 연결하는 중…`);
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE);
+    writer = await service.getCharacteristic(RX);
+    try {
+      const notifier = await service.getCharacteristic(TX);
+      await notifier.startNotifications();
+      notifier.addEventListener('characteristicvaluechanged', (e) => log('받음', dec.decode(e.target.value).trim()));
+    } catch (e) { /* 받는 통로가 없어도 보내기는 된다 */ }
+    say(`${device.name}에 연결됐어요.`, 'ok');
+    $('discBtn').disabled = false;
+    log('알림', device.name + ' 연결');
+    lastSent = null;
+  } catch (e) {
+    say(e.name === 'NotFoundError' ? '고르지 않고 닫았어요. 다시 눌러요.' : '연결하지 못했어요: ' + e.message, 'bad');
+  }
+});
+$('discBtn').addEventListener('click', () => { if (device && device.gatt.connected) device.gatt.disconnect(); });
+document.querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', () => {
+  if (!writer) return say('먼저 보드에 연결해요.', 'bad');
+  send(b.dataset.send);
+}));
+
+/* ---------- 손 인식 ---------- */
+const video = $('video'), canvas = $('canvas'), ctx = canvas.getContext('2d');
+let landmarker = null, running = false, lastVideoTime = -1;
+let lastSent = null, lastPosAt = 0;
+const SEND_GAP = 100;   // 좌표는 0.1초에 한 번까지만
+const LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+
+async function loadModel() {
+  const { HandLandmarker, FilesetResolver } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate },
+    runningMode: 'VIDEO', numHands: 1,
+  });
+  try { return await HandLandmarker.createFromOptions(files, opts('GPU')); }
+  catch (e) { return await HandLandmarker.createFromOptions(files, opts('CPU')); }
+}
+
+$('camBtn').addEventListener('click', async () => {
+  if (running) return;
+  $('camBtn').disabled = true;
+  try {
+    $('camState').textContent = '손 인식 모델을 받는 중…';
+    landmarker = landmarker || await loadModel();
+    $('camState').textContent = '카메라를 켜는 중…';
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+    await video.play();
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    running = true;
+    $('camState').textContent = '손을 카메라에 보여 주세요.';
+    requestAnimationFrame(loop);
+  } catch (e) {
+    $('camState').textContent = '켜지 못했어요: ' + e.message;
+    $('camBtn').disabled = false;
+  }
+});
+
+function countFingers(lm) {           // 방법 B(B2)와 같은 규칙: 끝이 두 마디 아래 관절보다 위면 편 것
+  let n = 0;
+  for (const tip of [8, 12, 16, 20]) if (lm[tip].y < lm[tip - 2].y) n++;
+  return n;
+}
+
+function loop() {
+  if (!running) return;
+  if (video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const res = landmarker.detectForVideo(video, performance.now());
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const lm = res.landmarks && res.landmarks[0];
+    const mode = document.querySelector('input[name=mode]:checked').value;
+    if (lm) {
+      ctx.strokeStyle = '#3ddc97'; ctx.lineWidth = 3;
+      for (const [a, b] of LINKS) {
+        ctx.beginPath(); ctx.moveTo(lm[a].x * canvas.width, lm[a].y * canvas.height);
+        ctx.lineTo(lm[b].x * canvas.width, lm[b].y * canvas.height); ctx.stroke();
+      }
+      ctx.fillStyle = '#ff4d4f';
+      ctx.beginPath(); ctx.arc(lm[8].x * canvas.width, lm[8].y * canvas.height, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    if (mode === 'count') {
+      const n = lm ? countFingers(lm) : 0;
+      $('now').textContent = `손가락 ${n} → LED ${n * 3}`;
+      const msg = String(n * 3);
+      if (writer && msg !== lastSent) { lastSent = msg; send(msg); }   // 바뀐 순간에만
+    } else if (mode === 'pos') {
+      if (lm) {
+        const px = Math.max(0, Math.min(100, Math.round((1 - lm[8].x) * 100)));   // 거울처럼 뒤집어 보여 주므로 가로를 뒤집는다
+        const py = Math.max(0, Math.min(100, Math.round(lm[8].y * 100)));
+        $('now').textContent = `${px},${py}`;
+        const now = performance.now();
+        if (writer && now - lastPosAt >= SEND_GAP) { lastPosAt = now; send(`POS,${px},${py}`); }
+      } else $('now').textContent = '-';
+    } else {
+      $('now').textContent = lm ? `손가락 ${countFingers(lm)}` : '-';
+    }
+  }
+  requestAnimationFrame(loop);
+}
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { lastSent = null; }));
+</script>
+</body>
+</html>
